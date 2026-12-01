@@ -96,3 +96,5 @@ Before a card goes to Human test, its session writes detail/full `steps` [{text}
 - Helmboard is the only board: every session reads and writes its card on Helmboard (the board at <BOARD_URL>, router.json `boardUrl`; ArtifactData: cards/<n>, cards/<n>/detail/full). Say so in every brief.
 
 - Human test stacks use --human-test: `dev-stack.sh up <branch> --human-test` builds once and runs the built server and a vite preview, with no `tsc -w`, nodemon or HMR (a fraction of the memory of a watch stack). Use it for every stack kept up for Human test; builders and testers keep the default watch mode. After a code change use `restart <branch> --human-test`.
+
+- Test every new screen in BOTH light and dark themes, and check text contrast (WCAG AA 4.5:1) with a computed check, not by eye. Use the app's theme tokens, never hard-coded colours. Screenshots go in proof for both themes.
