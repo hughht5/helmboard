@@ -31,7 +31,7 @@ Spend the Router's credits as little as possible: short, complete messages, one 
    the pool up to ten live, idle workers `pool-01`..`pool-10` (reuse live ones listed in
    `deputy.json` `pool`). Each: `start_session` `initiation: "user_asked"`, `context: "fresh"`,
    `cwd: ~/your-app-v2`, `use_worktree: true`, `branch_name: pool-NN`,
-   `model: claude-sonnet-5-5`, title `Deputy pool NN (idle)`, prompt: "You are a parked pool
+   `model: claude-opus-5-5`, `effort: "medium"`, title `Deputy pool NN (idle)`, prompt: "You are a parked pool
    worker for the Helmboard Deputy. Do nothing now: no reads, no commands. Reply with the
    single word \"ready\" and end your turn." Start all missing ones in one message (mark a
    chapter first). Save ids in `deputy.json` `pool` and set `poolCards.<pool>` to null.
@@ -74,8 +74,9 @@ to the card's builder (fetch and reset to `origin/<branch>`, fix, re-test), then
    b. **Clear it:** `mcp__ccd_session_mgmt__clear_session` with its id (it must be idle).
    c. **Rename it** (the owner: "as cards come in, they can rename the sessions"):
       `set_session_title` to `#<n> <short card title> · pool-NN`.
-   d. **Pick its model:** `set_session_model` (Sonnet for docs, reviews, testers; Opus for code
-      and anything touching data; Fable only where the owner names it).
+   d. **Model: always Opus, medium effort**. Check it's `claude-opus-5-5` at `medium`
+      (`set_session_model` / `set_session_effort` if not). Use another model or effort only
+      when the owner names one for that card. The same goes for testers and subagents you start.
    e. **Send the card** (`SendMessage` to its id; the cleared worker remembers nothing, so the
       message is the whole brief): "You are building Helmboard card #<n> for the Helmboard
       Deputy. First `git fetch origin && git checkout -B c<n>-deputy origin/main` in your
