@@ -1223,7 +1223,7 @@ const icon = name => { const s = document.createElement("span"); s.className = "
 
 const COLS = [["Backlog", "run"], ["Blocked", "stuck", "Stuck"], ["Planning", "run"], ["Plan review", "plan", "Needs you: planning"],
   ["In progress", "run"], ["Human test", "test", "Needs you: testing"], ["Ship it", "run"],
-  ["Deploy complete", "ship", "Shipped"], ["Final action needed", "mail", "Needs you: final step"], ["Done", "done", "Archived"]];
+  ["Final action needed", "mail", "Needs you: final step"], ["Deploy complete", "ship", "Shipped"], ["Done", "done", "Archived"]];
 const EMPTY = { "Plan review": "No plans waiting for you.", "Human test": "Nothing waiting for your test.", "Blocked": "Nothing is stuck." };
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
