@@ -632,6 +632,8 @@ section.over { outline: 3px solid var(--c); outline-offset: -3px; background: co
 .chip.tag { color: hsl(var(--h) 55% 38%); border-color: hsl(var(--h) 45% 60%); font-weight: 600; }
 .chip.ok { color: var(--ship); border-color: var(--ship); }
 .chip.bad { color: var(--stuck); border-color: var(--stuck); }
+.chip.runby.master { color: var(--run); border-color: var(--run); }
+.chip.runby.deputy { color: var(--mail); border-color: var(--mail); }
 .why { font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; }
 .chip.col { color: var(--c); border-color: var(--c); display: inline-flex; align-items: center; gap: 4px; }
 .chip.col .ci svg { width: 14px; height: 14px; }
@@ -1272,6 +1274,8 @@ function goChip(c, who, cls, text) {
   return b;
 }
 function labels(meta, c) {
+  // #1184 Who runs the card: the Router on the main account ("Master") or the Deputy on the second account.
+  { const d = c.runBy === "deputy" || (c.runBy == null && c.owner === "deputy"); const r = el("span", "chip runby " + (d ? "deputy" : "master"), d ? "Deputy" : "Master"); r.title = d ? "Run by the Deputy (second account)" : "Run by the Router (main account)"; meta.append(r); }
   (c.labels || []).forEach(l => { const t = el("span", "chip tag", l); let h = 0; for (const ch of String(l)) h = (h * 31 + ch.charCodeAt(0)) % 360; t.style.setProperty("--h", h); meta.append(t); });
   const t = c.agents && c.agents.tester;
   if (t) meta.append(goChip(c, "tester", "chip " + (t === "passed" ? "ok" : "bad"), t === "passed" ? "Tested" : "Test " + (AGENT_WORD[t] || t)));
