@@ -10,4 +10,5 @@ B3. Dev stacks: for every card in Ship it or later (Deploy complete, Final actio
 C. Check context with mcp__ccd_session_mgmt__get_usage; at 60% or more, follow the skill's compaction routine.
 If every card is in place and nothing is stuck or drifting, reply with one line: "Cards in place; no stuck or drifting sessions". Otherwise say in one line per item what you moved or found. For a stuck or drifting session: send it one message, note it on its card, tell the owner which card and why. Stop a session only if it is about to do something irreversible; otherwise never stop, restart or re-brief from this check, and take no gate decision. If no session has been running for two checks in a row, delete this job with CronDelete.
 
+A3. Append one line "<date -u> Router check" to changes.log every run (the Deputy uses it to see that this monitor is alive).
 A2. Write busy-sessions.json: a JSON array of the ids of linked sessions whose state is working (mcp__ccd_session_mgmt__list_sessions linked: true). The Stop hook uses it to catch a card left in Human test while its session reworks it.
