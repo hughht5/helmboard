@@ -27,8 +27,8 @@ Spend the Router's credits as little as possible: short, complete messages, one 
    and stop; never start a Router yourself.
 4. **Adopt your sessions:** for each entry in `deputy.json` `sessions` and `pool`, check its
    state and do its next step.
-4a. **Start the worker pool.** Do this now, on the owner's turn, because only his turns can start sessions. Bring
-   the pool up to ten live, idle workers `pool-01`..`pool-10` (reuse live ones listed in
+4a. **Start the worker pool: 20 workers.** Do this now, on the owner's turn, because only his turns can start sessions. Bring
+   the pool up to twenty live, idle workers `pool-01`..`pool-20` (reuse live ones listed in
    `deputy.json` `pool`). Each: `start_session` `initiation: "user_asked"`, `context: "fresh"`,
    `cwd: ~/your-app-v2`, `use_worktree: true`, `branch_name: pool-NN`,
    `model: claude-opus-5-5`, `effort: "medium"`, title `Deputy pool NN (idle)`, prompt: "You are a parked pool
