@@ -330,17 +330,18 @@ button.agent.golink.warn { background: color-mix(in srgb, var(--test) 9%, transp
   .kv { grid-template-columns: 96px minmax(0, 1fr); }
   #zoom .zfoot { grid-template-columns: 1fr 1fr 1fr; grid-template-areas: "cap cap cap" "prev next shut"; padding: 10px 16px; }
 }
-/* Search and filter bar: one row; the chips scroll sideways inside their own strip when they do not fit. */
-.fbar { display: flex; gap: 10px; align-items: center; min-width: 0; }
+/* Search and filter bar: wraps onto as many rows as it needs, nothing scrolls sideways or is cut off (#1185). */
+.fbar { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; min-width: 0; }
 #q { font: inherit; flex: 0 1 240px; min-width: 130px; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
 #q:focus-visible, .fchip:focus-visible, .shipbtn:focus-visible { outline: 2px solid var(--run); outline-offset: 1px; }
-.fchips { flex: 1; min-width: 0; display: flex; gap: 6px; align-items: center; overflow-x: auto; padding: 3px; scrollbar-width: thin; }
-.fchip { font: inherit; font-size: .8rem; white-space: nowrap; flex: none; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; cursor: pointer; }
+.fchips { flex: 1 1 600px; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 3px; }
+.fgroup { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; max-width: 100%; }
+.fchip { font: inherit; font-size: .8rem; white-space: normal; flex: none; max-width: 100%; overflow-wrap: anywhere; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; cursor: pointer; }
 .fchip:hover { border-color: var(--muted); }
 .fchip[aria-pressed="true"] { background: var(--run); border-color: var(--run); color: var(--surface); font-weight: 600; }
-.fkind { flex: none; font-size: .7rem; font-weight: 600; letter-spacing: .06em; color: var(--muted); margin-left: 8px; }
+.fkind { flex: none; font-size: .7rem; font-weight: 600; letter-spacing: .06em; color: var(--muted); }
 #clear { flex: none; white-space: nowrap; }
-@media (max-width: 700px) { .fbar { flex-wrap: wrap; } #q { flex: 1 1 90px; min-width: 0; } .fchips { order: 3; flex-basis: 100%; } }
+@media (max-width: 700px) { #q { flex: 1 1 90px; min-width: 0; } .fchips { order: 3; flex-basis: 100%; } }
 /* Phone (card #1031, the owner 18 Nov 2026): one column at a time, a sticky switcher of every column with its count, swipe to move. Desktop unchanged. */
 #colnav { display: none; }
 @media (max-width: 700px) {
@@ -1273,9 +1274,11 @@ function goChip(c, who, cls, text) {
   ["keydown", "pointerdown", "mousedown"].forEach(t => b.addEventListener(t, e => e.stopPropagation()));
   return b;
 }
+// #1184 Who runs the card: the Router on the main account ("Master") or the Deputy on the second account.
+// One rule, used by the card tag and the Run by filter (#1185).
+function runByOf(c) { return c.runBy === "deputy" || (c.runBy == null && c.owner === "deputy") ? "Deputy" : "Master"; }
 function labels(meta, c) {
-  // #1184 Who runs the card: the Router on the main account ("Master") or the Deputy on the second account.
-  { const d = c.runBy === "deputy" || (c.runBy == null && c.owner === "deputy"); const r = el("span", "chip runby " + (d ? "deputy" : "master"), d ? "Deputy" : "Master"); r.title = d ? "Run by the Deputy (second account)" : "Run by the Router (main account)"; meta.append(r); }
+  { const d = runByOf(c) === "Deputy"; const r = el("span", "chip runby " + (d ? "deputy" : "master"), d ? "Deputy" : "Master"); r.title = d ? "Run by the Deputy (second account)" : "Run by the Router (main account)"; meta.append(r); }
   (c.labels || []).forEach(l => { const t = el("span", "chip tag", l); let h = 0; for (const ch of String(l)) h = (h * 31 + ch.charCodeAt(0)) % 360; t.style.setProperty("--h", h); meta.append(t); });
   const t = c.agents && c.agents.tester;
   if (t) meta.append(goChip(c, "tester", "chip " + (t === "passed" ? "ok" : "bad"), t === "passed" ? "Tested" : "Test " + (AGENT_WORD[t] || t)));
@@ -3024,8 +3027,10 @@ const repoOf = c => c.repo ? String(c.repo).split("/").pop() : "";
 const testerOf = c => (c.agents && c.agents.tester) || "not run";
 const sourceOf = c => c.source === "dsh" ? "Old board" : "Router";
 const waitDays = (c, now) => NEEDS_ME.includes(c.column) && c.since ? Math.floor((now - Date.parse(c.since)) / 864e5) : -1;
-const KINDS = [["repo", "Repo", repoOf], ["label", "Label", c => c.labels || []], ["tester", "Tester", testerOf], ["source", "From", sourceOf]];
-const blankFilter = () => ({ q: "", repo: [], label: [], tester: [], source: [], needs: false, late: false });
+// #1185 Run by (Master / Deputy) comes first and always shows both chips; the other kinds show only when they have 2+ values.
+const KINDS = [["runby", "Run by", runByOf], ["repo", "Repo", repoOf], ["label", "Label", c => c.labels || []], ["tester", "Tester", testerOf], ["source", "From", sourceOf]];
+const FIXED = { runby: ["Master", "Deputy"] };
+const blankFilter = () => ({ q: "", runby: [], repo: [], label: [], tester: [], source: [], needs: false, late: false });
 // Returns 0 for no match, 1 for a match, 2 for a match found only in the status or next-step text.
 function matches(c, F, now) {
   for (const [key, , get] of KINDS) {
@@ -3047,7 +3052,7 @@ function matches(c, F, now) {
   }
   return rank;
 }
-const activeCount = F => (F.q.trim() ? 1 : 0) + F.repo.length + F.label.length + F.tester.length + F.source.length + (F.needs ? 1 : 0) + (F.late ? 1 : 0);
+const activeCount = F => (F.q.trim() ? 1 : 0) + F.runby.length + F.repo.length + F.label.length + F.tester.length + F.source.length + (F.needs ? 1 : 0) + (F.late ? 1 : 0);
 /* filter:end */
 let F = blankFilter();
 try { const s = JSON.parse(localStorage.getItem("boardv2.filters") || "null"); if (s && typeof s === "object") { const b = blankFilter(); for (const k in b) if (typeof s[k] === typeof b[k] && Array.isArray(s[k]) === Array.isArray(b[k])) b[k] = s[k]; F = b; } } catch (e) {}
@@ -3064,24 +3069,28 @@ let VIS_TOTAL = 0;
   b.addEventListener("click", () => { SHOW_DONE = !SHOW_DONE; b.setAttribute("aria-pressed", String(SHOW_DONE)); try { localStorage.setItem("boardv2.showdone", SHOW_DONE ? "1" : "0"); } catch (e) {} repaint(); });
 }
 function drawChips(cards) {
-  const opts = KINDS.map(([key, word, get]) => { const set = new Set(F[key]); cards.filter(inView).forEach(c => [].concat(get(c)).forEach(v => { if (v) set.add(v); })); return [key, word, [...set].sort()]; });
+  const opts = KINDS.map(([key, word, get]) => { if (FIXED[key]) return [key, word, FIXED[key]]; const set = new Set(F[key]); cards.filter(inView).forEach(c => [].concat(get(c)).forEach(v => { if (v) set.add(v); })); return [key, word, [...set].sort()]; });
   const sig = JSON.stringify([opts, F, SHOW_DONE]); if (sig === chipSig) return; chipSig = sig;
   const box = $("chips"), had = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.chip : null;
   box.replaceChildren();
-  const chip = (id, word, on, flip) => {
+  // #1185 Each kind is its own group (its word plus its chips), so a word never wraps away from its chips.
+  const group = kind => { const g = el("span", "fgroup"); g.dataset.kind = kind; box.append(g); return g; };
+  const chip = (to, id, word, on, flip) => {
     const b = el("button", "fchip", word); b.type = "button"; b.dataset.chip = id; b.setAttribute("aria-pressed", String(!!on));
-    b.addEventListener("click", () => { flip(); keepFilters(); repaint(); }); box.append(b);
+    b.addEventListener("click", () => { flip(); keepFilters(); repaint(); }); to.append(b);
   };
-  chip("needs", "Needs me", F.needs, () => { F.needs = !F.needs; });
-  chip("late", "Waiting 3+ days", F.late, () => { F.late = !F.late; });
+  const quick = group("quick");
+  chip(quick, "needs", "Needs me", F.needs, () => { F.needs = !F.needs; });
+  chip(quick, "late", "Waiting 3+ days", F.late, () => { F.late = !F.late; });
   opts.forEach(([key, word, vals]) => {
     if (vals.length < 2 && !F[key].length) return;
-    box.append(el("span", "fkind", word));
-    vals.forEach(v => chip(key + ":" + v, v, F[key].includes(v), () => { F[key] = F[key].includes(v) ? F[key].filter(x => x !== v) : [...F[key], v]; }));
+    const g = group(key); g.setAttribute("role", "group"); g.setAttribute("aria-label", word);
+    g.append(el("span", "fkind", word));
+    vals.forEach(v => chip(g, key + ":" + v, v, F[key].includes(v), () => { F[key] = F[key].includes(v) ? F[key].filter(x => x !== v) : [...F[key], v]; }));
   });
   const n = activeCount(F), clear = $("clear");
   clear.textContent = n ? "Clear filters (" + n + ")" : "Clear filters"; clear.disabled = !n;
-  if (had) { const again = [...box.children].find(x => x.dataset.chip === had); if (again) again.focus(); }
+  if (had) { const again = [...box.querySelectorAll("[data-chip]")].find(x => x.dataset.chip === had); if (again) again.focus(); }
 }
 function render(cards) {
   LAST = cards; if (DRAG) return -1;
