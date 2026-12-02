@@ -220,6 +220,11 @@ section.you { background: color-mix(in srgb, var(--c) 16%, transparent); }
 #sheet > header .tabs { position: sticky; bottom: 0; z-index: 1; background: var(--surface); }
 #sheet > .qbox { flex: 0 1 auto; min-height: 0; max-height: 40%; overflow-y: auto; overscroll-behavior: contain; }
 #sheet .pane { min-height: 120px; }
+/* #1190 drag handles: resize the card header and the question box up and down */
+#sheet > header, #sheet > .qbox { box-sizing: border-box; }
+#sheet > .split { flex: none; height: 9px; margin: -4px 0; position: relative; z-index: 2; cursor: row-resize; touch-action: none; background: linear-gradient(var(--line), var(--line)) center / 48px 3px no-repeat; border-radius: 3px; }
+#sheet > .split:hover, #sheet > .split:focus-visible { background-color: color-mix(in srgb, var(--c) 22%, transparent); outline: none; }
+#sheet > .qbox:empty + .split { display: none; }
 .callout { border-left: 4px solid var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); border-radius: 0 8px 8px 0; padding: 14px 18px; max-width: 78ch; box-sizing: border-box; }
 .checks { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; max-width: 96ch; background: var(--surface); }
 .check { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; padding: 11px 14px; align-items: start; font-size: .95rem; line-height: 1.5; overflow-wrap: anywhere; }
@@ -1277,6 +1282,19 @@ function goChip(c, who, cls, text) {
 // #1184 Who runs the card: the Router on the main account ("Master") or the Deputy on the second account.
 // One rule, used by the card tag and the Run by filter (#1185).
 function runByOf(c) { return c.runBy === "deputy" || (c.runBy == null && c.owner === "deputy") ? "Deputy" : "Master"; }
+// #1190 A drag handle that sets its target's max-height; remembered per handle.
+function splitter(target, key, label) {
+  const s = el("div", "split"); s.setAttribute("role", "separator"); s.setAttribute("aria-orientation", "horizontal"); s.setAttribute("aria-label", label); s.tabIndex = 0; s.title = label + " (drag, or Up/Down arrows)";
+  const KEY = "hb-split-" + key; let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  if (saved && +saved > 0) { target.style.maxHeight = target.style.height = saved + "px"; target.style.flexShrink = "0"; }
+  const set = h => { const sh = target.closest("#sheet"); h = Math.max(60, Math.min((sh ? sh.clientHeight - 200 : window.innerHeight * 0.85), h)); target.style.flexShrink = "0"; target.style.maxHeight = target.style.height = Math.round(h) + "px"; try { localStorage.setItem(KEY, String(Math.round(h))); } catch (e) {} };
+  s.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); const y0 = e.clientY, h0 = target.getBoundingClientRect().height; s.setPointerCapture(e.pointerId);
+    const mv = ev => set(h0 + ev.clientY - y0), up = () => { s.removeEventListener("pointermove", mv); s.removeEventListener("pointerup", up); s.removeEventListener("pointercancel", up); };
+    s.addEventListener("pointermove", mv); s.addEventListener("pointerup", up); s.addEventListener("pointercancel", up); });
+  s.addEventListener("keydown", e => { if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return; e.preventDefault(); e.stopPropagation(); set(target.getBoundingClientRect().height + (e.key === "ArrowDown" ? 32 : -32)); });
+  s.addEventListener("dblclick", () => { target.style.maxHeight = target.style.height = target.style.flexShrink = ""; try { localStorage.removeItem(KEY); } catch (e) {} });
+  return s;
+}
 function labels(meta, c) {
   { const d = runByOf(c) === "Deputy"; const r = el("span", "chip runby " + (d ? "deputy" : "master"), d ? "Deputy" : "Master"); r.title = d ? "Run by the Deputy (second account)" : "Run by the Router (main account)"; meta.append(r); }
   (c.labels || []).forEach(l => { const t = el("span", "chip tag", l); let h = 0; for (const ch of String(l)) h = (h * 31 + ch.charCodeAt(0)) % 360; t.style.setProperty("--h", h); meta.append(t); });
@@ -2848,7 +2866,7 @@ function openCard(c, wantTab, wantGroup) {
   nav.append(prevB, pos, nextB);
   const right = el("div", "barr"); right.append(nav, close);
   bar.append(h, right); head.append(bar, facts, v.agentsEl, tabs);
-  sheet.append(head, v.qbox, pane, decisionBar(c)); veil.append(sheet); document.body.append(veil);
+  sheet.append(head, splitter(head, "head", "Resize the card header"), v.qbox, splitter(v.qbox, "qbox", "Resize the question box"), pane, decisionBar(c)); veil.append(sheet); document.body.append(veil);
   // Any sign of use holds back live redraws for 10 seconds (see liveRow).
   const touch = () => { v.touched = Date.now(); };
   ["pointerdown", "keydown", "input", "wheel", "focusin", "touchstart"].forEach(t => sheet.addEventListener(t, touch, true));
