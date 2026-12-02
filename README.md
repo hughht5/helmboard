@@ -154,6 +154,14 @@ flowchart LR
 4. The card waits for you to test it. Say "ship it" and its repo's merge lane sends it out. Say "take it all the way" up front to skip the waiting.
 5. Every 15 minutes the Router checks for stuck or drifting sessions. Each mistake becomes a permanent rule, so it doesn't repeat.
 
+### A Deputy on a second account
+
+If your Router's account is running low on usage, run `/helmboard-deputy` in a session on a second Claude account on the same machine. You then talk to the Deputy day to day: it plans, writes briefs, builds and tests, using the second account's usage. The Router stays in charge: it still writes every card, runs the merge lanes and ships.
+
+- **Ten pool workers.** The app only lets a session start other sessions on your own turn, not on a turn another session's message started. So the Deputy starts ten idle worker sessions while you're talking to it, and later hands each card to a free worker by message.
+- **A clean worker per card.** Before each new card, the Deputy saves the worker's history to `~/helmboard/transcripts/` (`board/tools/deputy-archive.mjs`, kept out of git), clears it and renames it after the card.
+- **Short messages to the Router.** The Deputy sends it fixed-shape lines (`NEW CARD`, `UPDATE`, `NOTE`), so the Router's account spends little. Shipping and standing rules still need your own words to the Router.
+
 ## Make it yours
 
 Everything is changed by asking. Tell the Router what you want and it edits the board, its rules and its checks itself.
