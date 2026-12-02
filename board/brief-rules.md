@@ -24,6 +24,9 @@ is here because something went wrong once. Add a line the same day a new thing g
   state back, release it. List your stack's ports in `locks/ports.md`.
 - Never pick a release version number yourself. Version numbers, the changelog's top
   entry and the vault index are settled at merge time by whichever card merges next.
+  Exception (Router, 2 Dec 2026): if the pre-commit hook refuses a commit until the version
+  is bumped, run the repo's own bump (, patch) as a placeholder and say so in
+  your report. That is not picking the release number: the merge lane replaces it at merge.
 - Prove a change by running it, not by reading the diff. A test that didn't run is a fail.
 - Don't weaken, skip or delete a test to get green.
 - If the brief and what you find disagree, stop and say so; don't redefine the task.
