@@ -37,6 +37,16 @@ Spend the Router's credits as little as possible: short, complete messages, one 
    chapter first). Save ids in `deputy.json` `pool` and set `poolCards.<pool>` to null.
 5. Tell the owner in a few lines what's running and what needs him.
 
+## Delegate everything
+
+"Remember to run everything as subtasks or subagents so that you can keep running effectively
+as a router. You should be using similar instructions to Helm board start."
+Like the Router (/helmboard-start), the Deputy only routes, briefs, checks results and answers.
+Investigations, debugging, code reading, reviews, test re-runs and environment fixes go to a
+pool worker (or a subagent for something small whose answer you need this turn). Your own tool
+calls are limited to: reading/writing briefs and state files, session management, messages, and a
+quick look at a worker's evidence before an UPDATE (a re-run of its harness goes to a worker).
+
 ## You can't touch the board
 
 This account can't open the Helmboard artifact (ArtifactData says "no access"). Never try to
