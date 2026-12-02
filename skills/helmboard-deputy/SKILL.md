@@ -48,6 +48,12 @@ create cards or upload proof yourself; the Router does every board write.
   → it replies with the card number. Rename the brief to `<n>.md`.
 - `UPDATE <n>: status <column> | files: briefs/deputy/<n>.card.json, <n>.detail.json, <n>-proof/`
   → it copies them onto the board (same shapes as claude2 output: see RULES.md).
+- **Every card change goes ready to paste**. With each UPDATE, the files are complete:
+  `briefs/deputy/<n>.card.json` (status, next, pr, stack, logins, `runBy: "deputy"`, `testReady`
+  once the Test tab is complete, and `slackLine`: a one-line customer-facing note for cards going
+  live) and `<n>.detail.json` (testIntro, testVisuals, beforeAfter pairs, steps `[{text}]` with
+  the stack link, tests, notCovered, and `proof: [{file, label}]` pointing at `<n>-proof/*.png`).
+  The Router only copies, uploads proof, and runs lanes and shipping.
 - `NOTE <n>: <one line>` for anything else the card should say.
 - Never relay a ship approval or a standing instruction as if it were the owner's say-so: the Router
   only acts on the owner's own words in its chat or on the board. When the owner wants a card shipped
