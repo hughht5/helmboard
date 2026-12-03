@@ -1268,7 +1268,40 @@ const COLS = [["Backlog", "run"], ["Blocked", "stuck", "Stuck"], ["Planning", "r
   ["Final action needed", "mail", "Needs you: final step"], ["Deploy complete", "ship", "Shipped"], ["Done", "done", "Archived"]];
 const EMPTY = { "Plan review": "No plans waiting for you.", "Human test": "Nothing waiting for your test.", "Blocked": "Nothing is stuck." };
 const $ = id => document.getElementById(id);
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = typeof text === "object" ? itemText(text) : text; return e; };
+// #objects A card list item may be a string or an object. Its text comes from the usual fields; an object with
+// none of them shows as compact JSON. Text is never "[object Object]".
+const ITEM_TEXT_KEYS = ["text", "label", "check", "title", "name", "what", "step", "scenario", "summary", "note"];
+function itemText(x) {
+  if (x == null) return "";
+  if (typeof x === "string") return x;
+  if (typeof x === "number" || typeof x === "boolean") return String(x);
+  if (Array.isArray(x)) return x.map(itemText).filter(s => s.trim()).join("\n");
+  if (typeof x === "object") {
+    for (const k of ITEM_TEXT_KEYS) { const v = x[k]; if ((typeof v === "string" && v.trim()) || typeof v === "number") return String(v); }
+    try { return JSON.stringify(x); } catch (e) { return ""; }
+  }
+  return String(x);
+}
+// Met state from state / met / done / pass / ok / status. "met" (or a word meaning it) is "met"; any other given word
+// is kept, so it shows as not met; nothing given is null ("To test").
+// "open", "pending", "todo" or "to test" mean not checked yet: "To test", never a red "Not met".
+const MET_WORD = /^(met|pass|passed|done|ok|green|yes|true|complete|completed)$/i, OPEN_WORD = /^(open|pending|todo|to ?do|to test|untested|not tested|new|planned)$/i;
+const stateWord = s => { s = s.trim(); return MET_WORD.test(s) ? "met" : OPEN_WORD.test(s) ? null : s; };
+function itemState(o) {
+  if (!o || typeof o !== "object" || Array.isArray(o)) return null;
+  if (typeof o.state === "string" && o.state.trim()) return stateWord(o.state);
+  for (const k of ["met", "done", "pass", "ok"]) if (typeof o[k] === "boolean") return o[k] ? "met" : "not met";
+  if (typeof o.status === "string" && o.status.trim()) return stateWord(o.status);
+  return null;
+}
+function checkItem(x) {
+  const o = x && typeof x === "object" && !Array.isArray(x) ? x : null;
+  const by = o && (typeof o.by === "string" || typeof o.by === "number") ? String(o.by) : "";
+  const ev = o && o.evidence != null ? itemText(o.evidence) : "";
+  const raw = !!o && !ITEM_TEXT_KEYS.some(k => (typeof o[k] === "string" && o[k].trim()) || typeof o[k] === "number"); // JSON fallback: shown as is, not as {stressed}
+  return { text: itemText(x), state: itemState(o), by, evidence: ev, raw };
+}
 
 function block(parent, label, value) {
   if (!value || (Array.isArray(value) && !value.length)) return;
@@ -1609,7 +1642,7 @@ function sec(parent, title, note) {
 // Card text as written: newlines kept, lines starting "- ", "* " or "• " become a real bulleted list. Text only, never HTML.
 function bulleted(cls, text) {
   const box = el("div", cls); let ul = null, para = null;
-  String(text == null ? "" : text).replace(/\r/g, "").split("\n").forEach(line => {
+  itemText(text).replace(/\r/g, "").split("\n").forEach(line => {
     const m = line.match(/^\s*[-*•]\s+(.*)$/);
     if (m) { para = null; if (!ul) { ul = el("ul"); box.append(ul); } ul.append(el("li", "", m[1])); return; }
     ul = null;
@@ -1708,7 +1741,8 @@ function linkBtn(text, url, live, host) {
 }
 function testData(c, f) {
   const text = c.how || f.how || [f.next, c.next].find(isHow) || "", T = parseHow(text);
-  if (Array.isArray(f.steps) && f.steps.length) T.steps = f.steps.map((s, i) => typeof s === "string" ? { n: String(i + 1), text: s, pass: "" } : { n: String(i + 1), text: String(s.text || ""), pass: String(s.pass || "") });
+  if (Array.isArray(f.steps) && f.steps.length) T.steps = f.steps.filter(s => s != null && s !== "").map((s, i) => typeof s !== "object" || Array.isArray(s) ? { n: String(i + 1), text: itemText(s), pass: "" } // #1197 a step's text or pass may be an object
+    : { n: String(i + 1), text: itemText(s.text != null && s.text !== "" ? s.text : s.step != null ? s.step : s.what != null ? s.what : s.label != null ? s.label : s.title != null ? s.title : ""), pass: typeof s.pass === "boolean" ? "" : itemText(s.pass != null ? s.pass : s.expect != null ? s.expect : s.expected != null ? s.expected : "") });
   if (f.traps) T.traps = lines(f.traps);
   if (f.brokenIf) T.brokenIf = lines(f.brokenIf);
   const stack = f.stack || c.stack; if (/^https?:\/\//.test(stack || "")) T.stack = stack;
@@ -1750,7 +1784,8 @@ function factsBlock(parent, c, f) {
     a.append(row);
   }
 }
-const checkList = f => f.results || (f.checks || []).map(t => ({ text: t, state: null }));
+// #objects results (the tester's) win over checks (the plan's), as before; either may hold strings or objects.
+const checkList = f => (Array.isArray(f.results) && f.results.length ? f.results : Array.isArray(f.checks) ? f.checks : f.checks ? [f.checks] : []).filter(x => x != null && x !== "").map(checkItem);
 function checksBlock(parent, f, tight) {
   const list = checkList(f);
   if (!list.length) return;
@@ -1761,6 +1796,7 @@ function checksBlock(parent, f, tight) {
   list.forEach(r => {
     const row = el("div", "check"), cls = r.state === "met" ? "ok" : r.state ? "bad" : "na";
     const txt = el("div", "", r.text); if (r.by && !tight) txt.append(el("span", "by", "checked by " + r.by));
+    if (r.evidence && !tight) txt.append(el("span", "by", "evidence: " + r.evidence));
     row.append(el("span", "pill " + cls, r.state === "met" ? "Met" : r.state ? "Not met" : "To test"), txt); box.append(row);
   });
   s.append(box);
@@ -1769,7 +1805,7 @@ function checksBlock(parent, f, tight) {
 const TEST_WHO = ["tester", "critic", "reviewer", "reproducer", "ci"], WHO_WORD = { tester: "Tester", critic: "Critic", reviewer: "Reviewer", reproducer: "Reproducer", ci: "CI" };
 const RESULT_WORD = { pass: "Pass", passed: "Pass", met: "Pass", fail: "Fail", failed: "Fail", fixed: "Fixed", unclear: "Unclear", skipped: "Skipped" };
 const GOOD_RESULT = ["pass", "passed", "met", "fixed"];
-const txt1 = x => x == null ? "" : typeof x === "string" ? x : typeof x === "number" ? String(x) : "";
+const txt1 = x => x == null ? "" : typeof x === "string" ? x : typeof x === "number" ? String(x) : typeof x === "object" ? itemText(x) : "";
 function testsOf(f) {
   const t = Array.isArray(f.tests) ? f.tests.filter(x => x && typeof x === "object" && (txt1(x.scenario) || txt1(x.note))) : [];
   const nc = (Array.isArray(f.notCovered) ? f.notCovered : f.notCovered ? [f.notCovered] : []).map(txt1).filter(x => x.trim());
@@ -1957,7 +1993,7 @@ function saveReview() {
     v.saving = false; if (V === v && v.saveEl) v.saveEl.textContent = v.saveMsg;
   })();
 }
-function shotsOf(f) { return (f.proof || []).map(p => typeof p === "string" ? { label: p } : p); }
+function shotsOf(f) { return (Array.isArray(f.proof) ? f.proof : f.proof ? [f.proof] : []).filter(p => p != null && p !== "").map(p => typeof p === "string" ? { label: p } : p && typeof p === "object" ? Object.assign({}, p, { label: p.label == null ? p.label : itemText(p.label) }) : { label: String(p) }); } // #objects a single proof (string or object) is a list of one
 function drawTest(pane) {
   pane.classList.add("bench");
   const v = V, ev = el("div", "ev"), todo = el("div", "todo"), expl = el("div", "texpl");
@@ -2184,7 +2220,7 @@ const PART_TONES = ["run", "plan", "ship", "test", "stuck", "done"];
 const STAGES = ["Plan", "Critic", "Build", "Test", "Ship"];
 // Text with light marking: {stressed}, ~struck~ and `code`. Everything is added as text nodes, never as HTML.
 function marked(parent, text) {
-  String(text == null ? "" : text).split(/(\{[^{}]+\}|~[^~]+~|`[^`]+`)/).forEach(t => {
+  itemText(text).split(/(\{[^{}]+\}|~[^~]+~|`[^`]+`)/).forEach(t => {
     if (!t) return;
     if (t.length > 2 && t[0] === "{" && t.endsWith("}")) parent.append(el("em", "", t.slice(1, -1)));
     else if (t.length > 2 && t[0] === "~" && t.endsWith("~")) parent.append(el("s", "", t.slice(1, -1)));
@@ -2532,7 +2568,7 @@ const WIDGETS = {
     if (f.doneWhen && !dwGoal) prose(s, f.doneWhen);
     if (list.length) {
       const ul = el("ul", "done");
-      list.forEach(r => { const li = el("li", r.state === "met" ? "met" : r.state ? "unmet" : ""), t = marked(el("span"), r.text); if (r.by) t.append(el("small", "", "checked by " + r.by)); li.append(t); ul.append(li); });
+      list.forEach(r => { const li = el("li", r.state === "met" ? "met" : r.state ? "unmet" : ""), t = r.raw ? el("span", "", r.text) : marked(el("span"), r.text); if (r.by) t.append(el("small", "", "checked by " + r.by)); if (r.evidence) t.append(el("small", "", "evidence: " + r.evidence)); li.append(t); ul.append(li); });
       s.append(ul);
     }
   },
@@ -2782,14 +2818,14 @@ function mmdRepair(src) {
   return out.split("\n").map(l => { const m = l.match(/^(\s*[^:\[\]{}()"]*?-->[^:\[\]{}()"]*?:|\s*note\s+(?:left|right)\s+of\s+[^:]+:)(.*)$/i); return m ? m[1] + m[2].replace(/:/g, "#58;") : l; }).join("\n");
 }
 function mdRender(src, opts) {
-  const root = mdBlocks(String(src == null ? "" : src).replace(/\r/g, "").split("\n"), el("div", "wmd"));
+  const root = mdBlocks(itemText(src).replace(/\r/g, "").split("\n"), el("div", "wmd"));
   const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const h = root.firstElementChild;
   if (opts && opts.dropHead && h && /^H[4-6]$/.test(h.tagName) && norm(h.textContent) === norm(opts.dropHead)) h.remove();
   return root;
 }
 function mdInline(parent, text) {
-  const s = String(text == null ? "" : text);
+  const s = itemText(text);
   const re = /(`+)((?:(?!\1)[\s\S])+?)\1(?!`)|\\([!-\/:-@\[-`{-~])|\[([^\]]+)\]\(([^)\s]+)\)|\*\*(?=\S)([\s\S]*?\S)\*\*|~~(?=\S)([\s\S]*?\S)~~|\*(?=[^\s*])([\s\S]*?[^\s*])\*(?!\*)|(?<![A-Za-z0-9_])__(?=\S)([\s\S]*?\S)__(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])_(?=[^\s_])([\s\S]*?[^\s_])_(?![A-Za-z0-9_])/g;
   let last = 0, m;
   const txt = t => { if (t) parent.append(document.createTextNode(t)); };
