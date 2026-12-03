@@ -525,7 +525,7 @@ section.over { outline: 3px solid var(--c); outline-offset: -3px; background: co
 .plan .folds details[open] > summary::before { content: "▾"; }
 .plan .folds summary:focus-visible { outline: 2px solid var(--run); outline-offset: -2px; }
 .plan .folds summary small { font-weight: 400; color: var(--muted); font-size: .82rem; }
-.plan .folds .in { padding: 2px 16px 16px 36px; font-size: .92rem; line-height: 1.55; max-width: 92ch; display: flex; flex-direction: column; gap: 12px; }
+.plan .folds .in { padding: 2px 16px 16px 36px; font-size: .92rem; line-height: 1.55; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .plan .folds ol, .plan .folds ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; }
 .plan .folds .prose { font-size: .95rem; }
 .plan .decn .qopt.chosen:disabled { opacity: 1; }
@@ -534,11 +534,35 @@ section.over { outline: 3px solid var(--c); outline-offset: -3px; background: co
 .plan .wslot { grid-column: 1 / -1; min-width: 0; display: flex; flex-direction: column; gap: 30px; }
 .plan .wslot.half { grid-column: auto; }
 @media (max-width: 760px) { .plan .wslot.half { grid-column: 1 / -1; } }
-.plan .wmd { display: flex; flex-direction: column; gap: 8px; font-size: .92rem; line-height: 1.55; max-width: 92ch; overflow-wrap: anywhere; }
+.plan .wmd { display: flex; flex-direction: column; gap: 8px; font-size: .92rem; line-height: 1.55; overflow-wrap: anywhere; min-width: 0; }
 .plan .wmd p, .plan .wmd h4, .plan .wmd h5, .plan .wmd h6 { margin: 0; }
 .plan .wmd ul, .plan .wmd ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
 .plan .wmd blockquote { margin: 0; padding-left: 12px; border-left: 3px solid var(--line); color: var(--muted); }
 .plan .wmd a { color: var(--run); }
+/* #1196 Full width (the owner's rule): only running prose keeps a readable line length; tables, code and pictures use the width. */
+.plan .wmd > :is(p, ul, ol, blockquote, h4, h5, h6), .plan .folds .in > :is(ol, ul, dl, .prose) { max-width: 92ch; }
+/* #1196 GFM blocks, every place markdown shows (plan folds, widgets, test intro, before/after). */
+.wmd { min-width: 0; }
+.wmd li > :is(ul, ol) { margin: 4px 0 0; }
+.wmd li > :is(p, pre, .mdtable, blockquote) { margin: 4px 0 0; }
+.wmd li > :first-child { margin-top: 0; }
+.wmd hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100%; }
+.wmd pre.mdcode { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: color-mix(in srgb, var(--fg) 5%, var(--surface)); color: var(--fg); overflow-x: auto; max-width: 100%; box-sizing: border-box; font: .84rem/1.5 var(--mono, ui-monospace, Consolas, monospace); white-space: pre; tab-size: 4; }
+#sheet .wmd pre.mdcode code { background: none; padding: 0; border-radius: 0; font-size: 1em; overflow-wrap: normal; white-space: inherit; color: inherit; }
+.wmd .mdtable { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; box-sizing: border-box; background: var(--surface); }
+.wmd .mdtable:focus-visible { outline: 2px solid var(--run); outline-offset: 2px; }
+.wmd .mdtable table { border-collapse: collapse; width: 100%; font-size: .9em; line-height: 1.45; color: var(--fg); }
+.wmd .mdtable :is(th, td) { padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; min-width: 9ch; overflow-wrap: break-word; word-break: normal; }
+.wmd .mdtable :is(th, td) + :is(th, td) { border-left: 1px solid var(--line); }
+.wmd .mdtable th { font-weight: 600; background: color-mix(in srgb, var(--fg) 7%, var(--surface)); white-space: nowrap; }
+.wmd .mdtable tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--fg) 3%, var(--surface)); }
+.wmd .mdtable tbody tr:last-child td { border-bottom: 0; }
+.wmd .mdtable a { color: var(--run); }
+/* #1196 A diagram whose text doesn't parse: its text and a short reason, in place of mermaid's error picture. */
+.mmdfail { display: flex; flex-direction: column; gap: 6px; border: 1px dashed var(--line); border-left: 4px solid var(--test); border-radius: 8px; padding: 10px 12px; background: var(--surface); color: var(--fg); font-size: .88rem; min-width: 0; }
+.mmdfail p { margin: 0; }
+.mmdfail p.why { color: var(--muted); font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: .8rem; overflow-wrap: anywhere; }
+:is(.mmdfail, .wdiagram) > pre.mdcode { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: color-mix(in srgb, var(--fg) 5%, var(--surface)); color: var(--fg); overflow-x: auto; max-width: 100%; box-sizing: border-box; font: .8rem/1.5 var(--mono, ui-monospace, Consolas, monospace); white-space: pre; }
 .plan .wcall { --k: var(--run); display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; border: 1px solid color-mix(in srgb, var(--k) 45%, var(--line)); border-left: 4px solid var(--k); border-radius: 8px; padding: 12px 14px; background: color-mix(in srgb, var(--k) 7%, var(--surface)); }
 .plan .wcall.warn { --k: var(--test); }
 .plan .wcall.decision { --k: var(--plan); }
@@ -2531,7 +2555,7 @@ const WIDGETS = {
         if (arr(F.items).length) { const ol = el("ol"); F.items.forEach(t => ol.append(marked(el("li"), t))); inn.append(ol); }
         if (arr(F.pairs).length) { const dl = el("dl", "kv"); F.pairs.forEach(pr => { if (arr(pr).length) dl.append(el("dt", "", String(pr[0])), marked(el("dd"), pr[1])); }); inn.append(dl); }
         if (F.text) inn.append(bulleted("prose", String(F.text)));
-        if (F.markdown) inn.append(mdRender(F.markdown));
+        if (F.markdown) inn.append(mdRender(F.markdown, { dropHead: F.title }));
         if (F.pre) inn.append(el("pre", "raw", String(F.pre)));
       });
     });
@@ -2539,7 +2563,7 @@ const WIDGETS = {
     if (folds.children.length) sec(p, w.title || (rich ? "Detail" : "The card's own words")).append(folds);
   },
   // ---- New kinds ----
-  markdown(p, w) { if (!w.text) return; sec(p, w.title || "").append(mdRender(w.text)); tidyHead(p); },
+  markdown(p, w) { if (!w.text) return; sec(p, w.title || "").append(mdRender(w.text, { dropHead: w.title })); tidyHead(p); },
   callout(p, w) {
     const tone = ["info", "warn", "decision"].includes(w.tone) ? w.tone : "info";
     if (!w.text && !w.title) return;
@@ -2606,14 +2630,33 @@ const WIDGETS = {
     if (w.caption) s.append(marked(el("p", "wcap"), w.caption));
     if (w.svg) { const svg = cleanSvg(String(w.svg)); if (svg) mountSvg(box, svg); else box.textContent = "This diagram could not be shown safely."; return; }
     box.textContent = "Drawing…";
+    const text = String(w.mermaid), id = "mmd" + Math.random().toString(36).slice(2);
+    // #1196 A diagram that can't be drawn shows its own text and a short reason, never mermaid's error picture.
+    const fail = e => {
+      box.textContent = ""; const f = el("div", "mmdfail");
+      f.append(el("p", "", "This diagram has a mistake in its text, so the text is shown instead."));
+      const why = String(e && (e.message || e.str) || e || "").split("\n").filter(x => x.trim()).slice(0, 2).join(" ").slice(0, 240);
+      if (why) f.append(el("p", "why", why));
+      f.append(el("pre", "mdcode", text)); box.append(f);
+    };
+    // mermaid 10 leaves its error picture on <body> when render() fails; take away anything it left outside the box.
+    const tidy = () => ["d" + id, id, "i" + id].forEach(k => { const n = document.getElementById(k); if (n && !box.contains(n)) n.remove(); });
     loadLib(LIBS.mermaid).then(async () => {
       const M = window.mermaid, dark = getComputedStyle(document.documentElement).colorScheme === "dark";
       M.initialize({ startOnLoad: false, securityLevel: "strict", theme: dark ? "dark" : "neutral", htmlLabels: false, flowchart: { htmlLabels: false }, fontFamily: "Inter, Segoe UI, sans-serif" });
-      const id = "mmd" + Math.random().toString(36).slice(2);
-      const out = await M.render(id, String(w.mermaid));
-      const svg = cleanSvg(out.svg); box.textContent = "";
-      if (svg) mountSvg(box, svg); else box.textContent = "This diagram could not be shown safely.";
-    }).catch(() => { box.textContent = "This diagram could not be drawn."; });
+      let use = text;
+      try { await M.parse(text); } catch (e) {
+        const fixed = mmdRepair(text); let ok = false;
+        if (fixed !== text) { try { await M.parse(fixed); ok = true; } catch (e2) {} }
+        if (!ok) { tidy(); fail(e); return; }
+        use = fixed;
+      }
+      try {
+        const out = await M.render(id, use);
+        const svg = cleanSvg(out.svg); box.textContent = "";
+        if (svg) mountSvg(box, svg); else box.textContent = "This diagram could not be shown safely.";
+      } catch (e) { fail(e); } finally { tidy(); }
+    }).catch(() => { tidy(); box.textContent = "The diagram library did not load, so the diagram's text is shown instead."; box.append(el("pre", "mdcode", text)); });
   },
   image(p, w) {
     const src = safeUrl(w.url); if (!src) return;
@@ -2654,40 +2697,118 @@ function safeUrl(u) {
   if (/^[a-z][a-z0-9+.-]*:/i.test(u) || u.startsWith("//") || u.startsWith("\\") || /[\u0000-\u001f\\]/.test(u)) return "";
   return u;
 }
-// Markdown, a safe subset: # headings, paragraphs, - and 1. lists, > quotes, **bold**, *italic*, `code`,
-// [text](https://link). Built as DOM nodes with text, never as HTML.
-function mdRender(src) {
-  const root = el("div", "wmd"), lines = String(src || "").replace(/\r/g, "").split("\n");
-  let list = null, para = [];
-  const flush = () => { if (para.length) { root.append(mdInline(el("p"), para.join(" "))); para = []; } };
-  lines.forEach(raw => {
-    const line = raw.trimEnd(), t = line.trim();
-    let m;
-    if (!t) { flush(); list = null; return; }
-    if ((m = t.match(/^(#{1,4})\s+(.*)$/))) { flush(); list = null; root.append(mdInline(el("h" + Math.min(6, m[1].length + 3)), m[2])); return; }
-    if ((m = t.match(/^([-*]|\d+[.)])\s+(.*)$/))) {
-      flush(); const tag = /\d/.test(m[1]) ? "ol" : "ul";
-      if (!list || list.tagName.toLowerCase() !== tag) { list = el(tag); root.append(list); }
-      list.append(mdInline(el("li"), m[2])); return;
+// Markdown, a safe GFM subset (#1196): # headings, paragraphs, - / + / 1. lists (nested by indent, loose or tight),
+// > quotes, ``` fenced code, --- rules, | tables | (alignment, \| escapes, no blank line needed before),
+// **bold**, *italic*, _italic_, ~~struck~~, `code`, \escapes, [text](https://link).
+// Built as DOM nodes with text, never as HTML. opts.dropHead: drop a first heading that repeats the section title.
+const MD_LIST = /^(\s*)([-*+]|\d{1,9}[.)])(\s+|$)(.*)$/, MD_FENCE = /^(\s*)(`{3,}|~{3,})\s*([^`\s]*)[^`]*$/;
+const mdIndent = s => { let n = 0; for (const ch of s) { if (ch === " ") n++; else if (ch === "\t") n += 4 - n % 4; else break; } return n; };
+const mdDedent = (s, k) => { let i = 0, n = 0; while (i < s.length && n < k && (s[i] === " " || s[i] === "\t")) { n += s[i] === "\t" ? 4 - n % 4 : 1; i++; } return s.slice(i); };
+// A table row: outer pipes dropped, split on pipes not escaped as \|, and \| read as a plain |.
+function mdRow(line) {
+  let s = line.trim(); if (s.startsWith("|")) s = s.slice(1); if (s.endsWith("|") && !s.endsWith("\\|")) s = s.slice(0, -1);
+  const cells = []; let cur = "";
+  for (let i = 0; i < s.length; i++) { if (s[i] === "\\" && s[i + 1] === "|") { cur += "|"; i++; } else if (s[i] === "|") { cells.push(cur.trim()); cur = ""; } else cur += s[i]; }
+  cells.push(cur.trim()); return cells;
+}
+const mdIsDelim = line => { if (!/^[\s|:-]+$/.test(line) || !line.includes("-") || !line.includes("|")) return null; const c = mdRow(line); return c.every(x => /^:?-+:?$/.test(x)) ? c : null; };
+function mdBlocks(lines, box) {
+  let para = [], i = 0;
+  const flush = () => { if (para.length) { box.append(mdInline(el("p"), para.join(" "))); para = []; } };
+  const tableAt = j => { if (j + 1 >= lines.length || !lines[j].includes("|")) return null; const d = mdIsDelim(lines[j + 1]); return d && mdRow(lines[j]).length === d.length ? d : null; };
+  while (i < lines.length) {
+    const line = lines[i], t = line.trim(); let m, d;
+    if (!t) { flush(); i++; continue; }
+    if ((m = line.match(MD_FENCE)) && mdIndent(m[1]) < 4) {
+      flush(); const ind = mdIndent(m[1]), mark = m[2], body = []; i++;
+      while (i < lines.length && !(lines[i].trim().startsWith(mark[0].repeat(mark.length)) && /^[`~]+$/.test(lines[i].trim()) && lines[i].trim()[0] === mark[0])) { body.push(mdDedent(lines[i], ind)); i++; }
+      i++; const pre = el("pre", "mdcode"), code = el("code", "", body.join("\n")); if (m[3]) pre.dataset.lang = m[3].slice(0, 20); pre.append(code); box.append(pre); continue;
     }
-    if ((m = t.match(/^>\s?(.*)$/))) { flush(); list = null; root.append(mdInline(el("blockquote"), m[1])); return; }
-    list = null; para.push(t);
-  });
-  flush(); return root;
+    if ((m = t.match(/^(#{1,6})\s+(.*?)(\s+#+)?$/))) { flush(); box.append(mdInline(el("h" + Math.min(6, m[1].length + 3)), m[2])); i++; continue; }
+    if (/^([-*_])(\s*\1){2,}$/.test(t)) { flush(); box.append(el("hr")); i++; continue; }
+    if ((d = tableAt(i))) {
+      flush(); const al = d.map(x => x.startsWith(":") && x.endsWith(":") ? "center" : x.endsWith(":") ? "right" : x.startsWith(":") ? "left" : "");
+      const wrap = el("div", "mdtable"), table = el("table"), thead = el("thead"), tbody = el("tbody"), hr = el("tr");
+      wrap.tabIndex = 0; wrap.setAttribute("role", "region"); wrap.setAttribute("aria-label", "Table, scrolls sideways");
+      const cell = (tag, text, k) => { const c = mdInline(el(tag), text || ""); if (al[k]) c.style.textAlign = al[k]; return c; };
+      mdRow(lines[i]).forEach((x, k) => hr.append(cell("th", x, k))); thead.append(hr); i += 2;
+      while (i < lines.length && lines[i].trim() && lines[i].includes("|") && !MD_FENCE.test(lines[i])) {
+        const cs = mdRow(lines[i]), tr = el("tr"); d.forEach((_, k) => tr.append(cell("td", cs[k], k))); tbody.append(tr); i++;
+      }
+      table.append(thead); if (tbody.children.length) table.append(tbody); wrap.append(table); box.append(wrap); continue;
+    }
+    if (/^\s*>/.test(line)) {
+      flush(); const q = []; while (i < lines.length && /^\s*>/.test(lines[i])) { q.push(lines[i].replace(/^\s*>\s?/, "")); i++; }
+      box.append(mdBlocks(q, el("blockquote"))); continue;
+    }
+    if ((m = line.match(MD_LIST))) {
+      flush(); const ordered = /\d/.test(m[2]), list = el(ordered ? "ol" : "ul"), base = mdIndent(m[1]); let loose = false;
+      if (ordered && parseInt(m[2], 10) !== 1) list.start = parseInt(m[2], 10);
+      let k = m, inner = 0;
+      const sib = s => { const n = s.match(MD_LIST); return n && /\d/.test(n[2]) === ordered && mdIndent(n[1]) < inner ? n : null; };
+      while (k) {
+        const gap = k[3].length > 4 || !k[4] ? 1 : k[3].length, item = [k[4]]; inner = mdIndent(k[1]) + k[2].length + gap; i++;
+        while (i < lines.length) {
+          const l = lines[i];
+          if (!l.trim()) { let j = i; while (j < lines.length && !lines[j].trim()) j++; if (j < lines.length && mdIndent(lines[j]) >= inner) { for (; i < j; i++) item.push(""); continue; } break; }
+          if (mdIndent(l) >= inner) { item.push(mdDedent(l, inner)); i++; continue; }
+          break; // a sibling, an outdented line or a new block ends the item
+        }
+        if (item.slice(1).some((x, n) => !x && item[n + 2] && !MD_LIST.test(item[n + 2]))) loose = true;
+        const li = mdBlocks(item, el("li")); list.append(li);
+        let j = i; while (j < lines.length && !lines[j].trim()) j++;
+        k = j < lines.length ? sib(lines[j]) : null; if (k && j > i) loose = true; if (k) i = j;
+      }
+      if (!loose) list.querySelectorAll(":scope > li > p").forEach(p => { const prev = p.previousSibling; if (prev && prev.nodeType === 1 && prev.tagName === "P") p.before(el("br")); p.replaceWith(...p.childNodes); });
+      box.append(list); continue;
+    }
+    para.push(t); i++;
+  }
+  flush(); return box;
+}
+// #1196 Two common slips in card diagrams, tried only when the text fails to parse as written:
+// <br/> used between lines (outside any [label] or "text") becomes a new line, and a second ":" in an
+// "A --> B: label" edge label or a "note right of X: text" becomes #58; (mermaid's code for a colon).
+function mmdRepair(src) {
+  const s = String(src); let out = "", depth = 0, q = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '"') q = !q;
+    else if (!q && "[{(".includes(c)) depth++;
+    else if (!q && "]})".includes(c)) depth = Math.max(0, depth - 1);
+    if (!q && !depth && c === "<") { const m = s.slice(i).match(/^<br\s*\/?>/i); if (m) { out += "\n"; i += m[0].length - 1; continue; } }
+    out += c;
+  }
+  return out.split("\n").map(l => { const m = l.match(/^(\s*[^:\[\]{}()"]*?-->[^:\[\]{}()"]*?:|\s*note\s+(?:left|right)\s+of\s+[^:]+:)(.*)$/i); return m ? m[1] + m[2].replace(/:/g, "#58;") : l; }).join("\n");
+}
+function mdRender(src, opts) {
+  const root = mdBlocks(String(src == null ? "" : src).replace(/\r/g, "").split("\n"), el("div", "wmd"));
+  const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const h = root.firstElementChild;
+  if (opts && opts.dropHead && h && /^H[4-6]$/.test(h.tagName) && norm(h.textContent) === norm(opts.dropHead)) h.remove();
+  return root;
 }
 function mdInline(parent, text) {
-  String(text).split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/).forEach(t => {
-    if (!t) return;
-    let m;
-    if (/^\*\*[^*]+\*\*$/.test(t)) parent.append(el("strong", "", t.slice(2, -2)));
-    else if (/^\*[^*]+\*$/.test(t) && t.length > 2) parent.append(el("em", "", t.slice(1, -1)));
-    else if (/^`[^`]+`$/.test(t)) parent.append(el("code", "", t.slice(1, -1)));
-    else if ((m = t.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/))) {
-      const href = /^https:\/\//i.test(m[2]) ? safeUrl(m[2]) : "";
-      if (href) { const a = el("a", "", m[1]); a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; parent.append(a); }
-      else parent.append(document.createTextNode(m[1]));
-    } else parent.append(document.createTextNode(t));
-  });
+  const s = String(text == null ? "" : text);
+  const re = /(`+)((?:(?!\1)[\s\S])+?)\1(?!`)|\\([!-\/:-@\[-`{-~])|\[([^\]]+)\]\(([^)\s]+)\)|\*\*(?=\S)([\s\S]*?\S)\*\*|~~(?=\S)([\s\S]*?\S)~~|\*(?=[^\s*])([\s\S]*?[^\s*])\*(?!\*)|(?<![A-Za-z0-9_])__(?=\S)([\s\S]*?\S)__(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])_(?=[^\s_])([\s\S]*?[^\s_])_(?![A-Za-z0-9_])/g;
+  let last = 0, m;
+  const txt = t => { if (t) parent.append(document.createTextNode(t)); };
+  while ((m = re.exec(s))) {
+    txt(s.slice(last, m.index)); last = re.lastIndex;
+    if (m[1]) { let c = m[2]; if (/^ .*\S.* $/.test(c)) c = c.slice(1, -1); parent.append(el("code", "", c)); }
+    else if (m[3]) txt(m[3]);
+    else if (m[4]) {
+      const href = /^https:\/\//i.test(m[5]) ? safeUrl(m[5]) : "";
+      if (href) { const a = mdInline(el("a"), m[4]); a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; parent.append(a); }
+      else mdInline(parent, m[4]);
+    }
+    else if (m[6] != null) parent.append(mdInline(el("strong"), m[6]));
+    else if (m[7] != null) parent.append(mdInline(el("s"), m[7]));
+    else if (m[8] != null) parent.append(mdInline(el("em"), m[8]));
+    else if (m[9] != null) parent.append(mdInline(el("strong"), m[9]));
+    else if (m[10] != null) parent.append(mdInline(el("em"), m[10]));
+  }
+  txt(s.slice(last));
   return parent;
 }
 // Inline SVG, cleaned by an allowlist: no script, no foreignObject, no on* attributes, no links out.
