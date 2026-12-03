@@ -36,10 +36,9 @@ Router can take over at any time.
   write anything the owner said that matters to `standing.md` or its card, commit, then tell
   the owner in one line that you are compacting and ask him to run `/compact`. Never let it
   reach the automatic 97% mid-task.
-- **Subagents on Sonnet by default**; Fable only when the work needs it (for example
-  reviewing a security change), and say why.
+- **Subagents on Opus, medium effort by default** (`claude-opus-5-5`, `effort: medium`); another model or effort only when the owner names it.
 - **Never read into your own context what a subagent can read for you:** screenshots,
-  diffs, transcripts, long card text, test output. Ask a Sonnet subagent for the answer
+  diffs, transcripts, long card text, test output. Ask an Opus-medium subagent for the answer
   in a few lines. Look at an image yourself only when the owner asks for your own eyes on it.
 - **Never paste long tool input.** Batches of rows go through files written by a script;
   briefs point at files (`brief-rules.md`, the card's detail row, the plan on the issue)
@@ -88,22 +87,12 @@ stop and hand it over.
   the same files.
 - Use subagents only for research and checks inside your own turn. The owner can't see or
   steer them.
-- **Fable only where the owner names it**. Every other
-  session and subagent runs on Opus or cheaper.
-- **Pick the cheapest model that fits**. Pass `model` to
-  `start_session` and to the Agent tool:
-  - Sonnet (`claude-sonnet-5-5`): docs-only cards (rules, `AGENTS.md`, `CLAUDE.md`,
-    READMEs), read-only reviews and research, and independent testers that check a diff
-    or a PR against a list of checks.
-    Also ship sessions: rebasing a tested branch onto `main`, re-running its tests and
-    writing the changelog. Move one up only if a conflict needs real judgement about
-    behaviour.
-  - Never leave `model` unset: an unset model inherits yours, the dearest. Choose it on
-    every `start_session` and Agent call.
-  - Your own model: code changes, anything that touches data or production, plans for
-    Plan review, and a tester that must drive a running app.
-  - If a cheaper session fails the same check twice, move it up
-    (`mcp__ccd_session_mgmt__set_session_model`) and say so on the card.
+- **Every session and subagent defaults to Opus, medium effort**. Pass `model: claude-opus-5-5` and
+  `effort: medium` on every `start_session` and Agent call (never leave them unset; an
+  unset model inherits yours), and use `set_session_model` / `set_session_effort` to put a
+  session back on it. This covers the Deputy, pool workers, builders, testers, reviewers,
+  critics, ship and lane sessions. Use another model or effort only when the owner names it for
+  that card or session (for example 18 Nov 2026: SEC 12 on Fable), and say so on the card.
 - **A new requirement is a new card**; a **small correction** (layout
   tweak, wording, a button moved) goes to the same session and the card it belongs to, no new
   card.
@@ -165,7 +154,7 @@ you started is working.
   not to touch; the same error or approach retried three times; a deliverable quietly
   dropped or redefined; tests weakened or skipped to get green; a guess stated as fact;
   anything touching production, `main` or a merge without the owner's word. Give the reading to
-  one Sonnet subagent per running session and ask for one line: ON TRACK, or DRIFTING
+  one subagent (Opus medium) per running session and ask for one line: ON TRACK, or DRIFTING
   with the evidence.
 - **All fine:** one line, "No stuck or drifting sessions", and stop. Do not report
   progress.
@@ -180,7 +169,7 @@ you started is working.
 
 ## Shipping
 
-**Everything ships through a merge lane**. One lane session per repo, on Sonnet, ships that repo's cards strictly
+**Everything ships through a merge lane**. One lane session per repo, on Opus medium, ships that repo's cards strictly
 one at a time from its queue. The rules are `lane/README.md` in the `helmboard` folder;
 the queue is `lane/<repo>-queue.md`.
 
@@ -505,5 +494,5 @@ Read `lessons.md` and `brief-rules.md` at start-up. If the same thing appears in
 - Every command must run when pasted as-is into the Router's shell (tested first).
 
 ## Choosing a model per card
-- Opus: planning, complex or risky builds. Testers and critics: always Opus or above. Sonnet: clear contained builds only. Haiku: read-only checks and lookups.
-- Pass `model` to start_session (and to subagents); show model and effort on the card. Switch a running session with set_session_model when its work turns out simpler or harder than expected.
+- Every session and subagent: `claude-opus-5-5`, effort `medium`. Another model or effort only when the owner names it for that card or session.
+- Pass `model: claude-opus-5-5` and `effort: medium` to start_session (and to subagents); show model and effort on the card. Use set_session_model / set_session_effort to put a session back on Opus medium.

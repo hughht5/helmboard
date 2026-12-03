@@ -92,7 +92,7 @@ to the card's builder (fetch and reset to `origin/<branch>`, fix, re-test), then
       `set_session_title` to `#<n> <short card title> · pool-NN`.
    d. **Model: always Opus, medium effort**. Check it's `claude-opus-5-5` at `medium`
       (`set_session_model` / `set_session_effort` if not). Use another model or effort only
-      when the owner names one for that card. The same goes for testers and subagents you start.
+      when the owner names one for that card. The same goes for testers, reviewers and subagents you start.
    e. **Send the card** (`SendMessage` to its id; the cleared worker remembers nothing, so the
       message is the whole brief): "You are building Helmboard card #<n> for the Helmboard
       Deputy. First `git fetch origin && git checkout -B c<n>-deputy origin/main` in your
