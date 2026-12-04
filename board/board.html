@@ -347,6 +347,20 @@ button.agent.golink.warn { background: color-mix(in srgb, var(--test) 9%, transp
 .fkind { flex: none; font-size: .7rem; font-weight: 600; letter-spacing: .06em; color: var(--muted); }
 #clear { flex: none; white-space: nowrap; }
 @media (max-width: 700px) { #q { flex: 1 1 90px; min-width: 0; } .fchips { order: 3; flex-basis: 100%; } }
+/* Phone (#1220, the owner 4 Dec 2026): the filters (and the Style picker) fold behind one "Filters (n on)" button, the header packs into a line or two,
+   and the page scrolls normally down to the cards (only the column switcher stays pinned). Desktop unchanged. */
+#ftoggle { display: none; }
+@media (max-width: 700px) {
+  html, body, .wrap { height: auto; }
+  header { align-items: center; gap: 8px 10px; }
+  header #stylebox { font-size: 0; gap: 0; max-width: 55%; } /* the word "Style" goes; the select keeps its label */ /* the word "Style" goes; the select keeps its label */
+  #ftoggle { display: inline-block; flex: none; white-space: nowrap; font-size: .85rem; padding: 6px 12px; }
+  #ftoggle::after { content: " ▾"; }
+  #ftoggle[aria-expanded="true"]::after { content: " ▴"; }
+  :root:not([data-style]) #ftoggle { border-color: var(--muted); } /* a 3:1 edge on the plain style, so the one button reads as a button */
+  .wrap:not(.fopen) :is(#stylebox, #chips, #showdone, #clear) { display: none; } /* folded: Style, the chips, Show Done and Clear wait behind Filters */
+  .wrap.fopen .fbar > :is(#showdone, #clear) { order: 4; }
+}
 /* Phone (card #1031, the owner 18 Nov 2026): one column at a time, a sticky switcher of every column with its count, swipe to move. Desktop unchanged. */
 #colnav { display: none; }
 @media (max-width: 700px) {
@@ -365,10 +379,10 @@ button.agent.golink.warn { background: color-mix(in srgb, var(--test) 9%, transp
   #colnav button[aria-current="true"].you::after { color: var(--surface); }
   #colnav button[aria-current="true"] .k { background: var(--surface); color: var(--fg); }
   #colnav button:focus-visible { outline: 2px solid var(--run); outline-offset: 1px; }
-  .board { display: block; overflow: hidden; padding-bottom: 0; touch-action: pan-y; }
-  .board > section { display: none; height: 100%; max-height: none; }
+  .board { display: block; flex: none; overflow: hidden; padding-bottom: 0; touch-action: pan-y; }
+  .board > section { display: none; height: auto; min-height: 60vh; max-height: none; }
   .board > section.on { display: flex; }
-  .board > section .cards { flex: 1; padding-bottom: 12px; }
+  .board > section .cards { flex: 1; padding-bottom: 12px; overflow: visible; }
   .card[draggable] { cursor: pointer; }
 }
 /* Drag to ship */
@@ -1038,7 +1052,7 @@ section.over { outline: 3px solid var(--c); outline-offset: -3px; background: co
   .ci .g42-rad { animation: g42-tw 1s steps(2) infinite; }
 }
 @keyframes g42-tw { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
-@media (max-width: 600px) { :root[data-style="wildstyle"] h1, :root[data-style="radiant"] h1, :root[data-style="graffiti"] h1 { font-size: 2.15rem; } }
+@media (max-width: 600px) { :root[data-style="wildstyle"] h1, :root[data-style="radiant"] h1, :root[data-style="graffiti"] h1, :root[data-style="comic"] h1 { font-size: 2.15rem; } } /* comic added for #1220 */
 
 /* Column headers, every style: the count badge stays inside its own header, after the title. The header wraps: the badge moves
    to the next line when it does not fit, and a word wider than the column breaks rather than spilling into the next column. */
@@ -1085,6 +1099,7 @@ pre.raw { white-space: pre-wrap; word-break: break-word; font: 12px/1.5 ui-monos
   </header>
   <div class="fbar" role="search">
     <input id="q" type="search" placeholder="Search cards ( / )" aria-label="Search cards by number, title, repo, label, status or next step" autocomplete="off">
+    <button id="ftoggle" class="fchip" type="button" aria-expanded="false" aria-controls="chips">Filters</button>
     <div class="fchips" id="chips" role="group" aria-label="Filters"></div>
     <button id="showdone" class="fchip" type="button" aria-pressed="false">Show Done</button>
     <button id="clear" class="more" type="button" disabled>Clear filters</button>
@@ -3099,6 +3114,8 @@ function showCol(name, keep) {
   for (const n in NAV) { const on = n === name; NAV[n].setAttribute("aria-current", String(on)); boxes[n].sec.classList.toggle("on", on); }
   const b = NAV[name], nav = $("colnav");
   if (PHONE.matches && b.offsetParent) nav.scrollTo({ left: b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2, behavior: keep ? "smooth" : "auto" });
+  // #1220 The page scrolls on a phone: a column picked while scrolled down opens at its top, under the pinned switcher.
+  if (keep && PHONE.matches) { const top = $("board").getBoundingClientRect().top - nav.offsetHeight - 8; if (top < 0) window.scrollBy({ top, behavior: "auto" }); }
 }
 function navCounts(cards) {
   const total = {}, qs = {}; COLS.forEach(([n]) => { total[n] = 0; qs[n] = 0; });
@@ -3265,6 +3282,7 @@ function drawChips(cards) {
   });
   const n = activeCount(F), clear = $("clear");
   clear.textContent = n ? "Clear filters (" + n + ")" : "Clear filters"; clear.disabled = !n;
+  const fn = n - (F.q.trim() ? 1 : 0); $("ftoggle").textContent = fn ? "Filters (" + fn + " on)" : "Filters"; // #1220 the search box shows its own text
   if (had) { const again = [...box.querySelectorAll("[data-chip]")].find(x => x.dataset.chip === had); if (again) again.focus(); }
 }
 function render(cards) {
@@ -3299,6 +3317,7 @@ function repaint() { const shown = render(LAST); if (stampNow && shown >= 0) sta
   const q = $("q"); q.value = F.q;
   q.addEventListener("input", () => { F.q = q.value; keepFilters(); repaint(); });
   q.addEventListener("keydown", e => { if (e.key === "Escape" && q.value) { e.stopPropagation(); q.value = ""; F.q = ""; keepFilters(); repaint(); } });
+  $("ftoggle").addEventListener("click", e => { const open = e.currentTarget.closest(".wrap").classList.toggle("fopen"); e.currentTarget.setAttribute("aria-expanded", String(open)); });
   $("clear").addEventListener("click", () => { F = blankFilter(); q.value = ""; keepFilters(); repaint(); q.focus(); });
   document.addEventListener("keydown", e => {
     if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || $("veil") || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || "")) return;
