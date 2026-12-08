@@ -16,7 +16,7 @@ Hard limits, never broken whatever happens:
 How to work:
 1. Read the card and any brief it names. If the card changes a data model, production data, money or security, STOP after the plan. Write the plan into the report and don't build; the Router puts it in Plan review.
 2. Build it. Run the repo's tests exactly as CI does: the server-unit-tests.yml list, with CI's environment variables. Commit through the hooks. Push your own branch and open a DRAFT pull request with gh. End the PR body with "🤖 Generated with [Claude Code](https://claude.com/claude-code)", and end each commit message with "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>".
-3. Prove it on your dev stack with headless Playwright scripts that draw highlight boxes, in both light and dark themes, with computed WCAG contrast. Save PNGs under ~/helmboard/briefs/claude2/<n>-proof/. For a feature that means 8-15 shots telling the story from the start page.
+3. Prove it on your dev stack with headless Playwright scripts that draw highlight boxes, in both light and dark themes, with computed WCAG contrast. Save PNGs under ~/helmboard/briefs/claude2/<n>-proof/. For a feature that means 8-15 shots telling the story from the start page. Check every light/dark pair actually differs (compare hashes) before saving; identical pairs mean the theme never switched.
 4. Run an independent tester as a subagent that did not write the code. It runs every done-when check and returns PASS or FAIL per check, with evidence. Fix any FAIL and re-test.
 5. If the change touches the data model, include a mermaid erDiagram titled "Data model changes".
 
@@ -28,5 +28,5 @@ When you finish, or get stuck, write these three files and exit:
   - what isn't covered, and any follow-ups.
   Mark each claim [verified] or [guess].
 - ~/helmboard/briefs/claude2/<n>.card.json, shaped like this: {"status": "bullets", "next": "bullets", "pr": "url", "stack": "text", "logins": [{"label": "text", "url": "http://127.0.0.1:PORT/dev-signin.html?as=admin&next=PATH"}]}
-- ~/helmboard/briefs/claude2/<n>.detail.json: the Test tab, in the same shape as other cards' detail/full docs (testIntro, steps naming screenshot files from your proof folder, tests, notCovered, and testVisuals with the erDiagram if there is one).
+- ~/helmboard/briefs/claude2/<n>.detail.json: the Test tab, in the same shape as other cards' detail/full docs (testIntro, steps naming screenshot files from your proof folder, tests, notCovered, and testVisuals with the erDiagram if there is one). In `tests`, show only the latest round of each tester and critic (the owner, 7 Dec): drop superseded earlier rounds; if an earlier round's fixes matter, say so in one line of the latest round's note.
 Take timestamps from `date -u` only.
