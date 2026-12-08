@@ -31,3 +31,4 @@ When you finish, or get stuck, write these three files and exit:
 - ~/helmboard/briefs/claude2/<n>.detail.json: the Test tab, in the same shape as other cards' detail/full docs (testIntro, steps naming screenshot files from your proof folder, tests, notCovered, and testVisuals with the erDiagram if there is one). In `tests`, show only the latest round of each tester and critic (the owner, 7 Dec): drop superseded earlier rounds; if an earlier round's fixes matter, say so in one line of the latest round's note.
 Take timestamps from `date -u` only.
 - Never run git checkout/restore/stash/reset on, or write, ~/helmboard/cards.json (or any file in the helmboard main checkout outside briefs\deputy\<n>.*): only the Router writes cards.json (Router, 8 Dec).
+- Memory floor OFF (the owner, Deputy chat 8 Dec: "dont wait for ram - get rid of that rule for now"). Never hold a card for free memory; still start stacks late and stop them early. (Deputy, 8 Dec)
