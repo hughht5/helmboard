@@ -236,6 +236,32 @@ section.you { background: color-mix(in srgb, var(--c) 16%, transparent); }
 .pill.ok { background: var(--ship); }
 .pill.bad { background: var(--stuck); }
 .pill.na { background: var(--done); }
+/* #1272 Card dependencies: the chip on the card face, the Blocked flag, and the Details tab list.
+   State is a shape and a word as well as a colour: ✓ met (dimmed), ○ waiting (with its column), ? unknown (dashed). */
+.deps { display: flex; flex-wrap: wrap; gap: 3px 5px; align-items: center; font-size: .78rem; color: var(--muted); min-width: 0; }
+.deps .dlab { font-weight: 600; }
+.deps .dep { display: inline-flex; align-items: baseline; gap: 3px; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; color: var(--fg); font-variant-numeric: tabular-nums; max-width: 100%; overflow-wrap: anywhere; }
+.deps .dep .mk { font-weight: 700; }
+.deps .dep .dcol { color: var(--muted); }
+.deps .dep.waiting { border-color: var(--test); }
+.deps .dep.met { color: var(--muted); border-color: var(--ship); }
+.deps .dep.unknown { border-style: dashed; border-color: var(--muted); }
+.deps .dep.pr a { color: var(--run); font-weight: 600; text-decoration: none; }
+.deps .dep.pr a:hover { text-decoration: underline; }
+.deps .dep.pr a:focus-visible { outline: 2px solid var(--run); outline-offset: 2px; }
+.depflag { align-self: flex-start; font-size: .78rem; font-weight: 600; color: var(--stuck); border: 1px dashed var(--stuck); border-radius: 4px; padding: 1px 6px; overflow-wrap: anywhere; max-width: 100%; box-sizing: border-box; }
+p.depflag { margin: 0; font-size: .9rem; padding: 8px 12px; display: inline-block; }
+.deplist { border: 1px solid var(--line); border-radius: 8px; max-width: 80ch; }
+.deprow { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; padding: 10px 14px; align-items: start; font-size: .95rem; line-height: 1.5; overflow-wrap: anywhere; }
+.deprow + .deprow { border-top: 1px solid var(--line); }
+.deprow .pill { width: 96px; background: transparent; color: var(--fg); border: 1px solid var(--line); box-sizing: border-box; }
+.deprow .pill.ok { border-color: var(--ship); }
+.deprow .pill.wait { border-color: var(--test); }
+.deprow .pill.na { border-style: dashed; color: var(--muted); border-color: var(--muted); }
+.deprow.met .dtxt { color: var(--muted); }
+.deprow .by { display: block; color: var(--muted); font-size: .82rem; margin-top: 2px; }
+.deprow .deplink { font: inherit; font-weight: 600; color: var(--run); text-align: left; overflow-wrap: anywhere; }
+.deprow a.deplink { text-decoration: none; } .deprow a.deplink:hover { text-decoration: underline; }
 .tdone .tg { scroll-margin-top: 14px; }
 /* #1085 What you're testing / Before and after */
 .tintro { display: flex; flex-direction: column; gap: 4px; max-width: 78ch; }
@@ -1505,6 +1531,84 @@ function shipList(all, shown) {
     box.append(head); if (x.st) box.append(el("span", "dstate", DEPLOY_STATES[x.st])); box.append(list); return box;
   });
 }
+/* #1272 Card dependencies. A card's `dependsOn` is [{card: <n>, note?} | {pr: "<repo>#<n>", note?}].
+   A card dependency's state comes from that card's column on this board: live (met) in Deploy complete,
+   Final action needed or Done; waiting anywhere else; unknown when the card isn't loaded. A {pr} entry is
+   only a link: no state lookup and no network call. */
+const DEP_LIVE = ["Deploy complete", FINAL, "Done"];
+let BYN = {}; // card number -> card, rebuilt from every render's cards
+const DEP_REPOS = { "your-app": "your-org/your-app", "helmboard": "owner/helmboard-private", "helmboard-private": "owner/helmboard-private" };
+const depsOf = c => (Array.isArray(c.dependsOn) ? c.dependsOn : c.dependsOn && typeof c.dependsOn === "object" ? [c.dependsOn] : [])
+  .filter(d => d && typeof d === "object" && ((d.card != null && String(d.card).replace(/^#/, "").trim() !== "") || (typeof d.pr === "string" && d.pr.trim())));
+function depPr(v) {
+  const s = String(v).trim();
+  if (/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+/.test(s)) return { text: s.replace(/^https:\/\/github\.com\//, "").replace("/pull/", "#"), url: s };
+  const m = s.match(/^([\w.-]+(?:\/[\w.-]+)?)#(\d+)$/);
+  if (!m) return { text: s, url: "" };
+  let repo = m[1];
+  if (!repo.includes("/")) repo = DEP_REPOS[repo] || (Object.values(BYN).map(c => String(c.repo || "")).find(r => /^[\w.-]+\/[\w.-]+$/.test(r) && r.split("/").pop() === repo) || "");
+  return { text: s, url: repo ? "https://github.com/" + repo + "/pull/" + m[2] : "" };
+}
+function depInfo(d) {
+  const note = typeof d.note === "string" ? d.note.trim() : "";
+  if (d.card == null) return { kind: "pr", note, ...depPr(d.pr) };
+  const n = String(d.card).replace(/^#/, "").trim(), t = BYN[n];
+  if (!t) return { kind: "card", n, note, state: "unknown" };
+  const col = colOf(t);
+  return { kind: "card", n, note, c: t, col, state: DEP_LIVE.includes(col) ? "met" : "waiting" };
+}
+const DEP_WORD = { met: "Met", waiting: "Waiting", unknown: "Unknown" };
+const depMark = st => st === "met" ? "✓" : st === "unknown" ? "?" : "○"; // ✓ met, ○ waiting, ? unknown: a shape, not only a colour
+function depPrLink(i, cls) {
+  if (!i.url) return el("span", cls, i.text);
+  const a = el("a", cls, i.text); a.href = i.url; a.target = "_blank"; a.rel = "noopener"; a.draggable = false; a.title = "Pull request " + i.text;
+  a.addEventListener("click", e => e.stopPropagation()); a.addEventListener("keydown", e => e.stopPropagation());
+  a.addEventListener("dragstart", e => { e.preventDefault(); e.stopPropagation(); });
+  return a;
+}
+// The chip on the card face: "Waits on ○ #1157 Planning, ✓ #1242". Wraps on narrow cards.
+function depChip(c) {
+  const list = depsOf(c).map(depInfo); if (!list.length) return null;
+  const cards = list.filter(i => i.kind === "card"), met = cards.filter(i => i.state === "met").length, all = cards.length && met === cards.length && cards.length === list.length;
+  const box = el("div", "deps" + (all ? " allmet" : "")); box.dataset.deps = String(list.length);
+  box.append(el("span", "dlab", all ? "Dependencies met:" : "Waits on"));
+  list.forEach(i => {
+    if (i.kind === "pr") { const s = el("span", "dep pr"); s.append(depPrLink(i, "")); box.append(s); return; }
+    const s = el("span", "dep " + i.state); s.dataset.dep = i.n;
+    s.append(el("span", "mk", depMark(i.state)), document.createTextNode("#" + i.n));
+    if (i.state === "waiting") s.append(el("span", "dcol", i.col));
+    if (i.state === "unknown") s.append(el("span", "dcol", "unknown"));
+    s.title = "#" + i.n + ": " + (i.state === "met" ? "live (" + i.col + ")" : i.state === "waiting" ? "waiting, in " + i.col : "unknown: not on the board") + (i.note ? " — " + i.note : "");
+    box.append(s);
+  });
+  box.setAttribute("aria-label", (all ? "Dependencies met: " : "Waits on: ") + list.map(i => i.kind === "pr" ? i.text : "#" + i.n + " " + DEP_WORD[i.state] + (i.col && i.state === "waiting" ? " in " + i.col : "")).join(", "));
+  return box;
+}
+// A Blocked card should say what it waits on: a dependency or an open question.
+const blockedUnsaid = c => c.column === "Blocked" && !depsOf(c).length && !hasQuestion(c);
+// Details tab: one row per dependency with its state, column, note and a link to the card.
+function depsBlock(parent, c) {
+  const list = depsOf(c).map(depInfo);
+  if (!list.length) { if (blockedUnsaid(c)) sec(parent, "Waits on").append(el("p", "depflag", "Blocked: say what it waits on. No dependency or open question is recorded.")); return; }
+  const cards = list.filter(i => i.kind === "card"), met = cards.filter(i => i.state === "met").length;
+  const s = sec(parent, "Waits on", cards.length ? met + " of " + cards.length + " cards live" : ""), box = el("div", "deplist");
+  list.forEach(i => {
+    const row = el("div", "deprow " + (i.kind === "pr" ? "pr" : i.state));
+    const pill = el("span", "pill " + (i.kind === "pr" ? "na" : i.state === "met" ? "ok" : i.state === "unknown" ? "na" : "wait"), i.kind === "pr" ? "PR" : depMark(i.state) + " " + DEP_WORD[i.state]);
+    const txt = el("div", "dtxt");
+    if (i.kind === "pr") txt.append(depPrLink(i, "deplink"), el("span", "by", "Pull request: not looked up"));
+    else {
+      const head = el("div");
+      if (i.c) { const b = el("button", "linkbtn deplink", "#" + i.n + " " + (i.c.title || "")); b.type = "button"; b.title = "Open card #" + i.n;
+        b.addEventListener("click", () => { const keep = shown; openCard(i.c, "details"); shown = keep; }); head.append(b); }
+      else head.append(el("span", "deplink", "#" + i.n));
+      txt.append(head, el("span", "by", i.state === "unknown" ? "Not on the board: unknown" : "Column: " + i.col + (i.state === "met" ? " (live)" : "")));
+    }
+    if (i.note) txt.append(el("span", "by", "Note: " + i.note));
+    row.append(pill, txt); box.append(row);
+  });
+  s.append(box);
+}
 function card(c) {
   const d = el("div", "card"); d.dataset.id = c.id; d.tabIndex = 0; d.setAttribute("role", "button");
   const top = el("div", "top"); top.append(el("span", "num", "#" + (c.n ?? c.id)), el("span", "title", c.title || "(no title)"));
@@ -1525,6 +1629,8 @@ function card(c) {
   const runOn = [c.model, c.effort].filter(v => typeof v === "string" && v.trim()).map(v => v.trim().slice(0, 40)).join(" · ");
   if (runOn) { const m = el("span", "chip run-on", runOn); m.title = "Model and effort this card's session runs on"; meta.append(m); }
   d.append(top, meta);
+  const dc = depChip(c); if (dc) d.append(dc);
+  if (blockedUnsaid(c)) d.append(el("div", "depflag", "Blocked: say what it waits on"));
   if (c.column === "Blocked" && c.stuck) { const s = String(c.stuck); d.append(bulleted("why", s.length > 90 ? s.slice(0, 90) + "…" : s)); }
   if (WEAK.has(c.id)) d.append(el("div", "why", "Matched in its status or next step"));
   if (PENDING[c.id]) { d.classList.add("asked"); d.append(el("div", "why", "Asked the Router…")); }
@@ -1851,6 +1957,7 @@ function factsBlock(parent, c, f) {
   add("Updated", when(c.updatedAt));
   add("Session", c.session);
   s.append(dl);
+  depsBlock(parent, c);
   if (c.agents && Object.keys(c.agents).length) {
     const a = sec(parent, "Subagents run"), row = el("div", "meta");
     Object.entries(c.agents).forEach(([name, r]) => row.append(el("span", "chip " + (["passed", "fixed", "reproduced"].includes(r) ? "ok" : "bad"), name[0].toUpperCase() + name.slice(1) + ": " + (AGENT_WORD[r] || r))));
@@ -3405,6 +3512,7 @@ function drawChips(cards) {
 }
 function render(cards) {
   LAST = cards; if (DRAG) return -1;
+  BYN = {}; cards.forEach(c => { BYN[String(c.n ?? c.id)] = c; });
   const by = {}, total = {}; COLS.forEach(([name]) => { by[name] = []; total[name] = 0; });
   const on = activeCount(F) > 0, now = Date.now(), shipAll = []; let shown = 0; WEAK.clear(); VIS_TOTAL = 0;
   cards.forEach(c => {
