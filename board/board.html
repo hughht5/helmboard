@@ -185,12 +185,12 @@ section.you { background: color-mix(in srgb, var(--c) 16%, transparent); }
 .dec { flex: none; border-top: 1px solid var(--line); padding: 12px 26px 14px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: var(--surface); }
 .dec .said { flex: 1 0 100%; font-size: .86rem; color: var(--muted); overflow-wrap: anywhere; }
 .dec .said:empty { display: none; }
-.dec input { flex: 1 1 220px; min-width: 0; font: inherit; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; }
-.dec input:focus-visible { outline: 2px solid var(--run); outline-offset: 1px; }
+.dec textarea { flex: 1 1 220px; min-width: 0; font: inherit; resize: none; box-sizing: border-box; overflow-y: auto; max-height: 200px; display: block; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; }
+.dec textarea:focus-visible { outline: 2px solid var(--run); outline-offset: 1px; }
 .dec button { font: inherit; font-weight: 600; border-radius: 6px; padding: 9px 20px; cursor: pointer; background: var(--surface); border: 1px solid var(--line); color: var(--fg); white-space: nowrap; }
 .dec button:hover { border-color: var(--muted); }
 .dec button.go { background: var(--ship); border-color: var(--ship); color: var(--surface); }
-.dec button:disabled, .dec input:disabled { opacity: .55; cursor: default; }
+.dec button:disabled, .dec textarea:disabled { opacity: .55; cursor: default; }
 .sec { display: flex; flex-direction: column; gap: 10px; min-width: 0; flex: none; background: none; padding: 0; border-radius: 0; max-height: none; }
 .sec > h3 { font-family: var(--display); font-size: 1.05rem; font-weight: 600; margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; color: var(--fg); }
 .sec > h3 small { font-family: var(--body); font-size: .82rem; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -330,7 +330,7 @@ button.agent.golink.warn { background: color-mix(in srgb, var(--test) 9%, transp
   .stagewrap { flex: none; min-height: 0; }
   .todo { overflow: visible; padding: 16px 16px 24px; flex: none; }
   .dec { padding: 10px 16px 12px; }
-  .dec input { flex-basis: 100%; }
+  .dec textarea { flex-basis: 100%; }
   .dec button { flex: 1; padding-inline: 10px; }
   .kv { grid-template-columns: 96px minmax(0, 1fr); }
   #zoom .zfoot { grid-template-columns: 1fr 1fr 1fr; grid-template-areas: "cap cap cap" "prev next shut"; padding: 10px 16px; }
@@ -478,7 +478,7 @@ section.over { outline: 3px solid var(--c); outline-offset: -3px; background: co
 .plan .decn li.x::before { content: "✕"; color: var(--stuck); }
 .plan .decn .qopts { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); max-width: none; }
 .plan .decn .qopt { background: var(--bg); }
-.plan .decn .qrow input { background: var(--bg); }
+.plan .decn .qrow textarea { background: var(--bg); }
 .plan .decn .said { font-size: .86rem; color: var(--muted); overflow-wrap: anywhere; }
 .plan .decn .said:empty { display: none; }
 .plan .decn :disabled { opacity: .55; cursor: default; }
@@ -634,9 +634,9 @@ section.over { outline: 3px solid var(--c); outline-offset: -3px; background: co
 .qopt b { font-weight: 600; font-size: .98rem; }
 .qopt span { font-size: .86rem; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
 .qopt:hover:not(:disabled) { border-color: var(--test); }
-.qopt:focus-visible, .qrow button:focus-visible, .qrow input:focus-visible { outline: 2px solid var(--run); outline-offset: 2px; }
+.qopt:focus-visible, .qrow button:focus-visible, .qrow textarea:focus-visible { outline: 2px solid var(--run); outline-offset: 2px; }
 .qrow { display: flex; flex-wrap: wrap; gap: 10px; max-width: 1100px; }
-.qrow input { flex: 1 1 240px; min-width: 0; font: inherit; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; }
+.qrow textarea { flex: 1 1 240px; min-width: 0; font: inherit; resize: none; box-sizing: border-box; overflow-y: auto; max-height: 200px; display: block; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; }
 .qrow button { font: inherit; font-weight: 600; border-radius: 6px; padding: 8px 18px; cursor: pointer; background: var(--surface); border: 1px solid var(--line); color: var(--fg); white-space: nowrap; }
 .qrow button:hover:not(:disabled) { border-color: var(--muted); }
 .qbox :disabled { opacity: .55; cursor: default; }
@@ -666,6 +666,21 @@ section.over { outline: 3px solid var(--c); outline-offset: -3px; background: co
 .stacklab { margin: 2px 2px -2px; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .stackdiv span { text-align: center; max-width: 80%; overflow-wrap: anywhere; }
 .shipbtn.sure { background: var(--ship); border-color: var(--ship); color: var(--surface); }
+/* #1259 Ship it: one box per deploy, in deploy order; cards numbered by merge order inside. */
+.deploy { --k: var(--muted); display: flex; flex-direction: column; gap: 8px; border: 1px solid color-mix(in srgb, var(--k) 45%, var(--line)); border-left: 4px solid var(--k); border-radius: 8px; padding: 8px; background: color-mix(in srgb, var(--k) 6%, var(--surface)); min-width: 0; }
+.deploy[data-state="ci"] { --k: var(--test); }
+.deploy[data-state="deploying"] { --k: var(--run); }
+.deploy[data-state="live"] { --k: var(--ship); }
+.deploy.unq { border-style: dashed; border-left-style: dashed; background: transparent; }
+.dhead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
+.dname { margin: 0; font-family: var(--display); font-size: .86rem; font-weight: 700; color: var(--fg); }
+.dcount { font-size: .72rem; color: var(--muted); }
+.dstate { align-self: flex-start; margin-top: -4px; font-size: .72rem; font-weight: 700; white-space: nowrap; color: color-mix(in srgb, var(--k) 70%, var(--fg)); border: 1px solid color-mix(in srgb, var(--k) 60%, var(--line)); background: color-mix(in srgb, var(--k) 12%, var(--surface)); border-radius: 999px; padding: 1px 8px; display: inline-flex; align-items: center; gap: 5px; }
+.dstate::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--k); flex: none; }
+.deploy[data-state="deploying"] .dstate::before { animation: ci-pulse 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .deploy[data-state="deploying"] .dstate::before { animation: none; } }
+.dlist { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.dpos { flex: none; align-self: center; min-width: 1.5em; height: 1.5em; box-sizing: border-box; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--surface); background: color-mix(in srgb, var(--k) 70%, var(--fg)); }
 .top { display: flex; gap: 8px; align-items: baseline; }
 .num { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .85rem; flex: none; }
 .title { font-weight: 600; overflow-wrap: anywhere; }
@@ -815,12 +830,12 @@ section.over { outline: 3px solid var(--c); outline-offset: -3px; background: co
 :root[data-style] .board > section > h2 .ci svg, :root[data-style] #sheet h2 .ci svg { width: 30px; height: 30px; }
 :root[data-style] #colnav button .ci svg { width: 22px; height: 22px; }
 :root[data-style] .chip.col .ci svg { width: 18px; height: 18px; }
-:root[data-style] :is(.tab, .stepbtn, .linkbtn, .more, .fchip, #q, #style, .qopt, .dec button, .dec input, .say, #close, .cardnav button, #colnav button, .film button, #zoom .zfoot button, .chip, .pill, .agents, .callout, .stagebox, .step, .email, .run, .noev) { font-family: var(--body); }
+:root[data-style] :is(.tab, .stepbtn, .linkbtn, .more, .fchip, #q, #style, .qopt, .dec button, .dec textarea, .say, #close, .cardnav button, #colnav button, .film button, #zoom .zfoot button, .chip, .pill, .agents, .callout, .stagebox, .step, .email, .run, .noev) { font-family: var(--body); }
 :root[data-style] :is(.tab, .stepbtn, .dec button.go, #close, .sec > h3, .ev .label, .body h3, .email h3, .agents .lead, .fkind) { font-family: var(--display); }
 :root[data-style] #sheet > header { background: color-mix(in srgb, var(--c) 8%, transparent); }
 
 /* Line drawing */
-:root[data-style="sketch"] :is(.tab, .qopt, .dec button, .dec input, .say, #close, .cardnav button, #colnav button, .film button, .chip, .agents, .callout, .stagebox, .step.cur, .email, .run, .noev, .pill) { border: 1.6px solid var(--line); border-radius: 225px 12px 205px 14px / 14px 205px 12px 225px; }
+:root[data-style="sketch"] :is(.tab, .qopt, .dec button, .dec textarea, .say, #close, .cardnav button, #colnav button, .film button, .chip, .agents, .callout, .stagebox, .step.cur, .email, .run, .noev, .pill) { border: 1.6px solid var(--line); border-radius: 225px 12px 205px 14px / 14px 205px 12px 225px; }
 :root[data-style="sketch"] .tab[aria-selected="true"] { border-color: var(--line); border-bottom: 3px solid var(--c); background: var(--surface); }
 :root[data-style="sketch"] .tab { font-size: 1.25rem; }
 :root[data-style="sketch"] :is(.ev, .todo, #sheet > header) { background: var(--paper), var(--surface); }
@@ -831,7 +846,7 @@ section.over { outline: 3px solid var(--c); outline-offset: -3px; background: co
 :root[data-style="sketch"] #zoom .stage img { border: 2px solid #23211c; border-radius: 12px 4px 14px 6px; padding: 6px; background: #fffdf6; }
 
 /* Graffiti */
-:root[data-style="graffiti"] :is(.tab, .qopt, .dec button, .dec input, .say, #close, .cardnav button, .film button, .stagebox, .step.cur, .email, .run, .noev, .callout) { border: 2.5px solid #111; border-radius: 10px; }
+:root[data-style="graffiti"] :is(.tab, .qopt, .dec button, .dec textarea, .say, #close, .cardnav button, .film button, .stagebox, .step.cur, .email, .run, .noev, .callout) { border: 2.5px solid #111; border-radius: 10px; }
 :root[data-style="graffiti"] #sheet .tab { font-size: 1.15rem; color: #4f4a57; }
 :root[data-style="graffiti"] #sheet .tab[aria-selected="true"] { color: #fff; background: #111; border-bottom: 4px solid var(--c); transform: rotate(-1.5deg); }
 :root[data-style="graffiti"] #sheet > header { background: repeating-linear-gradient(-45deg, #ffd23f 0 14px, #111 14px 28px) top / 100% 8px no-repeat, #fbf7ee; }
@@ -844,7 +859,7 @@ section.over { outline: 3px solid var(--c); outline-offset: -3px; background: co
 :root[data-style="graffiti"] #zoom .stage img { border: 4px solid #111; box-shadow: 8px 8px 0 #ff4d6d; border-radius: 6px; }
 
 /* Blueprint */
-:root[data-style="blueprint"] :is(.tab, .qopt, .dec button, .dec input, .say, #close, .cardnav button, #colnav button, .film button, .chip, .pill, .agents, .callout, .stagebox, .step, .email, .run, .noev) { border-radius: 0; }
+:root[data-style="blueprint"] :is(.tab, .qopt, .dec button, .dec textarea, .say, #close, .cardnav button, #colnav button, .film button, .chip, .pill, .agents, .callout, .stagebox, .step, .email, .run, .noev) { border-radius: 0; }
 :root[data-style="blueprint"] :is(.agents, .callout, .stagebox, .email, .run, .noev, .step.cur) { border: 1px dashed var(--line); }
 :root[data-style="blueprint"] .tab { letter-spacing: .1em; font-size: .82rem; }
 :root[data-style="blueprint"] .tab[aria-selected="true"] { border: 1px solid var(--line); border-bottom-color: var(--surface); background: var(--surface); }
@@ -856,7 +871,7 @@ section.over { outline: 3px solid var(--c); outline-offset: -3px; background: co
 
 
 /* Comic book */
-:root[data-style="comic"] :is(.tab, .qopt, .dec button, .dec input, .say, #close, .cardnav button, .film button, .agents, .callout, .stagebox, .step.cur, .email, .run, .noev) { border: 2.5px solid #111; box-shadow: 3px 3px 0 #111; }
+:root[data-style="comic"] :is(.tab, .qopt, .dec button, .dec textarea, .say, #close, .cardnav button, .film button, .agents, .callout, .stagebox, .step.cur, .email, .run, .noev) { border: 2.5px solid #111; box-shadow: 3px 3px 0 #111; }
 :root[data-style="comic"] .tab { font-family: var(--display); font-size: 1.2rem; letter-spacing: .05em; border-radius: 12px 12px 0 0; margin-right: 4px; }
 :root[data-style="comic"] .tab[aria-selected="true"] { background: #ffd400; color: #111; border-bottom-color: #111; }
 :root[data-style="comic"] .callout { border-radius: 20px; position: relative; }
@@ -883,7 +898,7 @@ section.over { outline: 3px solid var(--c); outline-offset: -3px; background: co
 :root[data-style="comic"][data-tone="dark"] :is(.more, .linkbtn, .stepbtn, .fchip, #style, #q) { border-color: var(--ink); box-shadow: 2px 2px 0 #000; background-color: var(--surface); color: var(--fg); }
 :root[data-style="comic"][data-tone="dark"] .fchip[aria-pressed="true"] { background: #ffd400; color: #111; border-color: #ffd400; }
 :root[data-style="comic"][data-tone="dark"] #colnav button { border-color: var(--ink); }
-:root[data-style="comic"][data-tone="dark"] :is(.tab, .qopt, .dec button, .dec input, .say, #close, .cardnav button, .film button, .agents, .callout, .stagebox, .step.cur, .email, .run, .noev) { border-color: var(--ink); box-shadow: 3px 3px 0 #000; }
+:root[data-style="comic"][data-tone="dark"] :is(.tab, .qopt, .dec button, .dec textarea, .say, #close, .cardnav button, .film button, .agents, .callout, .stagebox, .step.cur, .email, .run, .noev) { border-color: var(--ink); box-shadow: 3px 3px 0 #000; }
 :root[data-style="comic"][data-tone="dark"] .tab[aria-selected="true"] { background: #ffd400; color: #111; border-bottom-color: var(--ink); }
 :root[data-style="comic"][data-tone="dark"] :is(.ev, .todo) { background: radial-gradient(circle, rgba(108,188,255,.10) 1.4px, transparent 1.8px) 0 0 / 9px 9px, var(--surface); }
 :root[data-style="comic"][data-tone="dark"] #sheet .chip, :root[data-style="comic"][data-tone="dark"] .pill { border-color: var(--ink); }
@@ -893,7 +908,7 @@ section.over { outline: 3px solid var(--c); outline-offset: -3px; background: co
 :root[data-style="comic"][data-tone="dark"] #zoom .stage img { border-color: var(--ink); box-shadow: 10px 10px 0 #000; }
 
 /* Risograph */
-:root[data-style="riso"] :is(.tab, .qopt, .dec button, .dec input, .say, #close, .cardnav button, #colnav button, .film button, .chip, .pill, .agents, .callout, .stagebox, .step, .email, .run, .noev) { border-radius: 0; }
+:root[data-style="riso"] :is(.tab, .qopt, .dec button, .dec textarea, .say, #close, .cardnav button, #colnav button, .film button, .chip, .pill, .agents, .callout, .stagebox, .step, .email, .run, .noev) { border-radius: 0; }
 :root[data-style="riso"] :is(.qopt, .dec button, #close, .cardnav button, .agents, .callout, .stagebox, .email, .run, .noev, .step.cur) { border: 2px solid var(--line); box-shadow: 4px 3px 0 rgba(255,72,140,.5); }
 :root[data-style="riso"] .tab { font-family: var(--display); font-size: .9rem; }
 :root[data-style="riso"] .tab[aria-selected="true"] { background: rgba(255,210,63,.75); color: #1e2a5a; text-shadow: 1.5px 1px 0 rgba(255,72,140,.6); }
@@ -929,7 +944,7 @@ section.over { outline: 3px solid var(--c); outline-offset: -3px; background: co
 :root[data-style="stencil"] .fchip[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
 :root[data-style="stencil"] .more:disabled { background: #f3f1ec; color: #383838; }
 :root[data-style="stencil"] #sheet .more { background: #fff; color: #111; }
-:root[data-style="stencil"] :is(.tab, .qopt, .dec button, .dec input, .say, #close, .cardnav button, #colnav button, .film button, .chip, .pill, .agents, .callout, .stagebox, .step, .email, .run, .noev) { border-radius: 0; }
+:root[data-style="stencil"] :is(.tab, .qopt, .dec button, .dec textarea, .say, #close, .cardnav button, #colnav button, .film button, .chip, .pill, .agents, .callout, .stagebox, .step, .email, .run, .noev) { border-radius: 0; }
 :root[data-style="stencil"] :is(.qopt, .dec button, #close, .cardnav button, .agents, .callout, .stagebox, .email, .run, .noev, .step.cur) { border: 2px solid #111; box-shadow: 4px 4px 0 rgba(0,0,0,.75); }
 :root[data-style="stencil"] .tab { font-family: var(--display); font-size: 1rem; letter-spacing: .06em; }
 :root[data-style="stencil"] .tab[aria-selected="true"] { background: #111; color: #f3f1ec; border-bottom: 4px solid var(--red); }
@@ -996,7 +1011,7 @@ section.over { outline: 3px solid var(--c); outline-offset: -3px; background: co
 :root[data-style="wildstyle"] #colnav button[aria-current="true"] { background: var(--c); color: var(--ink); box-shadow: 3px 3px 0 #ff2d7f; }
 :root[data-style="wildstyle"] #sheet { --fg: #1a1030; --muted: #4f4263; --line: #b9aecd; --bg: #f1e9dc; --run: #0b5cad; --test: #8a5200; --ship: #157046; --stuck: #b1123a; --plan: #6b2fb3; --mail: #0a6b72; --done: #5c5f66; color: var(--fg); border: 4px solid var(--ink); border-top: 12px solid var(--c); border-radius: 18px 6px 18px 6px; box-shadow: 9px 9px 0 #ff2d7f, 17px 17px 0 var(--ink); }
 :root[data-style="wildstyle"] #sheet > header { background: var(--fade) top / 100% 10px no-repeat, #fff8ec; }
-:root[data-style="wildstyle"] :is(.tab, .qopt, .dec button, .dec input, .say, #close, .cardnav button, .film button, .stagebox, .step.cur, .email, .run, .noev, .callout, .agents) { border: 2.5px solid var(--ink); border-radius: 14px 4px 14px 4px; }
+:root[data-style="wildstyle"] :is(.tab, .qopt, .dec button, .dec textarea, .say, #close, .cardnav button, .film button, .stagebox, .step.cur, .email, .run, .noev, .callout, .agents) { border: 2.5px solid var(--ink); border-radius: 14px 4px 14px 4px; }
 :root[data-style="wildstyle"] #sheet .tab { font-size: 1rem; color: #4f4263; }
 :root[data-style="wildstyle"] #sheet .tab[aria-selected="true"] { color: #fff; background: var(--ink); border-bottom: 5px solid var(--c); transform: skewX(-8deg); }
 :root[data-style="wildstyle"] #sheet :is(.stepbtn, .linkbtn, .dec button) { border: 2.5px solid var(--ink); border-radius: 14px 4px 14px 4px; box-shadow: 3px 3px 0 var(--ink); font-weight: 700; }
@@ -1036,7 +1051,7 @@ section.over { outline: 3px solid var(--c); outline-offset: -3px; background: co
 :root[data-style="radiant"] #colnav button[aria-current="true"] { background: #ffd400; box-shadow: 3px 3px 0 #111; }
 :root[data-style="radiant"] #sheet { border: 4px solid #111; border-top: 14px solid var(--c); border-radius: 24px; box-shadow: 10px 10px 0 #111; }
 :root[data-style="radiant"] #sheet > header { background: #fff; }
-:root[data-style="radiant"] :is(.tab, .qopt, .dec button, .dec input, .say, #close, .cardnav button, .film button, .stagebox, .step.cur, .email, .run, .noev, .callout, .agents) { border: 3px solid #111; border-radius: 16px; }
+:root[data-style="radiant"] :is(.tab, .qopt, .dec button, .dec textarea, .say, #close, .cardnav button, .film button, .stagebox, .step.cur, .email, .run, .noev, .callout, .agents) { border: 3px solid #111; border-radius: 16px; }
 :root[data-style="radiant"] #sheet .tab { font-size: 1.15rem; color: #383838; }
 :root[data-style="radiant"] #sheet .tab[aria-selected="true"] { color: #fff; background: #111; border-bottom: 5px solid var(--c); }
 :root[data-style="radiant"] #sheet :is(.stepbtn, .linkbtn, .dec button) { box-shadow: 3px 3px 0 #111; }
@@ -1446,6 +1461,49 @@ function humanTestList(list) {
   if (none.length) out.push(...(up.length || wait.length ? [lab()] : []), ...none.map(card));
   if (wait.length) out.push(div("Waiting for a stack: test from the screenshots, or bring one up"), ...wait.map(card));
   return out;
+}
+// #1259 Ship it grouped by deploy. The Router writes deployGroup (int), deployPos (int) and deployState
+// (queued | ci | deploying | live) on each card; the board only reads them. A card missing any of the three
+// goes in "Not yet queued" at the end. Boxes are numbered by deployGroup order ("Deploy 2 of 3") counting
+// every deploy in the column, even while a filter hides some cards; cards inside by deployPos (1, 2, ...).
+const DEPLOY_STATES = { queued: "Queued", ci: "Waiting on CI", deploying: "Deploying", live: "Live" };
+const deployOf = c => {
+  const g = c && c.deployGroup, p = c && c.deployPos, st = c && c.deployState;
+  // Whole numbers from 0 up, as a number or a digits-only string; anything else (blank, list, decimal, negative) is not queued.
+  const int = v => (typeof v === "number" && Number.isInteger(v) && v >= 0) || (typeof v === "string" && /^\d+$/.test(v.trim()));
+  return int(g) && int(p) && typeof st === "string" && Object.prototype.hasOwnProperty.call(DEPLOY_STATES, st) ? { g: +g, p: +p, st } : null;
+};
+function shipGroups(all, shown) {
+  const keep = new Set(shown.map(c => c.id)), gs = new Map(), unq = [];
+  all.forEach(c => { const d = deployOf(c); if (!d) return; if (!gs.has(d.g)) gs.set(d.g, { g: d.g, cards: [] }); gs.get(d.g).cards.push(c); });
+  const order = [...gs.values()].sort((a, b) => a.g - b.g), of = order.length;
+  const out = order.map((x, i) => {
+    x.cards.sort((a, b) => (deployOf(a).p - deployOf(b).p) || (a.n || 0) - (b.n || 0));
+    // One state per box: the least advanced of its cards, so a box only says Live when every card is live.
+    const rank = Object.keys(DEPLOY_STATES), st = x.cards.map(c => deployOf(c).st).sort((a, b) => rank.indexOf(a) - rank.indexOf(b))[0];
+    return { name: "Deploy " + (i + 1) + " of " + of, st, cards: x.cards.map((c, j) => [c, j + 1]).filter(([c]) => keep.has(c.id)) };
+  }).filter(x => x.cards.length);
+  shown.forEach(c => { if (!deployOf(c)) unq.push(c); });
+  if (unq.length) out.push({ name: "Not yet queued", st: "", cards: unq.map(c => [c, 0]) });
+  return out;
+}
+function shipList(all, shown) {
+  const groups = shipGroups(all, shown);
+  SHOWN["Ship it"] = groups.flatMap(x => x.cards.map(([c]) => c));
+  return groups.map(x => {
+    const box = el("div", "deploy" + (x.st ? "" : " unq")); if (x.st) box.dataset.state = x.st;
+    box.setAttribute("role", "group"); box.setAttribute("aria-label", x.name + (x.st ? ", " + DEPLOY_STATES[x.st] : ""));
+    const head = el("div", "dhead"), h = el("h3", "dname", x.name);
+    head.append(h, el("span", "dcount", x.cards.length + (x.cards.length === 1 ? " card" : " cards")));
+    const list = el("ol", "dlist");
+    x.cards.forEach(([c, pos]) => {
+      const li = el("li"), d = card(c);
+      if (pos) { const b = el("span", "dpos", String(pos)); b.title = "Merge " + pos + " in this deploy"; b.setAttribute("aria-label", "merge " + pos); d.querySelector(".top").prepend(b); }
+      li.append(d); list.append(li);
+    });
+    // The state sits on its own row, so a box keeps its height when the state word changes length.
+    box.append(head); if (x.st) box.append(el("span", "dstate", DEPLOY_STATES[x.st])); box.append(list); return box;
+  });
 }
 function card(c) {
   const d = el("div", "card"); d.dataset.id = c.id; d.tabIndex = 0; d.setAttribute("role", "button");
@@ -2273,6 +2331,18 @@ function drawAgents() {
 }
 function showGroup(who) { const v = V; if (!v) return; v.tab = "test"; v.wantGroup = who; drawPane(); goGroup(v); }
 // One question's controls: a button per option, a free-text answer and what was sent. Used above the tabs and in the Plan tab.
+// Router-bound text boxes: Enter sends, Shift+Enter is a new line, Enter while an IME is composing is left alone,
+// Ctrl/Cmd+Enter also sends, Enter on an empty box does nothing, and `send` is what the box's own send button does. The box starts one line high and grows with what is typed.
+const ENTER_HINT = "Enter sends · Shift+Enter for a new line";
+function enterSends(box, send) {
+  box.rows = 1;
+  const fit = () => { box.style.height = "auto"; box.style.height = (box.scrollHeight + 2) + "px"; };
+  box.addEventListener("input", fit); box.addEventListener("focus", fit);
+  box.addEventListener("keydown", e => {
+    if (e.key !== "Enter" || e.shiftKey || e.altKey || e.isComposing || e.keyCode === 229) return;
+    e.preventDefault(); if (!box.disabled && box.value.trim()) send();
+  });
+}
 const qStamp = q => String(q.askedAt || "") + "|" + q.text;
 // "What this is about": a question's `explain` ("- " lines, or a list), shown above its options. Text only.
 function qExplain(q) {
@@ -2285,9 +2355,9 @@ function questionControls(v, q, i) {
   const ansSig = ans ? String(ans.at || "") + "|" + ans.key : "", reopened = ans && v.qOpen[stamp] === ansSig;
   const locked = !!ans && !reopened;
   const said = el("div", "said", v.qSent[stamp] || ""); said.setAttribute("role", "status");
-  const opts = el("div", "qopts"), row = el("div", "qrow"), text = el("input"), send = el("button", "", "Send answer");
-  text.type = "text"; text.id = "answer-" + v.c.id + "-" + (i + 1); text.autocomplete = "off"; text.setAttribute("aria-label", "Your answer" + (k > 1 ? " to question " + (i + 1) : ""));
-  text.placeholder = "Your own answer, or a note to go with an option. Ctrl+Enter sends.";
+  const opts = el("div", "qopts"), row = el("div", "qrow"), text = el("textarea"), send = el("button", "", "Send answer");
+  text.id = "answer-" + v.c.id + "-" + (i + 1); text.autocomplete = "off"; text.setAttribute("aria-label", "Your answer" + (k > 1 ? " to question " + (i + 1) : ""));
+  text.placeholder = ENTER_HINT;
   send.type = "button";
   const all = [send, text];
   const go = async what => {
@@ -2314,7 +2384,7 @@ function questionControls(v, q, i) {
     opts.append(b); all.push(b);
   });
   send.addEventListener("click", () => go(""));
-  text.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go(""); } });
+  enterSends(text, () => send.click());
   row.append(text, send);
   // Answered: options stay visible with his choice marked, but are locked until he presses "Change".
   const ansEl = el("div", "qans"); ansEl.hidden = !ans;
@@ -2411,18 +2481,57 @@ function normPlan(x) {
   return { folds: [{ title: "Plan", pre: rawJson(x) }] };
 }
 // #1118 Questions for the owner belong in the card's `question` (buttons), never as text in the plan.
-const Q_HEAD = /^\s*(?:#{1,6}\s+|\*\*)?\s*(?:open\s+|key\s+)?(?:questions?|decisions?)(?:\s+(?:for|to)\s+\w+)?\s*(?:\*\*)?\s*:?\s*$/i;
+// #1175 Open questions (need buttons) vs recorded decisions. A "Questions" heading, or a "Decisions"
+// heading marked open ("Open decisions", "Decisions needed", "Decisions for the owner"), is open. A plain
+// "Decisions" heading is open only when a line under it still ends in "?" or offers a "(recommended)"
+// option. A heading marked recorded
+// ("Decisions (answered)", "Decisions made", "Answered questions") never is, and neither is the
+// `decisions` widget's own type name, and "not yet"/"none" wording is never recorded. Otherwise 2+ list
+// lines ending in "?" anywhere, recorded sections included (an answered item doesn't end in "?").
+const Q_HEAD = /^\s*(?:#{1,6}\s+)?(?:\*\*)?\s*((?:(?:open|key|pending|outstanding|unanswered|unresolved|answered|recorded|settled|resolved|final|owner['’]?s|our|the)\s+)*)(questions?|decisions?)((?:\s*\([^)?]{0,60}\)|\s+(?:for|to|from|by)\s+\w+|\s+(?:needed|made|taken|recorded|answered|settled|resolved|agreed|decided|so\s+far|pending(?:\s+\w+)?|still\s+(?:open|to\s+make|to\s+take)|not\s+yet(?:\s+\w+)?|to\s+make|to\s+take)|\s+[—–-]\s+[^?*:]{1,60})*)\s*(?:\*\*)?\s*:?\s*(?:\*\*)?\s*$/i;
 const Q_LINE = /^\s*(?:\d+[.)]|[-*•]|Q\d+[:.)]?)\s+.*\?\s*(?:\*\*)?\s*$/;
-function planTexts(x, out = []) {
-  if (typeof x === "string") out.push(x);
-  else if (Array.isArray(x)) x.forEach(y => planTexts(y, out));
-  else if (x && typeof x === "object") Object.keys(x).forEach(k => { if (k !== "svg") planTexts(x[k], out); });
+const Q_REC = /\b(?:answered|made|recorded|settled|taken|agreed|resolved|decided|final|so\s+far)\b/i;
+const Q_OPEN = /\b(?:open|pending|outstanding|unanswered|unresolved|needed|still\s+to|to\s+(?:make|take|decide|owner)|for\s+\w+)\b/i;
+const Q_NEG = /\b(?:not\s+(?:yet|made|taken|answered|decided|settled|resolved|recorded)|none\s+(?:\w+\s+)?(?:answered|made|taken|decided|settled|resolved)|yet\s+to|no\s+answers?)\b/i;
+const Q_SHUT = /\b(?:nothing|none|no)\s+(?:\w+\s+)?(?:open|pending|outstanding|blockers?|questions?)\b/gi;
+const ANY_HEAD = /^\s*(?:#{1,6}(?:\s|$)|\*\*[^*]+\*\*\s*:?\s*$)/;
+function planLines(x, out = []) {
+  if (typeof x === "string") out.push(...x.split(/\r?\n/), "#");
+  else if (Array.isArray(x)) x.forEach(y => planLines(y, out));
+  else if (x && typeof x === "object") {
+    const fold = typeof x.title === "string" && ["markdown", "text", "items", "pre"].some(k => x[k] != null);
+    if (fold) out.push("## " + x.title);
+    Object.keys(x).forEach(k => { if (k !== "svg" && k !== "type" && !(fold && k === "title")) planLines(x[k], out); });
+    if (fold) out.push("#");
+  }
   return out;
 }
 function questionsInText(plan) {
-  const lines = planTexts(plan).join("\n").split(/\r?\n/);
-  const folds = x => (x && typeof x === "object" ? [].concat(x.folds || [], ...arr(x.widgets).map(w => w && w.folds || [])) : []);
-  return lines.some(l => Q_HEAD.test(l)) || folds(plan).some(F => F && typeof F.title === "string" && Q_HEAD.test(F.title)) || lines.filter(l => Q_LINE.test(l)).length >= 2;
+  let sec = null, found = false, qLines = 0;
+  const close = () => { if (sec && !sec.rec && (sec.open || sec.q)) found = true; sec = null; };
+  const L = planLines(plan);
+  // A "?" line is answered by the next line when that line starts "Answer:", "A:", "Decided", "The owner:" or an arrow,
+  // or, inside a recorded section only, when it is plain or indented text or an indented sub-bullet ("  Own repo.").
+  // Elsewhere a line under a question is context ("Recommended: 500"), and the question stays open.
+  const answered = (i, rec) => { const n = L.slice(i + 1).find(x => x.trim()); if (!n || ANY_HEAD.test(n) || Q_HEAD.test(n)) return false;
+    const mk = /^\s*(?:[-*•]\s+)?(?:\*\*|__)?(?:(?:answer(?:ed)?|a|decided|decision|agreed|owner(?:\s+said)?)\s*(?:\*\*|__)?\s*:|decided\b|→|->|=>|⇒)(.*)$/i.exec(n);
+    if (mk) { const rest = mk[1].replace(/^[\s*_]+/, ""); return rest !== "" && !/^(?:tbd|tbc|pending|open|unknown|\?)/i.test(rest); } // "Answer: TBD" is not an answer
+    return !!rec && (/^\s{2,}\S/.test(n) || !/^\s*(?:\d+[.)]|[-*•]|Q\d+[:.)]?)\s/.test(n)); };
+  for (let i = 0; i < L.length; i++) {
+    const l = L[i], m = Q_HEAD.exec(l);
+    if (m) {
+      close();
+      const words = ((m[1] || "") + " " + (m[3] || "")).replace(Q_SHUT, " "), rec = Q_REC.test(words) && !Q_NEG.test(words);
+      sec = { rec, open: !rec && (/^q/i.test(m[2]) || Q_OPEN.test(words) || Q_NEG.test(words)), q: false };
+    } else if (ANY_HEAD.test(l)) close();
+    else {
+      const ask = /\?\s*(?:\*\*)?\s*$/.test(l) && !answered(i, sec && sec.rec);
+      if (sec && (ask || /\(recommended\)/i.test(l))) sec.q = true;
+      if (ask && Q_LINE.test(l)) qLines++;
+    }
+  }
+  close();
+  return found || qLines >= 2;
 }
 function drawPlan(p) {
   p.classList.add("plan");
@@ -2916,11 +3025,10 @@ const DECIDE = {
   "Blocked": [["Send answer", "answer.", "note"]]
 };
 function decisionBar(c) {
-  const bar = el("div", "dec"), said = el("div", "said"), note = el("input"), acts = DECIDE[c.column] || [["Send to Router", "", "note"]];
+  const bar = el("div", "dec"), said = el("div", "said"), note = el("textarea"), acts = DECIDE[c.column] || [["Send to Router", "", "note"]];
   said.setAttribute("role", "status"); V.said = said;
-  const main = acts[acts.length - 1];
-  note.type = "text"; note.id = "note-" + c.id; note.autocomplete = "off"; note.setAttribute("aria-label", "Note for the Router");
-  note.placeholder = (main[2] === "note" ? "Write to the Router about this card." : "Note for the Router (optional).") + " Ctrl+Enter: " + main[0] + ".";
+  note.id = "note-" + c.id; note.autocomplete = "off"; note.setAttribute("aria-label", "Note for the Router");
+  note.placeholder = ENTER_HINT;
   const btns = acts.map(([word, verb, need], i) => {
     const b = el("button", i === acts.length - 1 ? "go" : "", word); b.type = "button";
     b.addEventListener("click", async () => {
@@ -2938,7 +3046,17 @@ function decisionBar(c) {
     });
     return b;
   });
-  note.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); btns[btns.length - 1].click(); } });
+  // #1253 Enter does what the bar's own send button does, never a decision: Blocked "Send answer", other columns "Send to Router".
+  // Human test and Plan review have no send button (only Send back / Ship it / Approve plan), so Enter sends the note
+  // on its own, word for word, the way "Send to Router" sends one, and leaves the card where it is.
+  const own = acts.findIndex(a => a[2] === "note");
+  enterSends(note, own >= 0 ? () => btns[own].click() : async () => {
+    const text = note.value.trim(); if (!text) return;
+    btns.forEach(x => x.disabled = true); note.disabled = true;
+    await ask(c, text, said);
+    btns.forEach(x => x.disabled = false); note.disabled = false;
+    if (said.textContent.startsWith("Sent")) { note.value = ""; said.textContent = "Sent to the Router: “Card #" + (c.n ?? c.id) + ": " + text + "”"; }
+  });
   bar.append(said, note, ...btns); return bar;
 }
 // A new snapshot of the open card's row. The view is updated in place once he has left it alone for 10 seconds,
@@ -3077,7 +3195,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && (z || $("veil"))) { e.preventDefault(); e.stopPropagation(); closeCard(); return; }
   const root = z || $("sheet");
   if (e.key === "Tab" && root) {
-    const f = [...root.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled), [tabindex="0"]')].filter(x => x.getClientRects().length);
+    const f = [...root.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), [tabindex="0"]')].filter(x => x.getClientRects().length);
     if (!f.length) return;
     const at = document.activeElement, first = f[0], last = f[f.length - 1];
     if (!root.contains(at)) { e.preventDefault(); first.focus(); }
@@ -3288,13 +3406,14 @@ function drawChips(cards) {
 function render(cards) {
   LAST = cards; if (DRAG) return -1;
   const by = {}, total = {}; COLS.forEach(([name]) => { by[name] = []; total[name] = 0; });
-  const on = activeCount(F) > 0, now = Date.now(); let shown = 0; WEAK.clear(); VIS_TOTAL = 0;
+  const on = activeCount(F) > 0, now = Date.now(), shipAll = []; let shown = 0; WEAK.clear(); VIS_TOTAL = 0;
   cards.forEach(c => {
     if (PENDING[c.id] && colOf(c) !== PENDING[c.id].from) { clearTimeout(PENDING[c.id].timer); delete PENDING[c.id]; }
     const col = PENDING[c.id] ? PENDING[c.id].to : colOf(c);
     total[col]++; const rank = matches(c, F, now), vis = SHOW_DONE || col !== "Done"; if (vis) VIS_TOTAL++;
     if (rank) { by[col].push(c); if (vis) shown++; if (rank === 2) WEAK.add(c.id); }
     if (V && V.c.id === c.id) liveRow(c);
+    if (col === "Ship it") shipAll.push(c);
   });
   boxes.Done.sec.hidden = !SHOW_DONE; if (NAV.Done) NAV.Done.hidden = !SHOW_DONE;
   if (!SHOW_DONE && MCOL === "Done") showCol(colsInView()[0][0], false);
@@ -3306,7 +3425,8 @@ function render(cards) {
     boxes[name].n.textContent = on ? by[name].length + " of " + total[name] : total[name];
     SHOWN[name] = by[name];
     if (name === "Human test") SHOWN[name] = by[name] = humanTestOrder(by[name]);
-    boxes[name].box.replaceChildren(...(by[name].length ? (name === "Human test" ? humanTestList(by[name]) : by[name].map(card)) : [el("p", "empty", total[name] ? "No matches." : EMPTY[name] || "Empty.")]));
+    const list = () => name === "Human test" ? humanTestList(by[name]) : name === "Ship it" ? shipList(shipAll, by[name]) : by[name].map(card);
+    boxes[name].box.replaceChildren(...(by[name].length ? list() : [el("p", "empty", total[name] ? "No matches." : EMPTY[name] || "Empty.")]));
   }
   drawChips(cards); navCounts(cards);
   return shown;
