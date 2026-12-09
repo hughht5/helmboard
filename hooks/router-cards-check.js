@@ -3,7 +3,7 @@
 // a sent-back one ("sent back: <reason>") must be In progress.
 // Added 18 Nov 2026 after #1014 was queued but left In progress. Undo: remove its Stop entry in settings.json.
 const fs = require("fs");
-const B = "~/helmboard/";
+const B = process.env.HELMBOARD_DIR || "~/helmboard/"; // HELMBOARD_DIR: tests only (tools/router-cards-check.test.mjs)
 let raw = ""; process.stdin.on("data", d => (raw += d)); process.stdin.on("end", () => {
   let input = {}; try { input = JSON.parse(raw || "{}"); } catch (e) {}
   if (input.stop_hook_active) process.exit(0);
@@ -21,6 +21,8 @@ let raw = ""; process.stdin.on("data", d => (raw += d)); process.stdin.on("end",
     }
     for (const [n, st] of Object.entries(last)) {
       const state = st.toLowerCase().trim(), card = cards[n]; if (!card || /^(batch|pending|was )/.test(state)) continue; // pending = approved but still being built: card stays In progress
+      // #1276 Ideas are parked: never queued. A live queue line for one is a mistake.
+      if (card.column === "Ideas") { bad.push(`#${n} is in Ideas but its last line in lane/${f} is "${st}": Ideas are never queued or shipped; rewrite that line as "was ${st}" (history)`); continue; }
       const want = /^held: shared fault/.test(state) ? ["Ship it", "Blocked"]
         : /^(held|sent back)/.test(state) ? ["In progress"]
         : (/\blive\b/.test(state) && !/not live|\bred\b|\bfailed\b|rolled back/.test(state)) ? ["Deploy complete", "Final action needed", "Email customer", "Done"]
@@ -28,6 +30,8 @@ let raw = ""; process.stdin.on("data", d => (raw += d)); process.stdin.on("end",
       if (!want.includes(card.column)) bad.push(`#${n} is "${st}" in lane/${f} but its card is in ${card.column} (should be ${want.join(" or ")})` + (want[0] === "In progress" ? `; a sent-back card's queue line reads "sent back: <reason>" and its session gets the reason` : ""));
     }
   }
+  // #1276 Ideas: parked ideas, never worked. No session, stack or Test tab; nothing starts them.
+  for (const k of Object.values(cards)) if (k && k.column === "Ideas" && k.session) bad.push(`#${k.n} is in Ideas but still has session ${k.session}: Ideas are never worked; tell that session to stop at a clean point, then clear session on the row and in cards.json (the card stays in Ideas)`);
   for (const k of Object.values(cards)) if (k && k.column === "In progress" && !k.session) bad.push(`#${k.n} is In progress with no session working on it (give it a session or move it to Backlog)`);
   // Sent back but left in Human test (added 23 Nov 2026 after #1070): a card in Human test whose session
   // is busy is being reworked, so it belongs In progress.

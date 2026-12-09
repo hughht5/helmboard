@@ -14,6 +14,7 @@ Only the Router writes the queue. One line per card, top first:
 States: `queued`, `shipping`, `merged <sha>`, `live`, `sent back: <why>`, `held: shared fault: <evidence>`,
 and `was sent back: <why>` (history, skipped by the hook).
 A card is only in the queue because the owner said to ship it; his words are on the line.
+A card in the Ideas column (#1276) is never shipped: skip its line, leave the card alone and tell the Router.
 A card that rejoins after a send-back keeps that approval: its new line copies the words and
 adds `re-queued after send-back` in the note. The old line's state becomes `was sent back: <why>`.
 

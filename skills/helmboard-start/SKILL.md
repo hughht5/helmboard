@@ -249,6 +249,7 @@ Keep the columns as they are and group them for the owner like this:
 | Needs you: planning | Plan review (only when the plan is finished and ready for the owner) |
 | Needs you: testing | Human test |
 | Stuck | Blocked |
+| Parked: never started | Ideas (the owner's parked ideas, #1276: nothing picks a card up from it; no session, lane, stack or Test tab) |
 | Running | Backlog, Planning, In progress, Ship it |
 | Shipped | Deploy complete |
 | Done | Done (archived) |
@@ -398,7 +399,8 @@ while you are watching the page with auto-replies armed.
 - **"Card #n: archive."** (the full view's Archive button): move it to Done with `doneAt`,
   `source: dsh-closed` for an old-board card, in the row and `cards.json`.
 - **"Card #n: moved from X to Y on the board."**. It is his move. Write the row and `cards.json` to Y (set `since`), then:
-  Backlog = park, tell a working session to stop at a clean point. Planning = its session
+  Ideas = the owner's parked idea: tell a working session to stop at a clean point, clear its session, never start it
+  or pick it up in a check; only the owner moves it out. Backlog = park, tell a working session to stop at a clean point. Planning = its session
   (or a new one) plans, then stops in Plan review. Plan review = wait. In progress = plan
   approved or more work: build then test; from Human test, ask what's wrong unless the card
   says. Human test = wait; if no independent test has passed, tell him in one line. Ship it =

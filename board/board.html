@@ -62,6 +62,8 @@ section:has(> .cards > p.empty:only-child) .cards { opacity: .8; }
 section:has(> .cards > p.empty:only-child) h2 { white-space: normal; }
 section.you { background: color-mix(in srgb, var(--c) 16%, transparent); }
 .sub { font-size: .75rem; font-weight: 600; color: var(--c); letter-spacing: .06em; margin: -6px 0 0 18px; }
+/* #1276 Ideas: a darker grey than Done, so its count, subtitle and phone tab read at 4.5:1 in light and dark. */
+:root { --idea: color-mix(in srgb, var(--done) 55%, var(--fg)); }
 .cards { display: flex; flex-direction: column; gap: 8px; }
 .empty { color: var(--muted); font-size: .9rem; margin: 0; }
 .card { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--c); border-radius: 6px; min-width: 0; cursor: pointer; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; flex: none; }
@@ -1152,6 +1154,8 @@ pre.raw { white-space: pre-wrap; word-break: break-word; font: 12px/1.5 ui-monos
 <script>
 // Column icons (card #1034). 24-unit grid, 1.8 stroke, round joins; ".f" parts get a soft duotone fill of the column colour.
 const ICONS = {
+  // #1276 Ideas: a light bulb. Parked ideas, never started automatically.
+  "Ideas": '<path class="f" d="M9 17.5h6v-1.7c0-1.3.6-2.3 1.6-3.3A6 6 0 1 0 7.4 12.5c1 1 1.6 2 1.6 3.3z"/><path d="M9 17.5h6v-1.7c0-1.3.6-2.3 1.6-3.3A6 6 0 1 0 7.4 12.5c1 1 1.6 2 1.6 3.3zM9.5 20.5h5M12 17.5v-4"/>',
   "Backlog": '<path class="f" d="M12 3 21 8l-9 5-9-5z"/><path d="M12 3 21 8l-9 5-9-5z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 16.5 9 5 9-5"/>',
   "Blocked": '<path class="f" d="M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3z"/><path d="M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3z"/><path class="a-pulse" d="M8 12h8"/>',
   "Planning": '<path class="f" d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
@@ -1175,7 +1179,7 @@ const ART = (() => {
   const S = (body, defs) => '<svg class="art" viewBox="0 0 48 48" width="20" height="20">' + (defs ? "<defs>" + defs + "</defs>" : "") + body + "</svg>";
   const G = (inner, tf) => '<g transform="' + (tf || "scale(2)") + '">' + inner + "</g>";
   // per-column accent detail, drawn in 48px space
-  const SPEC = { "Backlog": "3 layers", "Blocked": "Stop 8", "Planning": "3 panel", "Plan review": "R 6.5", "In progress": "12 kV", "Human test": "250 ml",
+  const SPEC = { "Ideas": "60 W", "Backlog": "3 layers", "Blocked": "Stop 8", "Planning": "3 panel", "Plan review": "R 6.5", "In progress": "12 kV", "Human test": "250 ml",
     "Ship it": "Mach 1", "Deploy complete": "Flag", "Final action needed": "Airmail", "Email customer": "Airmail", "Done": "Archive" };
 
   function sketch(name) { const { fills, lines } = parse(name), i = ++uid;
@@ -1240,7 +1244,7 @@ const ART = (() => {
 
 
   // #1037 Street stencil: one solid cut silhouette with stencil bridges, overspray, drips and a single red spot. Original marks only.
-  const TAG = { "Backlog": "Later", "Blocked": "Nope", "Planning": "Plot", "Plan review": "Hmm?", "In progress": "Busy", "Human test": "Try me",
+  const TAG = { "Ideas": "Maybe", "Backlog": "Later", "Blocked": "Nope", "Planning": "Plot", "Plan review": "Hmm?", "In progress": "Busy", "Human test": "Try me",
     "Ship it": "Go!", "Deploy complete": "Live", "Final action needed": "Send", "Email customer": "Send", "Done": "Done" };
   function stencil(name) { const { fills, lines } = parse(name), i = ++uid, tf = "translate(6 .5) scale(1.5)";
     const defs = `<mask id="br${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><rect width="48" height="48" fill="#fff"/><path d="M4 14 44 8M3 27 45 21" stroke="#000" stroke-width=".9"/></mask>` +
@@ -1257,6 +1261,7 @@ const ART = (() => {
   // #1042 After the graffiti greats: a brand-new 48px glyph set (own shapes, drawn for this card), built three different ways.
   // f = the solid letter-like body, d = cut detail drawn in ink on top.
   const GLY = {
+    "Ideas": { f: "M17 34h14v-4c0-3 2-5 4-8a12 12 0 1 0-22 0c2 3 4 5 4 8zM18 37h12v4H18zM20 43h8v3h-8z", d: "M23 21h2v11h-2z" },
     "Backlog": { f: "M7 27h15v14H7zM25 27h15v14H25zM15 10h16v14H15z", d: "M7 33h15v2H7zM25 33h15v2H25zM15 16h16v2H15z" },
     "Blocked": { f: "M17 4h14l11 11v14L31 40H17L6 29V15z", d: "M13 19h22v7H13z" },
     "Planning": { f: "M5 34 16 22l8 6 9-11-4-4h13v13l-4-4-13 16-8-6-8 9z", d: "" },
@@ -1289,6 +1294,7 @@ const ART = (() => {
 
   // Radiant line figures: a new figure per column doing the column's job, thick ink outline, flat colour, radiating motion marks.
   const POSE = {
+    "Ideas": { h: [17, 15], b: "M17 21v12M17 33l-5 11M17 33l5 11M17 25l9-8M17 25l-7 5", pf: "M33 4a6 6 0 0 1 4 10.5V17h-8v-2.5A6 6 0 0 1 33 4z", m: "M33 0v1.5M25 4l1.5 1.5M41 4l-1.5 1.5M43 10h2" },
     "Backlog": { h: [17, 9], b: "M17 15v14M17 29l-6 13M17 29l6 13M17 19l11 3M17 19l-7 6", pf: "M28 15h14v14H28z", m: "M28 22h14M44 9l2-2M44 4h3" },
     "Blocked": { h: [15, 11], b: "M17 16l5 13M22 29l-9 12M22 29l4 13M19 19l16-3M19 21l16 4", pf: "M37 3h8v42h-8z", m: "M37 14h8M37 24h8M37 34h8M41 3v11M41 24v10M8 6l3 3M5 13h4" },
     "Planning": { h: [13, 9], b: "M13 15v15M13 30l-5 12M13 30l5 12M13 19l11-6M13 20l-6 7", ps: "M25 40c4-10 10-16 19-19M37 16l7 5-5 6", m: "M27 8l3-3M31 12l4-1" },
@@ -1319,10 +1325,12 @@ const iconSvg = name => ART.svg(document.documentElement.dataset.style, name) ||
 const icon = name => { const s = document.createElement("span"); s.className = "ci"; s.setAttribute("aria-hidden", "true"); s.dataset.n = name;
   s.innerHTML = iconSvg(name); return s; };
 
-const COLS = [["Backlog", "run"], ["Blocked", "stuck", "Stuck"], ["Planning", "run"], ["Plan review", "plan", "Needs you: planning"],
+// #1276 Ideas sits before Backlog: The owner's parked ideas. Nothing picks a card up from it (no lane, no stack, no Test tab).
+const COLS = [["Ideas", "idea", "Parked: never started"], ["Backlog", "run"], ["Blocked", "stuck", "Stuck"], ["Planning", "run"], ["Plan review", "plan", "Needs you: planning"],
   ["In progress", "run"], ["Human test", "test", "Needs you: testing"], ["Ship it", "run"],
   ["Final action needed", "mail", "Needs you: final step"], ["Deploy complete", "ship", "Shipped"], ["Done", "done", "Archived"]];
-const EMPTY = { "Plan review": "No plans waiting for you.", "Human test": "Nothing waiting for your test.", "Blocked": "Nothing is stuck." };
+const PASSIVE = ["ship", "done", "idea"]; // tones whose subtitle is a group name, not "needs you"
+const EMPTY = { "Ideas": "No parked ideas.", "Plan review": "No plans waiting for you.", "Human test": "Nothing waiting for your test.", "Blocked": "Nothing is stuck." };
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = typeof text === "object" ? itemText(text) : text; return e; };
 // #objects A card list item may be a string or an object. Its text comes from the usual fields; an object with
@@ -3312,7 +3320,7 @@ document.addEventListener("keydown", e => {
 });
 const boxes = {};
 COLS.forEach(([name, tone, sub]) => {
-  const sec = el("section", sub && tone !== "ship" && tone !== "done" ? "you" : ""); sec.style.setProperty("--c", "var(--" + tone + ")");
+  const sec = el("section", sub && !PASSIVE.includes(tone) ? "you" : tone === "idea" ? "parked" : ""); sec.style.setProperty("--c", "var(--" + tone + ")");
   const h = el("h2"); h.append(icon(name), el("span", "ht", name)); const n = el("span", "count", "0"); h.append(n); sec.append(h);
   if (sub) sec.append(el("div", "sub", sub));
   const msg = el("div", "colmsg"); msg.hidden = true; msg.setAttribute("role", "status"); sec.append(msg);
@@ -3327,7 +3335,7 @@ let MCOL = null, mPicked = false;
 try { const s = localStorage.getItem("boardv2.mcol"); if (s && COLS.some(x => x[0] === s)) { MCOL = s; mPicked = true; } } catch (e) {}
 COLS.forEach(([name, tone, sub]) => {
   const b = el("button"); b.type = "button"; b.style.setProperty("--c", "var(--" + tone + ")");
-  if (sub && tone !== "ship" && tone !== "done") b.classList.add("you");
+  if (sub && !PASSIVE.includes(tone)) b.classList.add("you");
   b.append(icon(name), document.createTextNode(name), el("span", "k", "0"));
   b.addEventListener("click", () => showCol(name, true));
   $("colnav").append(b); NAV[name] = b;
@@ -3353,10 +3361,10 @@ function navCounts(cards) {
   if (!mPicked && cards.some(c => c.column !== "Done")) { // wait for the open cards; the Done list can land first
     // First visit on this device: the first column that needs the owner and has cards, else the first with cards.
     const vc = colsInView(), you = vc.filter(([n]) => NAV[n].classList.contains("you") && (total[n] || qs[n]));
-    const q = vc.find(([n]) => qs[n]);
-    const pick = (you[0] || q || vc.find(([n]) => total[n]) || vc[0])[0];
+    const q = vc.find(([n]) => qs[n] && n !== "Ideas");
+    const pick = (you[0] || q || vc.find(([n]) => total[n] && n !== "Ideas") || vc.find(([n]) => n === "Backlog") || vc[0])[0];
     mPicked = true; showCol(pick, false);
-  } else if (!MCOL) showCol(COLS[0][0], false);
+  } else if (!MCOL) showCol("Backlog", false); // #1276 never open on Ideas by default
 }
 {
   const bd = $("board"); let x0 = null, y0 = 0, t0 = 0;
@@ -3455,7 +3463,7 @@ function matches(c, F, now) {
     const have = [].concat(get(c));
     if (!have.some(v => F[key].includes(v))) return 0;
   }
-  if (F.needs && !NEEDS_ME.includes(c.column) && !hasQuestion(c)) return 0;
+  if (F.needs && (c.column === "Ideas" || (!NEEDS_ME.includes(c.column) && !hasQuestion(c)))) return 0; // #1276 an idea never needs the owner
   if (F.late && waitDays(c, now) < 3) return 0;
   const q = F.q.trim().toLowerCase(); if (!q) return 1;
   const low = a => a.map(x => x || "").join("\n").toLowerCase();
@@ -3524,7 +3532,7 @@ function render(cards) {
     if (col === "Ship it") shipAll.push(c);
   });
   boxes.Done.sec.hidden = !SHOW_DONE; if (NAV.Done) NAV.Done.hidden = !SHOW_DONE;
-  if (!SHOW_DONE && MCOL === "Done") showCol(colsInView()[0][0], false);
+  if (!SHOW_DONE && MCOL === "Done") showCol("Backlog", false);
   for (const name in by) {
     // Ship it lists cards in shipping order (shipOrder, lowest first); cards without one go last.
     const order = c => name === "Ship it" && c.shipOrder != null && c.shipOrder !== "" && Number.isFinite(+c.shipOrder) ? +c.shipOrder : Infinity;
