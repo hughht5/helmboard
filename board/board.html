@@ -253,6 +253,21 @@ section.you { background: color-mix(in srgb, var(--c) 16%, transparent); }
 .deps .dep.pr a:focus-visible { outline: 2px solid var(--run); outline-offset: 2px; }
 .depflag { align-self: flex-start; font-size: .78rem; font-weight: 600; color: var(--stuck); border: 1px dashed var(--stuck); border-radius: 4px; padding: 1px 6px; overflow-wrap: anywhere; max-width: 100%; box-sizing: border-box; }
 p.depflag { margin: 0; font-size: .9rem; padding: 8px 12px; display: inline-block; }
+/* #1282 Deadlines: a card's `deadline` (YYYY-MM-DD). Red when overdue, amber when due today or within 2 days, neutral otherwise.
+   Each state also has its own word ("Overdue", "Due today") or weight, so it doesn't rely on colour alone. */
+:root { --due-over-bg: #b42323; --due-over-fg: #ffffff; --due-soon: #8a5100; --due-soon-bg: #fff4e0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --due-over-bg: #ff8a8a; --due-over-fg: #1a0b0b; --due-soon: #f0b453; --due-soon-bg: #2e2412; } }
+:root[data-theme="dark"], :root[data-tone="dark"] { --due-over-bg: #ff8a8a; --due-over-fg: #1a0b0b; --due-soon: #f0b453; --due-soon-bg: #2e2412; }
+.chip.due { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); border-color: var(--line); }
+.chip.due.soon { color: var(--due-soon); background: var(--due-soon-bg); border-color: var(--due-soon); font-weight: 600; }
+.chip.due.over { color: var(--due-over-fg); background: var(--due-over-bg); border-color: var(--due-over-bg); font-weight: 600; }
+.dlrow { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; font-size: .92rem; }
+.dlrow .chip.due { padding: 2px 8px; font-size: .85rem; }
+.dlrow input[type="date"] { font: inherit; font-size: .9rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; min-height: 36px; box-sizing: border-box; max-width: 100%; color-scheme: inherit; }
+.dlrow input[type="date"]:focus-visible { outline: 2px solid var(--run); outline-offset: 1px; }
+.dlrow .linkbtn { min-height: 36px; }
+.dlmsg { color: var(--muted); font-size: .84rem; margin: 6px 0 0; min-height: 1.2em; }
+.dlmsg.bad { color: var(--stuck); font-weight: 600; }
 .deplist { border: 1px solid var(--line); border-radius: 8px; max-width: 80ch; }
 .deprow { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; padding: 10px 14px; align-items: start; font-size: .95rem; line-height: 1.5; overflow-wrap: anywhere; }
 .deprow + .deprow { border-top: 1px solid var(--line); }
@@ -1509,12 +1524,13 @@ async function wantStack(c) {
   if (boxes[col] && sent) colSay(col, ""); // clear an earlier failure note
   if (boxes[col] && !sent) { boxes[col].msg.classList.toggle("ok", wrote || sent); colSay(col, wrote || sent ? "Asked for a stack for #" + (c.n ?? c.id) + "." + (sent ? "" : " The Router picks it up at its next board check, within 15 minutes.") : "Couldn't ask for a stack for #" + (c.n ?? c.id) + ". " + m.textContent); }
 }
-function humanTestOrder(list) { const k = c => stackState(c) === "up" ? 0 : stackState(c) === "none" ? 1 : 2, ord = c => Number.isFinite(+c.stackOrder) && c.stackOrder !== "" && c.stackOrder != null ? +c.stackOrder : Infinity; return [...list].sort((a, b) => (k(a) - k(b)) || (ord(a) - ord(b)) || String(a.since || a.updatedAt || "").localeCompare(String(b.since || b.updatedAt || "")) || (a.n || 0) - (b.n || 0)); }
+function humanTestOrder(list) { const k = c => stackState(c) === "up" ? 0 : stackState(c) === "none" ? 1 : 2, ord = c => Number.isFinite(+c.stackOrder) && c.stackOrder !== "" && c.stackOrder != null ? +c.stackOrder : Infinity, due = c => { if (!F.due) return 0; const d = dueOf(c); return d ? d.days : 1e9; }; return [...list].sort((a, b) => (k(a) - k(b)) || (due(a) - due(b)) || (ord(a) - ord(b)) || String(a.since || a.updatedAt || "").localeCompare(String(b.since || b.updatedAt || "")) || (a.n || 0) - (b.n || 0)); }
 // Human test: live stacks, then cards that need no stack, a divider, then cards waiting for one.
 function humanTestList(list) {
   const up = list.filter(c => stackState(c) === "up"), none = list.filter(c => stackState(c) === "none"), wait = list.filter(c => !up.includes(c) && !none.includes(c));
   const ord = c => Number.isFinite(+c.stackOrder) && c.stackOrder !== "" && c.stackOrder != null ? +c.stackOrder : Infinity;
-  const old = (a, b) => (ord(a) - ord(b)) || String(a.since || a.updatedAt || "").localeCompare(String(b.since || b.updatedAt || "")) || (a.n || 0) - (b.n || 0);
+  const due = c => { if (!F.due) return 0; const d = dueOf(c); return d ? d.days : 1e9; }; // #1282 Due soon: soonest first
+  const old = (a, b) => (due(a) - due(b)) || (ord(a) - ord(b)) || String(a.since || a.updatedAt || "").localeCompare(String(b.since || b.updatedAt || "")) || (a.n || 0) - (b.n || 0);
   up.sort(old); wait.sort(old);
   const div = t => { const d = el("div", "stackdiv"); d.setAttribute("role", "separator"); d.append(el("span", "", t)); return d; };
   // the owner (24 Nov): live stacks, then no-stack cards under a small label, the divider, then cards waiting for a stack.
@@ -1645,11 +1661,63 @@ function depsBlock(parent, c) {
   });
   s.append(box);
 }
+/* #1282 Deadlines. A card row may carry `deadline`: "YYYY-MM-DD" (a time after it is ignored). Dates are the viewer's local days.
+   The card face shows "Due Sun 13 Dec" (hidden on Done cards); the Details tab shows it and lets the owner set, change or clear it
+   with the same db write the page uses for stackWanted (cards/<id> update; the db lets only the board's owner write). */
+const DUE_SOON_DAYS = 2;
+function dueOf(c) {
+  const m = String((c && c.deadline) || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})(?:$|[T ])/); if (!m) return null;
+  const d = new Date(+m[1], +m[2] - 1, +m[3]); if (d.getMonth() !== +m[2] - 1 || d.getDate() !== +m[3]) return null;
+  const t = new Date(), today = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  const days = Math.round((d - today) / 864e5);
+  const words = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).replace(",", "") + (d.getFullYear() !== today.getFullYear() ? " " + d.getFullYear() : "");
+  const state = days < 0 ? "over" : days <= DUE_SOON_DAYS ? "soon" : "later";
+  const text = days < 0 ? "Overdue " + words : days === 0 ? "Due today" : "Due " + words;
+  const rel = days < 0 ? (-days) + (days === -1 ? " day" : " days") + " overdue" : days === 0 ? "due today" : days === 1 ? "due tomorrow" : "due in " + days + " days";
+  return { iso: m[1] + "-" + m[2] + "-" + m[3], days, words, state, text, rel };
+}
+function dueChip(c, always) {
+  const d = dueOf(c); if (!d || (!always && colOf(c) === "Done")) return null;
+  const s = el("span", "chip due " + d.state, d.text); s.dataset.due = d.state;
+  s.title = "Deadline " + d.words + ": " + d.rel; s.setAttribute("aria-label", "Deadline " + d.words + ", " + d.rel);
+  return s;
+}
+// Details tab: the deadline, with a date box to set or change it and a button to clear it.
+function deadlineBlock(parent, c) {
+  const d = dueOf(c), s = sec(parent, "Deadline", d ? d.rel : "");
+  const row = el("div", "dlrow"), msg = el("p", "dlmsg"); msg.setAttribute("role", "status");
+  const chip = dueChip(c, true); row.append(chip || el("span", "hint", c.deadline ? "Not a date: " + String(c.deadline).slice(0, 40) : "No deadline"));
+  const inp = el("input"); inp.type = "date"; inp.id = "deadline-in"; inp.value = inp.dataset.saved = d ? d.iso : ""; inp.setAttribute("aria-label", "Deadline for #" + (c.n ?? c.id));
+  const save = el("button", "linkbtn", d ? "Change" : "Set deadline"); save.type = "button";
+  const clear = el("button", "linkbtn", "Clear"); clear.type = "button"; clear.hidden = !c.deadline;
+  const write = async (val, what) => {
+    save.disabled = clear.disabled = true; msg.className = "dlmsg"; msg.textContent = "Saving…";
+    let ok = false, why = "";
+    try { if (DB) { await DB.doc("cards/" + c.id).update({ deadline: val }); ok = true; } else why = "the cards can't be reached"; }
+    catch (e) { why = e && (e.code || e.message) ? String(e.code || e.message) : "error"; }
+    save.disabled = clear.disabled = false;
+    if (!ok) { msg.className = "dlmsg bad"; msg.textContent = "Not saved (" + why + "). Only the board's owner can change a deadline."; return; }
+    c.deadline = val; // show it now; the live row confirms it
+    const box = el("div"); deadlineBlock(box, c); const ns = box.firstChild; s.replaceWith(ns);
+    ns.querySelector(".dlmsg").textContent = what; ns.querySelector("#deadline-in").focus({ preventScroll: true });
+    repaint();
+  };
+  save.addEventListener("click", () => {
+    const v = inp.value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { msg.className = "dlmsg bad"; msg.textContent = "Pick a date first."; inp.focus(); return; }
+    if (d && v === d.iso) { msg.className = "dlmsg"; msg.textContent = "That is already the deadline."; return; }
+    write(v, "Saved: deadline " + dueOf({ deadline: v }).words + ".");
+  });
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); save.click(); } });
+  clear.addEventListener("click", () => write(null, "Deadline cleared."));
+  row.append(inp, save, clear); s.append(row, msg);
+}
 function card(c) {
   const d = el("div", "card"); d.dataset.id = c.id; d.tabIndex = 0; d.setAttribute("role", "button");
   const top = el("div", "top"); top.append(el("span", "num", "#" + (c.n ?? c.id)), el("span", "title", c.title || "(no title)"));
   const meta = el("div", "meta");
   if (hasQuestion(c)) { const k = openQs(c).length; meta.append(el("span", "chip q", k > 1 ? k + " questions for you" : "Question for you")); }
+  const due = dueChip(c); if (due) meta.append(due);
   labels(meta, c);
   const is = issueOf(c.issue);
   if (is && is.n && /^https:\/\//.test(is.url || "")) {
@@ -1993,6 +2061,7 @@ function factsBlock(parent, c, f) {
   add("Updated", when(c.updatedAt));
   add("Session", c.session);
   s.append(dl);
+  deadlineBlock(parent, c);
   depsBlock(parent, c);
   if (c.agents && Object.keys(c.agents).length) {
     const a = sec(parent, "Subagents run"), row = el("div", "meta");
@@ -3242,6 +3311,8 @@ function liveRow(c) {
 }
 function busy(v) {
   if ($("zoom") || document.querySelector("#sheet .arch .archq, .cardarch .archq") || document.querySelector("#archive-all.busy")) return true;
+  // #1282 a deadline being typed or changed but not saved holds the live redraw, so it is never reset under the owner
+  const di = document.querySelector("#sheet #deadline-in"); if (di && (di.validity.badInput || di.value !== (di.dataset.saved || ""))) return true;
   return Date.now() - (v.touched || 0) < 10000;
 }
 function refreshWhenIdle() {
@@ -3512,7 +3583,9 @@ const waitDays = (c, now) => NEEDS_ME.includes(c.column) && c.since ? Math.floor
 // #1185 Run by (Master / Deputy) comes first and always shows both chips; the other kinds show only when they have 2+ values.
 const KINDS = [["runby", "Run by", runByOf], ["repo", "Repo", repoOf], ["label", "Label", c => c.labels || []], ["tester", "Tester", testerOf], ["source", "From", sourceOf]];
 const FIXED = { runby: ["Master", "Deputy"] };
-const blankFilter = () => ({ q: "", runby: [], repo: [], label: [], tester: [], source: [], needs: false, late: false });
+const blankFilter = () => ({ q: "", runby: [], repo: [], label: [], tester: [], source: [], needs: false, late: false, due: false });
+// #1282 "Due soon": cards that are overdue or due within DUE_SOON_DAYS (the red and amber chips), soonest first.
+const dueSoon = c => { const d = dueOf(c); return !!d && d.days <= DUE_SOON_DAYS && colOf(c) !== "Done"; };
 // Returns 0 for no match, 1 for a match, 2 for a match found only in the status or next-step text.
 function matches(c, F, now) {
   for (const [key, , get] of KINDS) {
@@ -3522,6 +3595,7 @@ function matches(c, F, now) {
   }
   if (F.needs && (c.column === "Ideas" || (!NEEDS_ME.includes(c.column) && !hasQuestion(c)))) return 0; // #1276 an idea never needs the owner
   if (F.late && waitDays(c, now) < 3) return 0;
+  if (F.due && !dueSoon(c)) return 0;
   const q = F.q.trim().toLowerCase(); if (!q) return 1;
   const low = a => a.map(x => x || "").join("\n").toLowerCase();
   const main = low([c.title, c.repo, (c.labels || []).join(" ")]), notes = low([c.status, c.next]), num = String(c.n ?? c.id ?? "");
@@ -3534,7 +3608,7 @@ function matches(c, F, now) {
   }
   return rank;
 }
-const activeCount = F => (F.q.trim() ? 1 : 0) + F.runby.length + F.repo.length + F.label.length + F.tester.length + F.source.length + (F.needs ? 1 : 0) + (F.late ? 1 : 0);
+const activeCount = F => (F.q.trim() ? 1 : 0) + F.runby.length + F.repo.length + F.label.length + F.tester.length + F.source.length + (F.needs ? 1 : 0) + (F.late ? 1 : 0) + (F.due ? 1 : 0);
 /* filter:end */
 let F = blankFilter();
 try { const s = JSON.parse(localStorage.getItem("boardv2.filters") || "null"); if (s && typeof s === "object") { const b = blankFilter(); for (const k in b) if (typeof s[k] === typeof b[k] && Array.isArray(s[k]) === Array.isArray(b[k])) b[k] = s[k]; F = b; } } catch (e) {}
@@ -3564,6 +3638,8 @@ function drawChips(cards) {
   const quick = group("quick");
   chip(quick, "needs", "Needs me", F.needs, () => { F.needs = !F.needs; });
   chip(quick, "late", "Waiting 3+ days", F.late, () => { F.late = !F.late; });
+  chip(quick, "due", "Due soon", F.due, () => { F.due = !F.due; });
+  { const b = quick.lastChild; b.title = "Overdue or due within " + DUE_SOON_DAYS + " days, soonest first"; }
   opts.forEach(([key, word, vals]) => {
     if (vals.length < 2 && !F[key].length) return;
     const g = group(key); g.setAttribute("role", "group"); g.setAttribute("aria-label", word);
@@ -3594,7 +3670,8 @@ function render(cards) {
     // Ship it lists cards in shipping order (shipOrder, lowest first); cards without one go last.
     const order = c => name === "Ship it" && c.shipOrder != null && c.shipOrder !== "" && Number.isFinite(+c.shipOrder) ? +c.shipOrder : Infinity;
     const doneAt = c => name === "Done" ? String(c.doneAt || "") : "";
-    by[name].sort((a, b) => (order(a) - order(b)) || WEAK.has(a.id) - WEAK.has(b.id) || doneAt(b).localeCompare(doneAt(a)) || String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")) || (b.n || 0) - (a.n || 0));
+    const dueKey = c => { if (!F.due) return 0; const d = dueOf(c); return d ? d.days : Infinity; }; // #1282 Due soon lists the soonest first
+    by[name].sort((a, b) => (dueKey(a) - dueKey(b)) || (order(a) - order(b)) || WEAK.has(a.id) - WEAK.has(b.id) || doneAt(b).localeCompare(doneAt(a)) || String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")) || (b.n || 0) - (a.n || 0));
     boxes[name].n.textContent = on ? by[name].length + " of " + total[name] : total[name];
     SHOWN[name] = by[name];
     if (name === "Human test") SHOWN[name] = by[name] = humanTestOrder(by[name]);
