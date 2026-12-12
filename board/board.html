@@ -626,6 +626,13 @@ section.over { outline: 3px solid var(--c); outline-offset: -3px; background: co
 .plan .wchart { position: relative; border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: var(--surface); }
 .plan .wdiagram { border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: var(--surface); overflow-x: auto; color: var(--fg); }
 .plan .wdiagram svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+/* #1296 A drawn diagram opens full window like a screenshot. */
+.wdiagram.zoomable { cursor: zoom-in; }
+.wdiagram.zoomable:hover { border-color: var(--run); }
+.wdiagram.zoomable:focus-visible { outline: 2px solid var(--run); outline-offset: 2px; }
+#zoom .stage.svgstage { overflow: auto; justify-content: flex-start; align-items: flex-start; }
+#zoom .zsvg { margin: auto; flex: none; padding: 16px; border-radius: 8px; background: var(--surface); color: var(--fg); }
+#zoom .zsvg svg { display: block; }
 .plan .wcap { margin: 0; font-size: .8rem; color: var(--muted); }
 .plan .wimage { margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .plan .wimage img { max-width: 100%; max-height: 480px; object-fit: contain; align-self: flex-start; height: auto; border: 1px solid var(--line); border-radius: 8px; }
@@ -2182,6 +2189,35 @@ function zoom(shots, i, own) {
   foot.append(prev, cap, next, shut); z.append(stage, foot);
   z.dataset.i = i; z._shots = shots; z._own = !!own; z._from = own ? (old && old._from) || opener : null; document.body.append(z); (next.disabled ? shut : next).focus();
 }
+// #1296 A drawn diagram is a button that opens it in #zoom. The copy is a clone of the drawn SVG (never a picture),
+// mounted in its own closed shadow root like the original, so its ids and mermaid's #id-scoped <style> stay local to it.
+function zoomable(box, svg, title) {
+  const name = String(title || "").trim();
+  box.classList.add("zoomable"); box.tabIndex = 0; box.setAttribute("role", "button");
+  box.setAttribute("aria-label", "Open diagram full screen" + (name ? ": " + name : "")); box.title = "Open full screen";
+  box.addEventListener("click", () => zoomSvg(svg, name));
+  box.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); zoomSvg(svg, name); } });
+}
+function zoomSvg(svg, name) {
+  const old = $("zoom"), opener = document.activeElement; if (old) old.remove();
+  const z = el("div"); z.id = "zoom"; z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "Diagram");
+  const stage = el("div", "stage svgstage"), pane = el("div", "zsvg"), host = el("div"), copy = svg.cloneNode(true);
+  host.attachShadow({ mode: "closed" }).append(copy); pane.append(host); stage.append(pane);
+  const foot = el("div", "zfoot"), cap = el("p", "", name || "Diagram"), shut = el("button", "", "Close");
+  cap.append(el("small", "", "Diagram")); shut.type = "button"; shut.style.gridArea = "shut";
+  shut.addEventListener("click", closeZoom); stage.addEventListener("click", closeZoom);
+  foot.append(cap, shut); z.append(stage, foot); z._from = opener; document.body.append(z);
+  // Fit the viewport; when that would shrink the text below 3/4 size, keep it larger and let the stage scroll (wide or tall).
+  const vb = (copy.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+  const fit = () => {
+    if (!z.isConnected) { removeEventListener("resize", fit); return; }
+    if (vb.length !== 4 || !(vb[2] > 0 && vb[3] > 0)) { copy.style.width = "min(100%, 1600px)"; return; }
+    const vw = vb[2], vh = vb[3], W = Math.max(100, stage.clientWidth - 64), H = Math.max(100, stage.clientHeight - 64), f = Math.min(W / vw, H / vh);
+    const k = f >= 0.75 ? Math.min(f, 2.5) : Math.max(f, Math.min(1, vw / vh > W / H ? H / vh : W / vw));
+    Object.assign(copy.style, { width: Math.round(vw * k) + "px", height: Math.round(vh * k) + "px", maxWidth: "none", minWidth: "0", margin: "0" });
+  };
+  fit(); addEventListener("resize", fit); shut.focus();
+}
 // Focus can be pulled out of the frame by the host after a key press, so it is put back now and again shortly after.
 function holdFocus(find) {
   const go = () => { const t = find(); if (t && t.isConnected) { try { window.focus(); } catch (e) {} t.focus({ preventScroll: true }); } };
@@ -2924,7 +2960,7 @@ const WIDGETS = {
     const s = sec(p, w.title || ""), box = el("div", "wdiagram");
     s.append(box); tidyHead(p);
     if (w.caption) s.append(marked(el("p", "wcap"), w.caption));
-    if (w.svg) { const svg = cleanSvg(String(w.svg)); if (svg) mountSvg(box, svg); else box.textContent = "This diagram could not be shown safely."; return; }
+    if (w.svg) { const svg = cleanSvg(String(w.svg)); if (svg) { mountSvg(box, svg); zoomable(box, svg, w.title); } else box.textContent = "This diagram could not be shown safely."; return; }
     box.textContent = "Drawing…";
     const text = String(w.mermaid), id = "mmd" + Math.random().toString(36).slice(2);
     // #1196 A diagram that can't be drawn shows its own text and a short reason, never mermaid's error picture.
@@ -2950,7 +2986,7 @@ const WIDGETS = {
       try {
         const out = await M.render(id, use);
         const svg = cleanSvg(out.svg); box.textContent = "";
-        if (svg) mountSvg(box, svg); else box.textContent = "This diagram could not be shown safely.";
+        if (svg) { mountSvg(box, svg); zoomable(box, svg, w.title); } else box.textContent = "This diagram could not be shown safely.";
       } catch (e) { fail(e); } finally { tidy(); }
     }).catch(() => { tidy(); box.textContent = "The diagram library did not load, so the diagram's text is shown instead."; box.append(el("pre", "mdcode", text)); });
   },
@@ -3321,7 +3357,7 @@ function openCard(c, wantTab, wantGroup) {
 }
 document.addEventListener("keydown", e => {
   const z = $("zoom");
-  if (z && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { e.preventDefault(); const s = z._shots, i = +z.dataset.i, j = Math.max(0, Math.min(s.length - 1, i + (e.key === "ArrowRight" ? 1 : -1))); if (j !== i) zoom(s, j, z._own); return; }
+  if (z && z._shots && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { e.preventDefault(); const s = z._shots, i = +z.dataset.i, j = Math.max(0, Math.min(s.length - 1, i + (e.key === "ArrowRight" ? 1 : -1))); if (j !== i) zoom(s, j, z._own); return; }
   if (!z && $("veil") && (e.key === "ArrowRight" || e.key === "ArrowLeft") && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
     const t = e.target || {}; if (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || "") || t.isContentEditable || (t.closest && t.closest('[role="tablist"]'))) return;
     e.preventDefault();
