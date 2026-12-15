@@ -123,6 +123,7 @@ section.you { background: color-mix(in srgb, var(--c) 16%, transparent); }
 .colact { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .more.danger { color: var(--stuck); border-color: var(--stuck); font-weight: 600; }
 .colmsg.ok { color: var(--muted); }
+.colmsg.wait { color: var(--fg); } /* #1332: a move sent through the inboxes only; --muted is under 4.5:1 on a tinted column */
 .linkbtn:focus-visible, .tab:focus-visible, .stepbtn:focus-visible, .step:focus-visible, .dec button:focus-visible, .film button:focus-visible, .stagebox:focus-visible, .shotnav:focus-visible, #zoom button:focus-visible { outline: 2px solid var(--run); outline-offset: 2px; }
 #close { font: inherit; background: none; border: 1px solid var(--line); border-radius: 6px; color: var(--fg); padding: 6px 14px; cursor: pointer; flex: none; }
 #close:hover, .more:hover { border-color: var(--muted); }
@@ -375,6 +376,7 @@ button.agent.golink.warn { background: color-mix(in srgb, var(--test) 9%, transp
   .dec { padding: 10px 16px 12px; }
   .dec textarea { flex-basis: 100%; }
   .dec button { flex: 1; padding-inline: 10px; }
+  .dec .said { order: 1; } /* #1332: under the buttons, so a longer status line never pushes them down */
   .kv { grid-template-columns: 96px minmax(0, 1fr); }
   #zoom .zfoot { grid-template-columns: 1fr 1fr 1fr; grid-template-areas: "cap cap cap" "prev next shut"; padding: 10px 16px; }
 }
@@ -701,6 +703,9 @@ section.over { outline: 3px solid var(--c); outline-offset: -3px; background: co
   .dec { position: sticky; bottom: 0; }
 }
 .colmsg { font-size: .8rem; color: var(--stuck); overflow-wrap: anywhere; }
+/* #1332: in the light theme --stuck is 4.44:1 on the Deploy complete lane; a deeper red for column notes only */
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .colmsg:not(.ok):not(.wait) { color: #a3302f; } }
+:root[data-theme="light"] .colmsg:not(.ok):not(.wait) { color: #a3302f; }
 .shipbtn { font: inherit; font-size: .72rem; font-weight: 600; margin-left: auto; color: var(--ship); background: none; border: 1px solid var(--line); border-radius: 4px; padding: 0 8px; cursor: pointer; }
 .shipbtn:hover { border-color: var(--ship); }
 /* #1105 Human test stacks */
@@ -1517,7 +1522,7 @@ async function wantStack(c) {
   let wrote = false;
   try { if (DB) { await DB.doc("cards/" + c.id).update({ stackWanted: at }); wrote = true; } } catch (e) { wrote = false; }
   // The message reaches a watching Router at once; the field is the record it also polls.
-  const m = el("span"); await ask(c, "bring up stack (stackWanted " + at + ").", m);
+  const m = el("span"); await ask(c, "bring up stack (stackWanted " + at + ").", m, null, "stack");
   const sent = m.textContent.startsWith("Sent");
   if (!wrote && !sent) { delete STACK_ASK[c.id]; repaint(); }
   // The button itself says Starting…; the column note only speaks when something needs saying (keeps the cards still).
@@ -1777,10 +1782,10 @@ function tileArchive(c) {
     no.addEventListener("click", () => idle().focus());
     yes.addEventListener("click", async () => {
       yes.disabled = no.disabled = true;
-      const m = el("span"); await ask(c, "archive.", m);
+      const m = el("span"); await ask(c, "archive.", m, null, "archive");
       const sent = m.textContent.startsWith("Sent");
       boxes[col].msg.classList.toggle("ok", sent);
-      colSay(col, sent ? "Sent to the Router: “Card " + num + ": archive.” The Router moves it to Done." : num + " not archived. " + m.textContent);
+      colSay(col, sent ? "Sent to the Router: “Card " + num + ": archive.” The Router moves it to Done." + via(m) : num + " not archived. " + m.textContent);
       if (wrap.isConnected) idle();
     });
     no.focus();
@@ -1870,8 +1875,8 @@ function actionsBlock(c) {
     const done = el("button", "linkbtn", isDone(c, a, k) ? "✓ Done" : "Done"); done.type = "button"; done.disabled = isDone(c, a, k);
     done.setAttribute("aria-label", "Mark action " + (k + 1) + " done");
     done.addEventListener("click", async () => {
-      done.disabled = true; await ask(c, "action " + (k + 1) + " done.", said);
-      if (said.textContent.startsWith("Sent")) { DONE_SENT[c.id + "/" + k] = 1; done.textContent = "✓ Done"; said.textContent = "Sent to the Router: “Card " + num + ": action " + (k + 1) + " done.”"; all.hidden = !acts.every((x, j) => isDone(c, x, j)); }
+      done.disabled = true; await ask(c, "action " + (k + 1) + " done.", said, null, "action");
+      if (said.textContent.startsWith("Sent")) { DONE_SENT[c.id + "/" + k] = 1; done.textContent = "✓ Done"; said.textContent = "Sent to the Router: “Card " + num + ": action " + (k + 1) + " done.”" + via(said); all.hidden = !acts.every((x, j) => isDone(c, x, j)); }
       else done.disabled = false;
     });
     foot.append(done, said); box.append(foot); wrap.append(box);
@@ -1889,33 +1894,137 @@ let CM_ST = null; const ANCH = new Map(); // anchors by card id, so a board redr
 const askAt = (c, where) => c ? document.querySelector('.card[data-id="' + CSS.escape(c.id) + '"]') || $("board") : where || $("board");
 const anchKey = at => at.dataset && at.dataset.id ? "card:" + at.dataset.id : at;
 function cmStatus() { if (CM) return CM.canSendToClaude().then(s => (CM_ST = s), () => CM_ST); return Promise.resolve(null); }
-function preAnchor(at) { if (!CM || !at) return; const k = anchKey(at); if (ANCH.has(k)) return; const p = CM.anchorFor(at); ANCH.set(k, p); p.catch(() => ANCH.delete(k)); }
+function preAnchor(at) { if (!CM || !at) return; const k = anchKey(at); if (ANCH.has(k)) return; let p; try { p = Promise.resolve(CM.anchorFor(at)); } catch (e) { return; } ANCH.set(k, p); p.catch(() => ANCH.delete(k)); } // #1332: a sync throw must not leave ask() stuck
 ["pointerover", "focusin"].forEach(t => document.addEventListener(t, e => {
   const at = e.target && e.target.closest && e.target.closest(".card[data-id], #sheet, .col"); if (!at) return;
   if (at.id === "sheet") { const id = V && V.c && V.c.id; if (id) preAnchor(document.querySelector('.card[data-id="' + CSS.escape(id) + '"]')); }
   else preAnchor(at.classList.contains("col") ? $("board") : at);
 }, true));
 window.addEventListener("focus", cmStatus); document.addEventListener("visibilitychange", () => { if (!document.hidden) cmStatus(); });
-async function ask(c, text, msg, where) {
-  if (!CM) { msg.textContent = "The Router can't be reached from this view."; return; }
+// #1332: in the installed desktop app sendToClaude resolves but the Router never gets the message. So every click
+// that calls ask() now takes up to three paths, each tried once, and the status line under the button names
+// each one's result:
+//  - Router chat: CM.sendToClaude, exactly as before and still the first thing the click does;
+//  - inbox file: in the installed desktop app on Windows only, ONE JSON line {at, card, text, kind} appended to
+//    INBOX_FILE, which the Router's Monitor tails (needs the desktop capability and "full-access");
+//  - board inbox: everywhere the board db is connected (browser, phone, desktop), ONE doc inbox/<id> =
+//    {at, card, text, by, kind}, which the Router's check reads and deletes.
+// "Sent" means at least one path worked. Nothing is retried or re-sent on its own: one click, one of each.
+const INBOX_FILE = "~/helmboard/inbox/board.jsonl";
+// DESK: the desktop namespace, kept only when it has fs on Windows. INSTALLED: this is the installed desktop app (any
+// system), where sendToClaude resolves without reaching the Router, so its "sent" is not counted. WHO: the viewer's user id.
+let DESK = null, INSTALLED = false, WHO = null;
+// DESK_READY settles once both are known; ask() waits for it (at most 2 s, after the chat send has started), so a click
+// made as the installed app opens is not counted as a browser click.
+const DESK_READY = window.claude.use("desktop").then(async d => {
+  if (!d || !d.fs || !d.os) return;
+  INSTALLED = true;
+  try { if ((await d.os.platform()) === "win32") DESK = d; } catch (e) {}
+}, () => {});
+// "full-access" is refused without an Allow on a board someone outside the organisation has written in, and asks again
+// after each republish. Check first: write only when granted or not yet asked, else say it isn't allowed and skip.
+async function appendInbox(line) {
+  let st = "prompt"; try { st = await DESK.permissions.state("full-access"); } catch (e) {}
+  if (st === "denied" || st === "unavailable") throw Object.assign(new Error("not allowed"), { code: "not allowed here" });
+  return DESK.fs.appendFile(INBOX_FILE, line, "utf8");
+}
+window.claude.use("user").then(async u => { try { WHO = u && u.id ? (await u.id()) || null : null; } catch (e) {} }, () => {});
+const via = m => (m && m.dataset && m.dataset.via) || "";
+const errCode = e => e && e.code ? String(e.code) : String((e && e.message) || e || "error").split(/[:\s]/)[0] || "error"; // desktop errors: "CODE: detail"
+// Started a microtask late, so with a fetched anchor sendToClaude is still the first call the click makes (with no anchor
+// yet, anchorFor goes first and the send follows its answer, as before). A throw becomes a rejection.
+const tryPath = fn => Promise.resolve().then(fn);
+// #1334: the live board can't have "full-access" (outside guests), so the inbox file is written by a small local MCP server on
+// the owner's PC, tools/helmboard-inbox (host:helmboard-inbox, tool append_click), reached through the mcp capability. It runs only
+// inside the Claude app and only for the board's owner: anywhere else the call answers server_not_connected and the path is left
+// out silently, as it is when use("mcp") is null. The db doc stays the backup.
+const HELPER = "host:helmboard-inbox";
+let MCP = null;
+const MCP_READY = window.claude.use("mcp").then(m => { MCP = m || null; }, () => {});
+const SKIP = { code: "skip" }; // a path that isn't there in this view: not shown
+const MCP_WHY = { server_unavailable: "may have arrived", upstream_error: "may have arrived", server_not_connected: "not running", cancelled: "declined", approval_required: "needs approval", not_in_manifest: "not allowed for this board",
+  blocked_by_policy: "unavailable", held_export: "unavailable", not_granted: "unavailable", capability_disabled: "unavailable" };
+function helperWhy(e) {
+  const c = e && e.code; if (c === "tool_error") { const r = e.result && (e.result.structuredContent || e.result.payload); return "refused" + (r && r.error ? ": " + String(r.error).slice(0, 60) : ""); }
+  return MCP_WHY[c] || errCode(e);
+}
+// The inbox file, by the helper when there is one, else (installed app with full-access) by the page itself. Never both:
+// one click, one line. Resolves the path's label; rejects with {label, error}, or SKIP when neither exists here.
+// `at` says which path is in use, so a timeout can be labelled. It waits for use("mcp") and the desktop lookup itself
+// (inside the 30 s path timeout, after the chat send), so a slow use() doesn't drop the helper.
+function writeInbox(line, args, at) {
+  return tryPath(async () => {
+    await Promise.race([Promise.all([MCP_READY, DESK_READY]), new Promise(r => setTimeout(r, 10000))]); // at most 10 s: an unserved view can take 60 s to say null
+    if (MCP) {
+      at.label = "inbox helper";
+      try { await MCP.callTool(HELPER, "append_click", args, { cache: false }); return "inbox helper"; }
+      catch (e) { if (!(e && e.code === "server_not_connected") || !DESK) throw e && e.code === "server_not_connected" ? SKIP : { label: "inbox helper", error: e }; }
+    }
+    if (!DESK) throw SKIP;
+    at.label = "inbox file";
+    try { await appendInbox(line); return "inbox file"; } catch (e) { throw { label: "inbox file", error: e }; }
+  });
+}
+// The helper takes at most 2,000 characters. A longer click (a long note) goes to it cut, marked, and naming the db doc
+// that holds the whole text, so the Router never acts on a cut instruction without reading the rest.
+const HELPER_MAX = 2000;
+function helperText(words, docId) {
+  if ([...words].length <= HELPER_MAX) return words;
+  const tail = " …[cut: the whole text is in the board inbox doc inbox/" + docId + "]";
+  return [...words].slice(0, HELPER_MAX - [...tail].length).join("") + tail;
+}
+// A path that has not answered in 30 s (a permission dialog left open, a phone offline) is shown as "✗ (timeout)",
+// so the button is never stuck on "Sending…". The write itself is not cancelled or repeated.
+const PATH_WAIT = 30000;
+const inTime = p => p && Promise.race([p, new Promise((_, no) => setTimeout(() => no(Object.assign(new Error("timeout"), { code: "timeout" })), PATH_WAIT))]);
+async function ask(c, text, msg, where, kind) {
   const words = c ? "Card #" + (c.n ?? c.id) + ": " + text : text, at = askAt(c, where), k = anchKey(at);
-  msg.textContent = "Sending…";
-  try {
-    // Send first, ask why only if it fails: any await before sendToClaude makes the click "late".
+  const tok = msg._askTok = (msg._askTok || 0) + 1; // a status line two controls share shows only the latest send
+  msg.textContent = "Sending…"; msg.dataset.via = "";
+  // 1. Router chat. Send first: any await before sendToClaude makes the click "late" (#1139).
+  let chat = null;
+  if (CM) {
     const anchor = ANCH.get(k);
-    if (anchor) await anchor.then(a => CM.sendToClaude({ anchor: a, text: words }));
-    else await CM.sendToClaude({ anchor: await CM.anchorFor(at), text: words });
-    CM_ST = "available";
-    msg.textContent = "Sent. The Router replies in its own session.";
-  } catch (e) {
+    try { chat = anchor ? anchor.then(a => CM.sendToClaude({ anchor: a, text: words })) : CM.anchorFor(at).then(a => CM.sendToClaude({ anchor: a, text: words })); }
+    catch (e) { chat = Promise.reject(e); }
+  }
+  // 2 and 3. Inbox file (installed desktop app) and board inbox (db), started in the same click, right after.
+  await Promise.race([Promise.all([DESK_READY, MCP_READY]), new Promise(r => setTimeout(r, 2000))]);
+  const stamp = new Date().toISOString(), card = c ? (c.n ?? c.id) : null, kd = kind || "message";
+  const line = JSON.stringify({ at: stamp, card, text: words, kind: kd }).replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029") + "\n";
+  const helperCard = typeof card === "number" ? card : /^\d+$/.test(String(card ?? "")) ? Number(card) : null; // the helper takes a number or null
+  const id = stamp.replace(/[-:.TZ]/g, "") + "-" + (card == null ? "board" : String(card).replace(/[^\w-]/g, "")) + "-" + Math.random().toString(36).slice(2, 8);
+  const fileAt = {}, file = writeInbox(line, { at: stamp, card: helperCard, text: helperText(words, id), kind: kd }, fileAt);
+  const doc = DB ? tryPath(() => DB.doc("inbox/" + id).set({ at: stamp, card, text: words, by: WHO, kind: kd })) : null;
+  const none = Promise.reject(new Error("none")); none.catch(() => {});
+  const [r1, r2, r3] = await Promise.allSettled([chat || none, inTime(file) || none, inTime(doc) || none]);
+  // In the installed app a resolved sendToClaude is not proof (the bug #1332 fixes), so it is not counted as delivered.
+  const chatOk = r1.status === "fulfilled" && !INSTALLED, fileOk = r2.status === "fulfilled", dbOk = r3.status === "fulfilled";
+  const parts = [], ok = chatOk || fileOk || dbOk, live = chatOk || fileOk; // live: reaches a watching Router at once
+  // Router chat
+  let why = "";
+  if (chat && r1.status === "fulfilled") { CM_ST = "available"; parts.push(INSTALLED ? "Router chat ? (unconfirmed)" : "Router chat ✓");
+    if (INSTALLED) why = "Not sent: the desktop app can't confirm the Router got it, and the inbox writes failed. Click again, or tell the Router in its chat."; }
+  else if (!chat) { parts.push("Router chat ✗ (not offered in this view)"); why = "The Router can't be reached from this view."; }
+  else {
     ANCH.delete(k); preAnchor(at); // fetch a fresh anchor now so the next click is not late either
-    const code = e && e.code, st = await cmStatus();
-    msg.textContent = st === "no_session" ? "Not sent: no Router is watching the board. In the Router, paste this page's link and ask it to watch."
+    const code = r1.reason && r1.reason.code, st = await cmStatus();
+    parts.push("Router chat ✗" + (code ? " (" + code + ")" : ""));
+    why = st === "no_session" ? "Not sent: no Router is watching the board. In the Router, paste this page's link and ask it to watch."
       : st === "writers_only" || st === "off" ? "Not sent: sending to the Router isn't offered here."
       : code === "claude_unavailable" ? "Not sent: the Router isn't taking messages. Click again in a moment."
       : code === "forbidden" || code === "not_granted" || code === "capability_disabled" ? "Not sent (" + code + ")."
       : "Not sent: click again. (claude.ai ignores a click made just after you switch to the board.)";
   }
+  // Inbox file: only named in the installed desktop app, where it is tried.
+  if (file && r2.status === "fulfilled") parts.push(r2.value + " ✓");
+  else if (file && r2.reason !== SKIP) { const rr = r2.reason || {}, label = rr.label || fileAt.label || "inbox helper"; // a timeout carries no label of its own
+    parts.push(label + " ✗ (" + (rr.code === "timeout" ? "timeout, may still arrive" : label === "inbox helper" ? helperWhy(rr.error) : errCode(rr.error)) + ")"); }
+  // Board inbox
+  parts.push(!doc ? "board inbox ✗ (not connected)" : r3.status === "fulfilled" ? "board inbox ✓" : "board inbox ✗ (" + errCode(r3.reason) + ")");
+  const latest = msg._askTok === tok;
+  if (latest) { msg.dataset.via = " Paths: " + parts.join(", ") + "."; msg.dataset.live = live ? "1" : ""; msg.textContent = (!ok ? why : live ? "Sent. The Router replies in its own session." : "Sent. The Router picks it up at its next check, within 15 minutes.") + via(msg); }
+  return { ok, live, latest };
 }
 function sec(parent, title, note) {
   const s = el("section", "sec"), h = el("h3", "", title);
@@ -2503,7 +2612,7 @@ function drawFacts() {
   const is = issueOf(c.issue || f.issue); if (is && /^https:\/\//.test(is.url || "")) link(is.n ? "Issue #" + is.n : "Issue", is.url);
   const pr = prOf(c); if (pr && pr.url) link(pr.n ? "PR #" + pr.n : "PR", pr.url);
   cardLinks(c, f).forEach(L => links.append(linkBtn("Open " + L.label, L.url, L.live, L.host)));
-  if (c.session) { const go = el("button", "linkbtn", "Open session"); go.type = "button"; go.addEventListener("click", () => ask(c, "open this card's session beside you.", V.said)); links.append(go); }
+  if (c.session) { const go = el("button", "linkbtn", "Open session"); go.type = "button"; go.addEventListener("click", async () => { go.disabled = true; await ask(c, "open this card's session beside you.", V.said, null, "session"); go.disabled = false; }); /* #1332: one click, one send */ links.append(go); }
   if (c.column !== "Done") {
     // Archive asks first, then sends the Router one message. The page never moves the card itself.
     const v = V, wrap = el("span", "arch"), num = "#" + (c.n ?? c.id);
@@ -2517,8 +2626,8 @@ function drawFacts() {
       no.addEventListener("click", () => idle().focus());
       yes.addEventListener("click", async () => {
         yes.disabled = no.disabled = true;
-        await ask(c, "archive.", v.said);
-        if (v.said.textContent.startsWith("Sent")) { v.archived = true; v.said.textContent = "Sent to the Router: “Card " + num + ": archive.” The Router moves it to Done."; }
+        const r = await ask(c, "archive.", v.said, null, "archive");
+        if (r.ok) { v.archived = true; if (r.latest) v.said.textContent = "Sent to the Router: “Card " + num + ": archive.” The Router moves it to Done." + via(v.said); }
         idle();
       });
       no.focus();
@@ -2607,8 +2716,8 @@ function questionControls(v, q, i) {
     const lead = k > 1 ? "answer to question " + (i + 1) + " of " + k + " (" + (q.kind || q.text.split(/\s+/).slice(0, 6).join(" ")) + "): " : "answer to the question: ";
     const msg = lead + [what, typed].filter(Boolean).join(" ");
     all.forEach(x => x.disabled = true);
-    await ask(v.c, msg, said);
-    if (said.textContent.startsWith("Sent")) v.qSent[stamp] = said.textContent = "Sent to the Router: “Card #" + (v.c.n ?? v.c.id) + ": " + msg + "” It stays here until the Router has acted.";
+    await ask(v.c, msg, said, null, "answer");
+    if (said.textContent.startsWith("Sent")) v.qSent[stamp] = said.textContent = "Sent to the Router: “Card #" + (v.c.n ?? v.c.id) + ": " + msg + "” It stays here until the Router has acted." + via(said);
     else all.forEach(x => x.disabled = false);
   };
   arr(q.options).forEach(o => {
@@ -3281,8 +3390,8 @@ function decisionBar(c) {
       if (text) parts.push(verb ? "Note: " + text : text);
       const msg = parts.join(" ");
       btns.forEach(x => x.disabled = true); note.disabled = true;
-      await ask(c, msg, said);
-      if (said.textContent.startsWith("Sent")) { v.sent = true; said.textContent = "Sent to the Router: “Card #" + (c.n ?? c.id) + ": " + msg + "” The Router does the rest."; }
+      const r = await ask(c, msg, said, null, "review");
+      if (r.ok) { v.sent = true; if (r.latest) said.textContent = "Sent to the Router: “Card #" + (c.n ?? c.id) + ": " + msg + "” The Router does the rest." + via(said); }
       else { btns.forEach(x => x.disabled = false); note.disabled = false; }
     });
     return b;
@@ -3294,9 +3403,9 @@ function decisionBar(c) {
   enterSends(note, own >= 0 ? () => btns[own].click() : async () => {
     const text = note.value.trim(); if (!text) return;
     btns.forEach(x => x.disabled = true); note.disabled = true;
-    await ask(c, text, said);
+    const r = await ask(c, text, said, null, "note");
     btns.forEach(x => x.disabled = false); note.disabled = false;
-    if (said.textContent.startsWith("Sent")) { note.value = ""; said.textContent = "Sent to the Router: “Card #" + (c.n ?? c.id) + ": " + text + "”"; }
+    if (r.ok) { note.value = ""; if (r.latest) said.textContent = "Sent to the Router: “Card #" + (c.n ?? c.id) + ": " + text + "”" + via(said); }
   });
   bar.append(said, note, ...btns); return bar;
 }
@@ -3509,19 +3618,25 @@ function navCounts(cards) {
 // PENDING holds each asked-for move ({from, to, timer}) until the Router changes the row, or three minutes pass.
 const PENDING = {}; let DRAG = null, dragEnd = 0, LAST = [];
 const colOf = c => boxes[c.column] ? c.column : "Backlog";
-function colSay(col, text) { const m = boxes[col].msg; m.textContent = text; m.hidden = !text; }
-function unmove(id, why) { const p = PENDING[id]; if (!p) return; clearTimeout(p.timer); delete PENDING[id]; if (why) colSay(p.to, why); repaint(); }
-async function askMove(c, to, text) {
+function colSay(col, text) { const m = boxes[col].msg; m.classList.remove("wait"); m.textContent = text; m.hidden = !text; } // #1332: only askMove sets .wait, after it speaks
+function unmove(id, why) { const p = PENDING[id]; if (!p) return; clearTimeout(p.timer); delete PENDING[id]; if (why) { boxes[p.to].msg.classList.remove("ok", "wait"); colSay(p.to, why); } repaint(); }
+async function askMove(c, to, text, kind) {
   const from = colOf(c);
   if (PENDING[c.id] || from === to) return;
   const num = "#" + (c.n ?? c.id), m = el("span");
   PENDING[c.id] = { from, to, timer: 0 }; colSay(to, ""); repaint();
-  await ask(c, text, m);
+  await ask(c, text, m, null, kind || "move");
   if (!PENDING[c.id]) return;
-  if (m.textContent.startsWith("Sent")) PENDING[c.id].timer = setTimeout(() => unmove(c.id, num + ": No answer from the Router yet. It is back in " + from + "."), 180000);
+  // #1332: when Router chat failed but the inbox file or board inbox has it, the Router acts at its next check,
+  // so the card waits 20 minutes (not 3) before it goes back, and the column says so.
+  const live = !!m.dataset.live;
+  if (m.textContent.startsWith("Sent")) {
+    if (!live) { colSay(to, num + ": the Router picks this up at its next check, within 15 minutes." + via(m)); boxes[to].msg.classList.add("wait"); PENDING[c.id].note = boxes[to].msg.textContent; }
+    PENDING[c.id].timer = setTimeout(() => unmove(c.id, num + ": No answer from the Router yet. It is back in " + from + "."), live ? 180000 : 1200000);
+  }
   else unmove(c.id, num + " is back in " + from + ". " + m.textContent);
 }
-const shipAsk = (c, how) => askMove(c, "Ship it", "ship it. (" + how + ")");
+const shipAsk = (c, how) => askMove(c, "Ship it", "ship it. (" + how + ")", "ship");
 for (const name in boxes) {
   const sec = boxes[name].sec, ok = () => DRAG && colOf(DRAG) !== name;
   sec.addEventListener("dragover", e => { if (!ok()) return; e.preventDefault(); e.dataTransfer.dropEffect = "move"; sec.classList.add("over"); });
@@ -3553,10 +3668,10 @@ const SHOWN = {};
     no.addEventListener("click", () => idle().focus());
     yes.addEventListener("click", async () => {
       yes.disabled = no.disabled = true;
-      const m = el("span"); await ask(null, text, m, b0.sec);
+      const m = el("span"); await ask(null, text, m, b0.sec, "archive");
       const sent = m.textContent.startsWith("Sent");
       b0.msg.classList.toggle("ok", sent);
-      colSay(col, sent ? "Sent to the Router: “" + text + "” The Router moves them to Done." : "Nothing archived. " + m.textContent);
+      colSay(col, sent ? "Sent to the Router: “" + text + "” The Router moves them to Done." + via(m) : "Nothing archived. " + m.textContent);
       idle();
     });
     no.focus();
@@ -3657,7 +3772,8 @@ function render(cards) {
   const by = {}, total = {}; COLS.forEach(([name]) => { by[name] = []; total[name] = 0; });
   const on = activeCount(F) > 0, now = Date.now(), shipAll = []; let shown = 0; WEAK.clear(); VIS_TOTAL = 0;
   cards.forEach(c => {
-    if (PENDING[c.id] && colOf(c) !== PENDING[c.id].from) { clearTimeout(PENDING[c.id].timer); delete PENDING[c.id]; }
+    if (PENDING[c.id] && colOf(c) !== PENDING[c.id].from) { const p = PENDING[c.id]; clearTimeout(p.timer); delete PENDING[c.id];
+      if (p.note && boxes[p.to] && boxes[p.to].msg.textContent === p.note) { boxes[p.to].msg.classList.remove("wait"); colSay(p.to, ""); } } // #1332: the Router moved it
     const col = PENDING[c.id] ? PENDING[c.id].to : colOf(c);
     total[col]++; const rank = matches(c, F, now), vis = SHOW_DONE || col !== "Done"; if (vis) VIS_TOTAL++;
     if (rank) { by[col].push(c); if (vis) shown++; if (rank === 2) WEAK.add(c.id); }
