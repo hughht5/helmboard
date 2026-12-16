@@ -1138,6 +1138,63 @@ section.over { outline: 3px solid var(--c); outline-offset: -3px; background: co
 @media (prefers-reduced-motion: reduce) { :root[data-style] .card { transform: none !important; } }
 .qwarn { border: 2px solid #c0392b; margin: 0 0 12px; } /* #1118 */
 pre.raw { white-space: pre-wrap; word-break: break-word; font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; margin: 0; } /* #1118 */
+/* #1351 Data model viewer: the header button, the full-screen zoomable canvas and its proposed-changes area. */
+#dmbtn { font: inherit; font-size: .85rem; font-weight: 600; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px 6px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; align-self: center; min-height: 32px; }
+#dmbtn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+#dmbtn:hover { border-color: var(--run); }
+#dmbtn:focus-visible, #dmv button:focus-visible, #dmv .dmstage:focus-visible { outline: 2px solid var(--run); outline-offset: 2px; }
+#dmv { position: fixed; inset: 0; z-index: 1100; background: var(--bg); color: var(--fg); display: flex; flex-direction: column; font-family: var(--body); }
+#dmv .dmtop { flex: none; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); background: var(--surface); }
+#dmv .dmtitle { flex: 1; min-width: 0; }
+#dmv .dmtools { flex: none; }
+#dmv h2 { font-size: 1.15rem; white-space: normal; }
+#dmv .dmsub { margin: 2px 0 0; color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.9em; }
+#dmv .dmsub.bad { color: var(--stuck); }
+#dmv .dmtools { display: flex; align-items: center; gap: 6px; }
+#dmv .dmtools button { font: inherit; font-weight: 600; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; min-width: 40px; min-height: 36px; padding: 0 10px; cursor: pointer; }
+#dmv .dmtools button:hover { border-color: var(--run); }
+#dmv .dmpct { width: 5.2ch; flex: none; text-align: center; font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; }
+#dmv .dmlegend { flex: none; display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 8px 16px; font-size: .8rem; color: var(--fg); border-bottom: 1px solid var(--line); background: var(--surface); }
+#dmv .dmlegend:empty { display: none; }
+#dmv .dmkey { display: inline-flex; align-items: center; gap: 6px; }
+#dmv .dmkey i { width: 18px; height: 12px; border-radius: 3px; flex: none; }
+#dmv .knew { background: #fde7c2; border: 2px solid #9a5200; }
+#dmv .kchg { background: #fff3dc; border: 2px solid #9a5200; }
+#dmv .klink { background: transparent; border: 3px solid #9a5200; }
+#dmv .kstub { background: #f3f5f8; border: 2px dashed #7a8694; }
+:root[data-theme="dark"] #dmv .knew { background: #5a3b05; border-color: #f0b24a; }
+:root[data-theme="dark"] #dmv .kchg { background: #4a3106; border-color: #f0b24a; }
+:root[data-theme="dark"] #dmv .klink { border-color: #f0b24a; }
+:root[data-theme="dark"] #dmv .kstub { background: #141a21; border-color: #6b7a8a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #dmv .knew { background: #5a3b05; border-color: #f0b24a; }
+  :root:not([data-theme="light"]) #dmv .kchg { background: #4a3106; border-color: #f0b24a; }
+  :root:not([data-theme="light"]) #dmv .klink { border-color: #f0b24a; }
+  :root:not([data-theme="light"]) #dmv .kstub { background: #141a21; border-color: #6b7a8a; } }
+#dmv .dmstage { flex: 1; min-height: 0; position: relative; overflow: hidden; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+#dmv .dmstage.drag { cursor: grabbing; }
+#dmv .dmworld { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: 28px; width: 3400px; padding: 4px; }
+#dmv .dmpanel { flex: none; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px 14px; }
+#dmv .dmpanel h3 { margin: 0 0 10px; font-family: var(--display); font-size: 44px; line-height: 1.1; font-weight: 600; }
+#dmv .dmpanel.dmprop { border: 3px dashed #9a5200; background: #fff8ec; }
+#dmv .dmpanel.dmprop h3 { color: #7a4100; }
+:root[data-theme="dark"] #dmv .dmpanel.dmprop { border-color: #f0b24a; background: #2a2416; }
+:root[data-theme="dark"] #dmv .dmpanel.dmprop h3 { color: #f6c46e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #dmv .dmpanel.dmprop { border-color: #f0b24a; background: #2a2416; }
+  :root:not([data-theme="light"]) #dmv .dmpanel.dmprop h3 { color: #f6c46e; } }
+#dmv .dmnote { margin: 0 0 12px; color: var(--fg); font-size: 26px; max-width: 60ch; }
+#dmv .dmgo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: none; padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--surface); font-size: .8rem; }
+#dmv .dmgo:empty { display: none; }
+#dmv .dmgo span { color: var(--muted); }
+#dmv .dmgo button { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; min-height: 28px; cursor: pointer; }
+#dmv .dmgo button:hover { border-color: var(--run); }
+#dmv .dmgo button.dmgoprop { border: 2px dashed #9a5200; }
+:root[data-theme="dark"] #dmv .dmgo button.dmgoprop { border-color: #f0b24a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #dmv .dmgo button.dmgoprop { border-color: #f0b24a; } }
+#dmv .dmsvg { min-width: 160px; min-height: 40px; color: var(--muted); }
+.dmopen { white-space: nowrap; }
+@media (max-width: 700px) { #dmv .dmtop { flex-wrap: wrap; } #dmv .dmtools { order: -1; width: 100%; } #dmv .dmgo { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } #dmv .dmgo button { flex: none; white-space: nowrap; }
+  #dmv .dmsub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } #dmv .dmlegend { gap: 4px 12px; } }
+.wdm { margin-top: 6px; }
 </style>
 
 <div class="wrap">
@@ -1164,6 +1221,7 @@ pre.raw { white-space: pre-wrap; word-break: break-word; font: 12px/1.5 ui-monos
 #hubnav .p{top:46px}
 </style><nav id="hubnav" aria-label="All pages"><button type="button" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Pages</button><div class="p"><a href="<BOARD_URL>" target="_top">Home: all pages</a><a class="on" aria-current="page" href="<BOARD_URL>">Helmboard</a><a href="<BOARD_URL>" target="_top">Print library</a></div></nav><!--/hubnav-->
     <h1>Helm<span>board</span></h1>
+    <button id="dmbtn" type="button" title="Open the data model (the live IMP tables)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/><rect x="14" y="3" width="7" height="6" rx="1"/><path d="M10 6h4M17.5 9v6"/></svg>Data model</button>
     <span id="stamp">Loading cards…</span>
     <span id="note" hidden></span>
     <label id="stylebox" for="style">Style
@@ -3133,10 +3191,11 @@ const WIDGETS = {
         scales: kind === "pie" ? {} : { y: { beginAtZero: true, stacked: !!w.stacked }, x: { stacked: !!w.stacked } } } });
     }).catch(() => { box.textContent = "The chart library did not load."; });
   },
-  diagram(p, w) {
+  diagram(p, w, x) {
     if (!w.svg && !w.mermaid) return;
     const s = sec(p, w.title || ""), box = el("div", "wdiagram");
     s.append(box); tidyHead(p);
+    if (x && x.c && w.mermaid && erParse(String(w.mermaid)).ok) { const b = dmCardButton(x.c, { d: [w] }); if (b) { const r = el("div", "wdm"); r.append(b); s.append(r); } } // #1351
     if (w.caption) s.append(marked(el("p", "wcap"), w.caption));
     if (w.svg) { const svg = cleanSvg(String(w.svg)); if (svg) { mountSvg(box, svg); zoomable(box, svg, w.title); } else box.textContent = "This diagram could not be shown safely."; return; }
     box.textContent = "Drawing…";
@@ -3151,9 +3210,9 @@ const WIDGETS = {
     };
     // mermaid 10 leaves its error picture on <body> when render() fails; take away anything it left outside the box.
     const tidy = () => ["d" + id, id, "i" + id].forEach(k => { const n = document.getElementById(k); if (n && !box.contains(n)) n.remove(); });
-    loadLib(LIBS.mermaid).then(async () => {
+    mmdSerial(() => loadLib(LIBS.mermaid).then(async () => {
       const M = window.mermaid, dark = getComputedStyle(document.documentElement).colorScheme === "dark";
-      M.initialize({ startOnLoad: false, securityLevel: "strict", theme: dark ? "dark" : "neutral", htmlLabels: false, flowchart: { htmlLabels: false }, fontFamily: "Inter, Segoe UI, sans-serif" });
+      M.initialize({ startOnLoad: false, securityLevel: "strict", theme: dark ? "dark" : "neutral", htmlLabels: false, flowchart: { htmlLabels: false }, er: { useMaxWidth: true }, fontFamily: "Inter, Segoe UI, sans-serif" });
       let use = text;
       try { await M.parse(text); } catch (e) {
         const fixed = mmdRepair(text); let ok = false;
@@ -3166,7 +3225,7 @@ const WIDGETS = {
         const svg = cleanSvg(out.svg); box.textContent = "";
         if (svg) { mountSvg(box, svg); zoomable(box, svg, w.title); } else box.textContent = "This diagram could not be shown safely.";
       } catch (e) { fail(e); } finally { tidy(); }
-    }).catch(() => { tidy(); box.textContent = "The diagram library did not load, so the diagram's text is shown instead."; box.append(el("pre", "mdcode", text)); });
+    })).catch(() => { tidy(); box.textContent = "The diagram library did not load, so the diagram's text is shown instead."; box.append(el("pre", "mdcode", text)); });
   },
   image(p, w) {
     const src = safeUrl(w.url); if (!src) return;
@@ -3194,6 +3253,9 @@ const LIBS = {
   mermaid: "https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"
 };
 const libLoads = {};
+// #1351 mermaid keeps one global config: every render on the board (card diagrams, the data model) runs one at a time.
+let mmdChain = Promise.resolve();
+function mmdSerial(job) { const run = mmdChain.then(job, job); mmdChain = run.catch(() => {}); return run; }
 function loadLib(url) {
   return libLoads[url] || (libLoads[url] = new Promise((ok, no) => {
     const s = document.createElement("script"); s.src = url; s.crossOrigin = "anonymous"; s.referrerPolicy = "no-referrer";
@@ -3526,6 +3588,7 @@ function openCard(c, wantTab, wantGroup) {
   DB.doc("cards/" + c.id + "/detail/full").get().then(snap => {
     clearTimeout(slow); if (V !== v || v.loaded) return;
     v.loaded = true; if (snap && snap.exists) v.f = snap.data() || {}; else v.loadErr = "No test details have been written for this card yet.";
+    { const b = dmCardButton(c, v.f); if (b) right.prepend(b); } // #1351
     safeDraw(v, drawFacts); safeDraw(v, () => keepState(v, drawPane)); goGroup(v);
   }).catch(e => { clearTimeout(slow); gave("The test details couldn't be read (" + (e && e.code || "error") + "). Close and open the card to try again."); });
   DB.doc("cards/" + c.id + "/review/owner").get().then(snap => {
@@ -3811,6 +3874,320 @@ function repaint() { const shown = render(LAST); if (stampNow && shown >= 0) sta
   });
 }
 
+/* #1351 The data model: one always-visible, zoomable diagram of the live IMP model (board doc datamodel/current),
+   grouped by area, with any card's proposed changes drawn beside it in a clearly marked area. */
+const DM_PATH = "datamodel/current";
+// An erDiagram's text as entities (with attributes) and relationships. Lines it doesn't know are kept aside, never fatal.
+// Table names: a bare word, or a quoted name (its spaces and other characters become _ so mermaid can draw it).
+const ER_NAME = '(?:[A-Za-z_\\u00C0-\\uFFFF][\\w\\u00C0-\\uFFFF-]*|"[^"]+")';
+const erName = n => n[0] === '"' ? n.slice(1, -1).trim().replace(/[^\wÀ-￿-]+/g, "_") : n;
+// Mermaid's word cardinalities, as the symbol on each side.
+const ER_WORDS = [["zero or one", "|o", "o|"], ["zero or more", "}o", "o{"], ["zero or many", "}o", "o{"], ["one or more", "}|", "|{"], ["one or many", "}|", "|{"],
+  ["many(0)", "}o", "o{"], ["many(1)", "}|", "|{"], ["only one", "||", "||"], ["exactly one", "||", "||"], ["0+", "}o", "o{"], ["1+", "}|", "|{"], ["1", "||", "||"]];
+const ER_WORD_RE = ER_WORDS.map(w => w[0].replace(/[()+]/g, "\\$&")).join("|");
+// %% starts a comment only outside quotes.
+const erUncomment = l => { let q = false; for (let i = 0; i < l.length; i++) { if (l[i] === '"') q = !q; else if (!q && l[i] === "%" && l[i + 1] === "%") return l.slice(0, i); } return l; };
+// An erDiagram's text as entities (with attributes) and relationships. Lines it can't read are counted, never fatal.
+function erParse(text) {
+  const ents = new Map(), rels = [], ent = n => { n = erName(n); if (!ents.has(n)) ents.set(n, { name: n, attrs: [] }); return ents.get(n); };
+  let cur = null, seen = false, skipped = 0, front = false;
+  const attr = l => {
+    const m = l.match(/^(\S+)\s+([A-Za-z_*À-￿][\w*\[\]()À-￿-]*)((?:\s+(?:PK|FK|UK)(?:\s*,\s*(?:PK|FK|UK))*)?)(?:\s+"([^"]*)")?\s*$/);
+    if (m) { cur.attrs.push({ type: m[1], name: m[2].replace(/[\[\]()]/g, "_"), key: m[3].replace(/\s+/g, "").trim(), comment: m[4] || "" }); return true; }
+    return false;
+  };
+  const lines = String(text || "").replace(/\r/g, "").split("\n");
+  lines.forEach((raw, i) => {
+    if (!seen && i === 0 && raw.trim() === "---") { front = true; return; }
+    if (front) { if (raw.trim() === "---") front = false; return; }
+    let l = erUncomment(raw).trim(); if (!l) return;
+    if (!seen) { if (/^erDiagram\b/.test(l)) { seen = true; l = l.replace(/^erDiagram\b/, "").trim(); if (!l) return; } else return; }
+    if (cur) {
+      if (l === "}") { cur = null; return; }
+      if (!attr(l)) skipped++;
+      return;
+    }
+    if (/^(title|accTitle|accDescr|direction)\b/.test(l)) return;
+    let m = l.match(new RegExp("^(" + ER_NAME + ")(?:\\s*\\[[^\\]]*\\])?\\s*\\{(.*)$"));
+    if (m) {
+      const e = ent(m[1]); let rest = m[2].trim();
+      if (!rest) { cur = e; return; }
+      const close = rest.endsWith("}"); if (close) rest = rest.slice(0, -1);
+      cur = e; rest.split(/\s*[;,]\s*(?=[A-Za-z_])/).map(x => x.trim()).filter(Boolean).forEach(x => { if (!attr(x)) skipped++; });
+      if (close) cur = null; return;
+    }
+    m = l.match(new RegExp("^(" + ER_NAME + ")\\s+([|}o]{2}(?:--|\\.\\.)[|{o]{2})\\s+(" + ER_NAME + ")\\s*:\\s*(.+)$"));
+    if (m) { ent(m[1]); ent(m[3]); rels.push({ a: erName(m[1]), card: m[2], b: erName(m[3]), label: m[4].trim().replace(/^"|"$/g, "") }); return; }
+    m = l.match(new RegExp("^(" + ER_NAME + ")\\s+(" + ER_WORD_RE + ")\\s+(optionally to|to)\\s+(" + ER_WORD_RE + ")\\s+(" + ER_NAME + ")\\s*:\\s*(.+)$", "i"));
+    if (m) {
+      const w = k => ER_WORDS.find(x => x[0] === k.toLowerCase());
+      ent(m[1]); ent(m[5]); rels.push({ a: erName(m[1]), card: w(m[2])[1] + (/^opt/i.test(m[3]) ? ".." : "--") + w(m[4])[2], b: erName(m[5]), label: m[6].trim().replace(/^"|"$/g, "") }); return;
+    }
+    m = l.match(new RegExp("^(" + ER_NAME + ")(?:\\s*\\[[^\\]]*\\])?$")); if (m) { ent(m[1]); return; }
+    skipped++;
+  });
+  return { ents, rels, ok: seen, skipped };
+}
+const erQ = s => '"' + String(s).replace(/"/g, "'").slice(0, 120) + '"';
+function erText(list, rels) {
+  const out = ["erDiagram"];
+  list.forEach(e => {
+    if (!e.attrs.length) { out.push("  " + e.name + " {", "  }"); return; }
+    out.push("  " + e.name + " {");
+    e.attrs.forEach(a => out.push("    " + [a.type.replace(/[^\w-]/g, "_"), a.name, a.key, a.comment ? erQ(a.comment) : ""].filter(Boolean).join(" ")));
+    out.push("  }");
+  });
+  rels.forEach(r => out.push("  " + r.a + " " + r.card + " " + r.b + " : " + erQ(r.label || "-")));
+  return out.join("\n");
+}
+// Every erDiagram a card's detail doc carries (Test tab visuals, plan widgets, or a ```mermaid block in any text).
+function cardErDiagrams(f) {
+  const found = [], seen = new Set();
+  const add = (t, title) => { t = String(t || "").trim(); if (!erParse(t).ok || seen.has(t)) return; seen.add(t); found.push({ text: t, title: String(title || "") }); };
+  const walk = (x, depth, title) => {
+    if (depth > 8 || x == null) return;
+    if (typeof x === "string") {
+      if (/^\s*erDiagram\b/.test(x) || /^\s*(?:%%\{[\s\S]*?\}%%\s*|---\n[\s\S]*?\n---\s*)+erDiagram\b/.test(x)) add(x, title);
+      const re = /(```|~~~)\s*mermaid[^\n]*\n([\s\S]*?)\1/g; let m; while ((m = re.exec(x))) add(m[2], title);
+      return;
+    }
+    if (Array.isArray(x)) { x.forEach(y => walk(y, depth + 1, title)); return; }
+    if (typeof x === "object") Object.keys(x).forEach(k => walk(x[k], depth + 1, typeof x.title === "string" ? x.title : title));
+  };
+  walk(f, 0, "");
+  return found;
+}
+// The proposal laid against the current model: what is new, what changes, and which existing tables it links to.
+function dmProposal(cur, diagrams) {
+  const P = { ents: new Map(), rels: [] };
+  diagrams.forEach(d => { const p = erParse(d.text); p.ents.forEach((e, n) => { const o = P.ents.get(n); if (!o) P.ents.set(n, { name: n, attrs: e.attrs.slice() }); else e.attrs.forEach(a => { if (!o.attrs.some(b => b.name === a.name)) o.attrs.push(a); }); }); P.rels.push(...p.rels); });
+  const marked = a => /^(NEW|CHANGED)\b/.test(a.comment.trim());
+  const out = { list: [], rels: P.rels, status: new Map(), skipped: diagrams.reduce((n, d) => n + (erParse(d.text).skipped || 0), 0) };
+  P.ents.forEach((e, n) => {
+    const base = cur.ents.get(n);
+    if (!base) { out.status.set(n, "new"); out.list.push({ name: n, attrs: e.attrs.map(a => ({ ...a, comment: marked(a) ? a.comment : "NEW" + (a.comment ? ": " + a.comment : "") })) }); return; }
+    const changed = e.attrs.filter(a => marked(a) || !base.attrs.some(b => b.name === a.name))
+      .map(a => ({ ...a, comment: marked(a) ? a.comment : "NEW" + (a.comment ? ": " + a.comment : "") }));
+    out.status.set(n, changed.length ? "changed" : "linked");
+    out.list.push({ name: n, attrs: changed });
+  });
+  return out;
+}
+// One erDiagram per area of the current model; a table from another area that a link reaches is drawn as a plain stub.
+function dmPanels(cur, areas) {
+  const placed = new Set(), panels = [];
+  (Array.isArray(areas) ? areas : []).forEach(a => {
+    const names = (Array.isArray(a.entities) ? a.entities : []).filter(n => cur.ents.has(n) && !placed.has(n));
+    if (!names.length) return; names.forEach(n => placed.add(n)); panels.push({ key: String(a.key || a.name), name: String(a.name || a.key || "Area"), names });
+  });
+  const rest = [...cur.ents.keys()].filter(n => !placed.has(n));
+  if (rest.length) panels.push({ key: "other", name: panels.length ? "Other tables" : "All tables", names: rest });
+  return panels.map(p => {
+    const own = new Set(p.names), stubs = new Set();
+    const rels = cur.rels.filter(r => (own.has(r.a) || own.has(r.b)) && (own.has(r.a) || own.has(r.b)));
+    rels.forEach(r => { [r.a, r.b].forEach(n => { if (!own.has(n)) stubs.add(n); }); });
+    const list = [...p.names.map(n => cur.ents.get(n)), ...[...stubs].map(n => ({ name: n, attrs: [] }))];
+    return { ...p, stubs, text: erText(list, rels) };
+  });
+}
+// Renders mermaid text into a cleaned SVG at its natural size, one at a time (mermaid keeps global state).
+function dmRender(text) {
+  return mmdSerial(() => loadLib(LIBS.mermaid).then(async () => {
+    const M = window.mermaid, dark = getComputedStyle(document.documentElement).colorScheme === "dark", id = "dmm" + Math.random().toString(36).slice(2);
+    M.initialize({ startOnLoad: false, securityLevel: "strict", theme: dark ? "dark" : "neutral", htmlLabels: false, flowchart: { htmlLabels: false }, er: { useMaxWidth: false }, fontFamily: "Inter, Segoe UI, sans-serif" });
+    try { const out = await M.render(id, text); return cleanSvg(out.svg); }
+    finally { ["d" + id, id, "i" + id].forEach(k => { const n = document.getElementById(k); if (n && !n.closest("#dmv")) n.remove(); }); }
+  }));
+}
+// Mermaid 10.9 names each table's group "entity-<NAME with only letters and digits>-<uuid>" (older builds "-<n>").
+const dmKey = n => String(n).replace(/[^A-Za-z0-9]/g, "");
+function dmEntityGroups(svg) {
+  const map = new Map();
+  svg.querySelectorAll("g[id]").forEach(g => { const m = g.id.match(/^(?:.*-)?entity-([A-Za-z0-9_-]+?)-(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\d+)$/); if (m && !map.has(dmKey(m[1]))) map.set(dmKey(m[1]), g); });
+  return map;
+}
+function dmTone(svg, names, fill, stroke, opts) {
+  const groups = dmEntityGroups(svg), o = opts || {};
+  names.forEach(n => {
+    const g = groups.get(dmKey(n)); if (!g) return;
+    g.querySelectorAll("rect").forEach(r => {
+      const head = !/attributeBox/.test(r.getAttribute("class") || "");
+      if (fill) r.style.setProperty("fill", head ? fill : (o.rowFill || fill), "important");
+      if (stroke) { r.style.setProperty("stroke", stroke, "important"); r.style.setProperty("stroke-width", head ? (o.width || "2.5px") : "1px", "important"); }
+      if (o.dash) r.style.setProperty("stroke-dasharray", o.dash, "important");
+    });
+    if (o.text) g.querySelectorAll("text").forEach(t => t.style.setProperty("fill", o.text, "important"));
+  });
+}
+// Rows whose comment starts NEW/CHANGED get the proposal's colour (the row rect behind that text).
+function dmToneRows(svg, fill, text) {
+  svg.querySelectorAll("text").forEach(t => {
+    if (!/^(NEW|CHANGED)\b/.test((t.textContent || "").trim())) return;
+    const g = t.parentNode, y = +(t.getAttribute("y") || 0), tf = t.getAttribute("transform") || "";
+    const ty = (tf.match(/translate\([^,]+,\s*([-\d.]+)/) || [])[1]; const yy = ty != null ? +ty : y;
+    [...g.querySelectorAll("rect")].forEach(r => {
+      const ry = +(r.getAttribute("y") || 0), rh = +(r.getAttribute("height") || 0);
+      if (rh && yy >= ry && yy <= ry + rh && /attributeBox/.test(r.getAttribute("class") || "")) { r.style.setProperty("fill", fill, "important"); }
+    });
+    g.querySelectorAll("text").forEach(u => { const uy = +((u.getAttribute("transform") || "").match(/translate\([^,]+,\s*([-\d.]+)/) || [0, u.getAttribute("y") || 0])[1]; if (Math.abs(uy - yy) < 2) u.style.setProperty("fill", text, "important"); });
+  });
+}
+function dmSize(svg) {
+  const vb = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+  const w = vb.length === 4 && vb[2] > 0 ? vb[2] : 600, h = vb.length === 4 && vb[3] > 0 ? vb[3] : 400;
+  svg.setAttribute("width", w); svg.setAttribute("height", h); svg.style.maxWidth = "none"; svg.style.width = w + "px"; svg.style.height = h + "px";
+  return { w, h };
+}
+const dmColors = () => {
+  const css = getComputedStyle(document.documentElement), t = n => css.getPropertyValue("--" + n).trim();
+  const dark = css.colorScheme === "dark";
+  // The proposal's amber: a tint behind dark text in light, a deep amber behind light text in dark (both AA).
+  return { dark, newFill: dark ? "#5a3b05" : "#fde7c2", newRow: dark ? "#4a3106" : "#fff3dc", newText: dark ? "#fff4e0" : "#2b1a00",
+    edge: dark ? "#f0b24a" : "#9a5200", stubFill: dark ? "#141a21" : "#f3f5f8", stubText: dark ? "#b5c1cd" : "#44505c", stubLine: dark ? "#6b7a8a" : "#7a8694", fg: t("fg") };
+};
+function fmtWhen(iso) { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString([], { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
+async function dmRead() {
+  if (!DB) throw Object.assign(new Error("The board's data can't be reached."), { code: "no-db" });
+  const snap = await DB.doc(DM_PATH).get();
+  if (!snap || !snap.exists) return null;
+  return snap.data() || null;
+}
+// The viewer. card: { n, diagrams } to lay a card's proposal over the model; null for the model alone.
+function openDataModel(card) {
+  const old = $("dmv"); if (old) old.remove();
+  const opener = document.activeElement;
+  const z = el("div"); z.id = "dmv"; z.setAttribute("role", "dialog"); z.setAttribute("aria-modal", "true");
+  z.setAttribute("aria-label", card ? "Data model with card #" + card.n + "'s proposed changes" : "Data model");
+  const top = el("div", "dmtop"), title = el("div", "dmtitle"), h = el("h2", "", card ? "Data model · proposed by #" + card.n : "Data model"), sub = el("p", "dmsub", "Loading the data model…");
+  sub.setAttribute("aria-live", "polite"); title.append(h, sub);
+  const tools = el("div", "dmtools"), mk = (txt, lab, key) => { const b = el("button", "", txt); b.type = "button"; b.setAttribute("aria-label", lab); b.title = lab + (key ? " (" + key + ")" : ""); tools.append(b); return b; };
+  const outB = mk("−", "Zoom out", "-"), pct = el("span", "dmpct", "100%"), inB = mk("+", "Zoom in", "+");
+  tools.insertBefore(pct, inB); const fitB = mk("Fit", "Fit the whole model", "0"), shut = mk("Close", "Close the data model", "Esc");
+  top.append(title, tools);
+  const legend = el("div", "dmlegend"); legend.setAttribute("aria-label", "Key");
+  const goto = el("nav", "dmgo"); goto.setAttribute("aria-label", "Go to an area");
+  const stage = el("div", "dmstage"), world = el("div", "dmworld");
+  stage.tabIndex = 0; stage.setAttribute("aria-label", "Diagram. Scroll or pinch to zoom, drag to move, arrow keys to pan.");
+  stage.append(world); z.append(top, legend, goto, stage); document.body.append(z); shut.focus();
+  // Pan and zoom: world is translated then scaled from its top-left corner.
+  const S = { x: 0, y: 0, k: 1 };
+  let fitting = false;
+  const apply = () => { if (!fitting) fitted = false; world.style.transform = "translate(" + S.x + "px," + S.y + "px) scale(" + S.k + ")"; pct.textContent = Math.round(S.k * 100) + "%"; };
+  const zoomAt = (k, px, py) => { k = Math.max(0.05, Math.min(6, k)); S.x = px - (px - S.x) * k / S.k; S.y = py - (py - S.y) * k / S.k; S.k = k; apply(); };
+  const fit = () => {
+    const W = world.scrollWidth, H = world.scrollHeight, sw = stage.clientWidth, sh = stage.clientHeight; if (!W || !H) return;
+    const k = Math.max(0.05, Math.min(1.5, Math.min((sw - 32) / W, (sh - 32) / H))); S.k = k; S.x = (sw - W * k) / 2; S.y = Math.max(16, (sh - H * k) / 2); fitting = true; apply(); fitting = false; fitted = true;
+  };
+  const mid = () => [stage.clientWidth / 2, stage.clientHeight / 2];
+  let fitted = true; const onResize = () => { if (!z.isConnected) { removeEventListener("resize", onResize); return; } if (fitted) fit(); };
+  addEventListener("resize", onResize);
+  outB.addEventListener("click", () => zoomAt(S.k / 1.25, ...mid())); inB.addEventListener("click", () => zoomAt(S.k * 1.25, ...mid())); fitB.addEventListener("click", fit);
+  stage.addEventListener("wheel", e => {
+    e.preventDefault(); const r = stage.getBoundingClientRect(), d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    zoomAt(S.k * Math.exp(-d * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  const pts = new Map(); let last = null;
+  const pinch = () => { const [a, b] = [...pts.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  stage.addEventListener("pointerdown", e => { if (e.button > 0) return; try { stage.setPointerCapture(e.pointerId); } catch (x) {} pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = pts.size === 2 ? pinch() : { x: e.clientX, y: e.clientY }; stage.classList.add("drag"); });
+  stage.addEventListener("pointermove", e => {
+    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const r = stage.getBoundingClientRect();
+    if (pts.size >= 2) { const p = pinch(); if (last && last.d) { S.x += p.x - last.x; S.y += p.y - last.y; apply(); zoomAt(S.k * p.d / last.d, p.x - r.left, p.y - r.top); } last = p; return; }
+    if (last) { S.x += e.clientX - last.x; S.y += e.clientY - last.y; apply(); } last = { x: e.clientX, y: e.clientY };
+  });
+  const up = e => { pts.delete(e.pointerId); last = pts.size === 1 ? { ...[...pts.values()][0] } : null; if (!pts.size) stage.classList.remove("drag"); };
+  stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
+  const close = () => { z.remove(); removeEventListener("keydown", keys, true); removeEventListener("resize", onResize); holdFocus(() => opener && opener.isConnected ? opener : $("dmbtn")); };
+  const keys = e => {
+    if (!z.isConnected) { removeEventListener("keydown", keys, true); return; }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); return; }
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || "")) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return; // browser zoom and shortcuts stay the browser's
+    if (e.key === "/") { e.preventDefault(); e.stopPropagation(); return; } // the board's search key would leave the viewer
+    if (e.key === "+" || e.key === "=") { e.preventDefault(); e.stopPropagation(); inB.click(); }
+    else if (e.key === "-" || e.key === "_") { e.preventDefault(); e.stopPropagation(); outB.click(); }
+    else if (e.key === "0") { e.preventDefault(); e.stopPropagation(); fit(); }
+    else if (/^Arrow(Left|Right|Up|Down)$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); const d = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key]; S.x += d[0]; S.y += d[1]; apply(); }
+    else if (e.key === "Tab") {
+      e.stopPropagation(); const f = [...z.querySelectorAll("button, [tabindex='0']")].filter(x => x.getClientRects().length); if (!f.length) return;
+      const at = document.activeElement, i = f.indexOf(at);
+      if (i < 0) { e.preventDefault(); f[0].focus(); } else if (e.shiftKey && i === 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+  };
+  addEventListener("keydown", keys, true); shut.addEventListener("click", close);
+  const say = (msg, bad) => { sub.textContent = msg; sub.classList.toggle("bad", !!bad); };
+  const key = (cls, words) => { const s = el("span", "dmkey"); s.append(el("i", cls), el("span", "", words)); legend.append(s); };
+  dmRead().then(async doc => {
+    if (!z.isConnected) return;
+    const text = doc && typeof doc.mermaid === "string" ? doc.mermaid : "";
+    const cur = erParse(text);
+    if (!doc) say("No data model has been saved yet. The Router seeds it at " + DM_PATH + ".", true);
+    else if (!cur.ok || !cur.ents.size) say("The saved data model has no tables in it (its text doesn't start with erDiagram).", true);
+    else say(cur.ents.size + " tables · updated " + (fmtWhen(doc.updatedAt) || "at an unknown time") + (doc.lastCard ? " · last card #" + doc.lastCard : "") + (doc.note ? ". " + doc.note : ""));
+    const C = dmColors(), prop = card ? dmProposal(cur, card.diagrams) : null;
+    const touched = new Set(); if (prop) prop.status.forEach((s, n) => { if (s !== "new") touched.add(n); });
+    if (prop) { key("knew", "New table (proposed)"); key("kchg", "Field added or changed (proposed)"); key("klink", "Existing table the proposal touches"); }
+    key("kstub", "Table from another area, linked here");
+    const panels = cur.ents.size ? dmPanels(cur, doc && doc.areas) : [];
+    const draw = async (p, cls, label, note, after) => {
+      const box = el("section", "dmpanel " + cls); box.setAttribute("aria-label", label);
+      const hd = el("h3", "", label); box.append(hd); if (note) box.append(el("p", "dmnote", note));
+      const slot = el("div", "dmsvg", "Drawing…"); box.append(slot); world.append(box);
+      try {
+        const svg = await dmRender(p.text); if (!svg) { slot.textContent = "This area could not be shown safely."; return; }
+        dmSize(svg); if (after) after(svg); slot.textContent = ""; const host = el("div"); host.attachShadow({ mode: "closed" }).append(svg); slot.append(host);
+      } catch (e) {
+        slot.textContent = ""; const f = el("div", "mmdfail"); f.append(el("p", "", "This part of the diagram has a mistake in its text, so the text is shown instead.")); f.append(el("pre", "mdcode", p.text)); slot.append(f);
+      }
+    };
+    if (prop) {
+      const n = prop.list.length, nn = [...prop.status.values()].filter(s => s === "new").length;
+      await draw({ text: erText(prop.list, prop.rels) }, "dmprop", "Proposed changes · card #" + card.n,
+        n ? nn + " new table" + (nn === 1 ? "" : "s") + ", " + [...prop.status.values()].filter(s => s === "changed").length + " changed, " + [...prop.status.values()].filter(s => s === "linked").length + " existing linked. Nothing here is live yet." + (prop.skipped ? " " + prop.skipped + " line" + (prop.skipped === 1 ? "" : "s") + " of the card's diagram couldn't be read and " + (prop.skipped === 1 ? "is" : "are") + " left out." : "")
+          : "The card's diagram has no tables in it.",
+        svg => {
+          dmTone(svg, [...prop.status].filter(([, s]) => s === "new").map(([x]) => x), C.newFill, C.edge, { rowFill: C.newRow, text: C.newText, width: "3px" });
+          dmTone(svg, [...prop.status].filter(([, s]) => s !== "new").map(([x]) => x), C.stubFill, C.stubLine, { text: C.stubText, dash: "5 3" });
+          dmToneRows(svg, C.newFill, C.newText);
+          dmTone(svg, [...prop.status].filter(([, s]) => s === "changed").map(([x]) => x), null, C.edge, { width: "3px", dash: "none" });
+        });
+    }
+    for (const p of panels) {
+      await draw(p, "", p.name, "", svg => {
+        dmTone(svg, [...p.stubs], C.stubFill, C.stubLine, { text: C.stubText, dash: "5 3" });
+        if (touched.size) dmTone(svg, [...touched].filter(x => p.names.includes(x)), null, C.edge, { width: "3.5px" });
+      });
+      if (!z.isConnected) return;
+    }
+    // Lay the panels out in a block shaped like the screen, never narrower than the widest panel.
+    const ps = [...world.children].map(p => ({ w: p.offsetWidth, h: p.offsetHeight })), area = ps.reduce((a, p) => a + (p.w + 28) * (p.h + 28), 0);
+    const aspect = Math.max(0.5, stage.clientWidth / Math.max(1, stage.clientHeight));
+    world.style.width = Math.round(Math.max(Math.max(0, ...ps.map(p => p.w)) + 8, Math.sqrt(area * aspect) * 1.1)) + "px";
+    requestAnimationFrame(fit);
+    // "Go to": zoom to one area.
+    if (world.children.length > 1) {
+      goto.append(el("span", "", "Go to:"));
+      [...world.children].forEach(p => {
+        const b = el("button", p.classList.contains("dmprop") ? "dmgoprop" : "", p.classList.contains("dmprop") ? "Proposed changes" : p.getAttribute("aria-label")); b.type = "button";
+        b.addEventListener("click", () => {
+          const sw = stage.clientWidth, sh = stage.clientHeight, w = p.offsetWidth, h = p.offsetHeight;
+          const k = Math.max(0.05, Math.min(1.5, (sw - 32) / w, (sh - 32) / h)); S.k = k; S.x = (sw - w * k) / 2 - p.offsetLeft * k; S.y = Math.max(16 - p.offsetTop * k, (sh - h * k) / 2 - p.offsetTop * k); apply();
+        });
+        goto.append(b);
+      });
+    }
+  }).catch(e => { if (z.isConnected) say("The data model couldn't be read (" + (e && e.code || e && e.message || "error") + "). Close and open it to try again.", true); });
+  apply();
+}
+// The card's "Open in data model" button, when its detail doc carries an erDiagram.
+function dmCardButton(c, f) {
+  const ds = cardErDiagrams(f || {}); if (!ds.length) return null;
+  const b = el("button", "linkbtn dmopen", "Open in data model"); b.type = "button";
+  b.title = "See this card's proposed data model changes against the live model";
+  b.addEventListener("click", () => openDataModel({ n: c.n != null ? c.n : c.id, diagrams: ds }));
+  return b;
+}
+$("dmbtn").addEventListener("click", () => openDataModel(null));
 function start(db) {
   const stamp = $("stamp"), note = $("note");
   DB = db;
