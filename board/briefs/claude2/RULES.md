@@ -32,3 +32,8 @@ When you finish, or get stuck, write these three files and exit:
 Take timestamps from `date -u` only.
 - Never run git checkout/restore/stash/reset on, or write, ~/helmboard/cards.json (or any file in the helmboard main checkout outside briefs\deputy\<n>.*): only the Router writes cards.json (Router, 8 Dec).
 - Memory floor OFF (the owner, Deputy chat 8 Dec: "dont wait for ram - get rid of that rule for now"). Never hold a card for free memory; still start stacks late and stop them early. (Deputy, 8 Dec)
+
+## No Motion tasks
+"i dont use motion any more for project management - stop asking me to make tasks there." Never put a Motion task on
+a card as a Final action (including the "Data Validation task in the customer's Motion project"). Keep any
+validation point as a plain note on the card instead.
