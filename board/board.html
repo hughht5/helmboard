@@ -1145,62 +1145,144 @@ section.over { outline: 3px solid var(--c); outline-offset: -3px; background: co
 @media (prefers-reduced-motion: reduce) { :root[data-style] .card { transform: none !important; } }
 .qwarn { border: 2px solid #c0392b; margin: 0 0 12px; } /* #1118 */
 pre.raw { white-space: pre-wrap; word-break: break-word; font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; margin: 0; } /* #1118 */
-/* #1351 Data model viewer: the header button, the full-screen zoomable canvas and its proposed-changes area. */
+/* #1351/#1375 Data model viewer: the header button and one full-screen, zoomable, linked model (our own SVG). */
 #dmbtn { font: inherit; font-size: .85rem; font-weight: 600; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px 6px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; align-self: center; min-height: 32px; }
 #dmbtn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 #dmbtn:hover { border-color: var(--run); }
-#dmbtn:focus-visible, #dmv button:focus-visible, #dmv .dmstage:focus-visible { outline: 2px solid var(--run); outline-offset: 2px; }
-#dmv { position: fixed; inset: 0; z-index: 1100; background: var(--bg); color: var(--fg); display: flex; flex-direction: column; font-family: var(--body); }
-#dmv .dmtop { flex: none; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); background: var(--surface); }
+#dmbtn:focus-visible, #dmv button:focus-visible, #dmv input:focus-visible, #dmv .dmstage:focus-visible { outline: 2px solid var(--run); outline-offset: 2px; }
+#dmv { --amb: #9a5200; --ambfill: #fde7c2; --ambrow: #fff1d6; --ambtext: #2b1a00; --unl: #b42828;
+  position: fixed; inset: 0; z-index: 1100; background: var(--bg); color: var(--fg); display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto auto 1fr; font-family: var(--body); }
+:root[data-theme="dark"] #dmv { --amb: #f0b24a; --ambfill: #4d3305; --ambrow: #3d2904; --ambtext: #fff4e0; --unl: #ff8a8a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #dmv { --amb: #f0b24a; --ambfill: #4d3305; --ambrow: #3d2904; --ambtext: #fff4e0; --unl: #ff8a8a; } }
+#dmv > .dmtop, #dmv > .dmlegend, #dmv > .dmgo { grid-column: 1 / -1; }
+#dmv .dmtop { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); background: var(--surface); }
 #dmv .dmtitle { flex: 1; min-width: 0; }
-#dmv .dmtools { flex: none; }
 #dmv h2 { font-size: 1.15rem; white-space: normal; }
-#dmv .dmsub { margin: 2px 0 0; color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.9em; }
-#dmv .dmsub.bad { color: var(--stuck); }
-#dmv .dmtools { display: flex; align-items: center; gap: 6px; }
+#dmv .dmsub { margin: 2px 0 0; color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+#dmv .dmsub.bad { color: var(--unl); }
+#dmv .dmsub { cursor: pointer; }
+#dmv .dmmore { font: inherit; font-size: .75rem; color: var(--run); background: none; border: 0; padding: 2px 0; min-height: 24px; cursor: pointer; text-decoration: underline; } #dmv .dmsub.open { -webkit-line-clamp: unset; display: block; max-height: 30vh; overflow-y: auto; }
+#dmv .dmtools { flex: none; display: flex; align-items: center; gap: 6px; }
 #dmv .dmtools button { font: inherit; font-weight: 600; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; min-width: 40px; min-height: 36px; padding: 0 10px; cursor: pointer; }
 #dmv .dmtools button:hover { border-color: var(--run); }
+#dmv .dmtools button[aria-pressed="true"] { border: 2px solid var(--amb); background: var(--ambfill); color: var(--ambtext); }
+#dmv .dmfind { font: inherit; font-size: .85rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; min-height: 36px; padding: 0 10px; width: 13em; }
+#dmv .dmfind.bad { border-color: var(--unl); }
 #dmv .dmpct { width: 5.2ch; flex: none; text-align: center; font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; }
-#dmv .dmlegend { flex: none; display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 8px 16px; font-size: .8rem; color: var(--fg); border-bottom: 1px solid var(--line); background: var(--surface); }
+#dmv .dmlegend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 8px 16px; font-size: .8rem; color: var(--fg); border-bottom: 1px solid var(--line); background: var(--surface); }
 #dmv .dmlegend:empty { display: none; }
+#dmv .dmhint { color: var(--muted); }
 #dmv .dmkey { display: inline-flex; align-items: center; gap: 6px; }
 #dmv .dmkey i { width: 18px; height: 12px; border-radius: 3px; flex: none; }
-#dmv .knew { background: #fde7c2; border: 2px solid #9a5200; }
-#dmv .kchg { background: #fff3dc; border: 2px solid #9a5200; }
-#dmv .klink { background: transparent; border: 3px solid #9a5200; }
-#dmv .kstub { background: #f3f5f8; border: 2px dashed #7a8694; }
-:root[data-theme="dark"] #dmv .knew { background: #5a3b05; border-color: #f0b24a; }
-:root[data-theme="dark"] #dmv .kchg { background: #4a3106; border-color: #f0b24a; }
-:root[data-theme="dark"] #dmv .klink { border-color: #f0b24a; }
-:root[data-theme="dark"] #dmv .kstub { background: #141a21; border-color: #6b7a8a; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #dmv .knew { background: #5a3b05; border-color: #f0b24a; }
-  :root:not([data-theme="light"]) #dmv .kchg { background: #4a3106; border-color: #f0b24a; }
-  :root:not([data-theme="light"]) #dmv .klink { border-color: #f0b24a; }
-  :root:not([data-theme="light"]) #dmv .kstub { background: #141a21; border-color: #6b7a8a; } }
-#dmv .dmstage { flex: 1; min-height: 0; position: relative; overflow: hidden; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
-#dmv .dmstage.drag { cursor: grabbing; }
-#dmv .dmworld { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: 28px; width: 3400px; padding: 4px; }
-#dmv .dmpanel { flex: none; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px 14px; }
-#dmv .dmpanel h3 { margin: 0 0 10px; font-family: var(--display); font-size: 44px; line-height: 1.1; font-weight: 600; }
-#dmv .dmpanel.dmprop { border: 3px dashed #9a5200; background: #fff8ec; }
-#dmv .dmpanel.dmprop h3 { color: #7a4100; }
-:root[data-theme="dark"] #dmv .dmpanel.dmprop { border-color: #f0b24a; background: #2a2416; }
-:root[data-theme="dark"] #dmv .dmpanel.dmprop h3 { color: #f6c46e; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #dmv .dmpanel.dmprop { border-color: #f0b24a; background: #2a2416; }
-  :root:not([data-theme="light"]) #dmv .dmpanel.dmprop h3 { color: #f6c46e; } }
-#dmv .dmnote { margin: 0 0 12px; color: var(--fg); font-size: 26px; max-width: 60ch; }
-#dmv .dmgo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: none; padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--surface); font-size: .8rem; }
+#dmv .klive { background: var(--surface); border: 2px solid var(--muted); }
+#dmv .knew { background: var(--ambfill); border: 2px dashed var(--amb); }
+#dmv .kchg { background: var(--surface); border: 3px solid var(--amb); }
+#dmv .kpline { height: 0 !important; border-top: 3px solid var(--amb); border-radius: 0 !important; }
+#dmv .kinf { height: 0 !important; border-top: 2px dotted var(--muted); border-radius: 0 !important; }
+#dmv .dmgo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--surface); font-size: .8rem; }
 #dmv .dmgo:empty { display: none; }
 #dmv .dmgo span { color: var(--muted); }
-#dmv .dmgo button { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; min-height: 28px; cursor: pointer; }
-#dmv .dmgo button:hover { border-color: var(--run); }
-#dmv .dmgo button.dmgoprop { border: 2px dashed #9a5200; }
-:root[data-theme="dark"] #dmv .dmgo button.dmgoprop { border-color: #f0b24a; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #dmv .dmgo button.dmgoprop { border-color: #f0b24a; } }
-#dmv .dmsvg { min-width: 160px; min-height: 40px; color: var(--muted); }
+#dmv .dmgo button { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-left: 5px solid var(--hue, var(--line)); border-radius: 999px; padding: 4px 10px; min-height: 28px; cursor: pointer; }
+#dmv .dmgo button:hover { border-color: var(--run); border-left-color: var(--hue, var(--run)); }
+#dmv .dmgo button.dmgoprop { border: 2px dashed var(--amb); background: var(--ambfill); color: var(--ambtext); font-weight: 600; }
+#dmv .dmgo button.dmgounl { color: var(--unl); }
+#dmv .dmstage { grid-column: 1; grid-row: 4; min-height: 0; position: relative; overflow: hidden; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+#dmv .dmstage.drag { cursor: grabbing; }
+#dmv .dmsvgc { position: absolute; inset: 0; width: 100%; height: 100%; display: block; font-family: var(--body); }
+#dmv .dmlevel { position: absolute; left: 12px; bottom: 10px; font-size: .75rem; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; pointer-events: none; }
+/* Areas: a soft tint of the area's hue on the page background. */
+#dmv .dmarect { fill: color-mix(in srgb, var(--hue) 7%, var(--bg)); stroke: color-mix(in srgb, var(--hue) 45%, var(--line)); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+#dmv .dmunl .dmarect { stroke: var(--unl); stroke-dasharray: 8 6; }
+#dmv .dmatitle { font-family: var(--display); font-size: 52px; font-weight: 600; fill: color-mix(in srgb, var(--hue) 55%, var(--fg)); paint-order: stroke; stroke: color-mix(in srgb, var(--hue) 7%, var(--bg)); stroke-width: 10px; stroke-linejoin: round; }
+#dmv .dmatitle.dmunlt { fill: var(--unl); }
+#dmv .dmabig { font-family: var(--display); font-weight: 600; fill: var(--fg); paint-order: stroke; stroke: color-mix(in srgb, var(--fg) 0%, var(--bg)); stroke-width: .25em; stroke-linejoin: round; }
+#dmv .dmabigc { font-family: var(--body); font-weight: 500; font-size: .8em; fill: var(--fg); }
+#dmv .dmsub .dmbad { color: var(--unl); font-weight: 600; }
+#dmv.dmtiny .dmmidc { display: none; }
+/* Area-to-area links, zoomed out. */
+#dmv .dmal { fill: none; stroke: color-mix(in srgb, var(--muted) 55%, transparent); vector-effect: non-scaling-stroke; stroke-linecap: round; }
+#dmv .dmalc { fill: var(--fg); font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-linejoin: round; }
+/* Tables. */
+#dmv .dmt { cursor: pointer; }
+#dmv .dmbox { fill: var(--surface); stroke: color-mix(in srgb, var(--hue) 50%, var(--muted)); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+#dmv .dmhead { fill: color-mix(in srgb, var(--hue) 16%, var(--surface)); }
+#dmv .dmtname { font-size: 17px; font-weight: 700; fill: var(--fg); }
+#dmv .dmtag { font-size: 12px; font-weight: 700; fill: var(--ambtext); }
+#dmv .dmfld { font-size: 15px; fill: var(--fg); }
+#dmv .dmtype { fill: var(--muted); }
+#dmv .dmnone { fill: var(--muted); font-style: italic; }
+#dmv .dmkeyb { font-size: 12px; font-weight: 700; fill: var(--muted); }
+#dmv .dmkeyb.pk { fill: var(--fg); }
+#dmv .dmrowalt { fill: color-mix(in srgb, var(--fg) 4%, var(--surface)); }
+#dmv .dmrownew { fill: var(--ambrow); }
+#dmv .dmfnew, #dmv .dmfnew .dmtype { fill: var(--ambtext); font-weight: 600; }
+#dmv .dmmid { font-weight: 700; fill: var(--fg); }
+#dmv .dmmidc { font-size: .62em; font-weight: 500; fill: var(--muted); }
+#dmv .dmout { font-size: 12px; font-weight: 700; fill: var(--fg); paint-order: stroke; stroke: var(--bg); stroke-width: .3em; stroke-linejoin: round; pointer-events: none; }
+#dmv .dmoutnew { fill: var(--ambtext); stroke: var(--ambfill); }
+/* Proposed: new tables amber and dashed; live tables the card changes get an amber ring, the ones it uses a thin one. */
+#dmv .dmnew .dmbox { fill: var(--ambfill); stroke: var(--amb); stroke-width: 3px; stroke-dasharray: 9 6; }
+#dmv .dmnew .dmhead { fill: color-mix(in srgb, var(--amb) 22%, var(--ambfill)); }
+#dmv .dmnew .dmtname, #dmv .dmnew .dmmid, #dmv .dmnew .dmfld, #dmv .dmnew .dmtype, #dmv .dmnew .dmkeyb { fill: var(--ambtext); }
+#dmv .dmnew .dmmidc { fill: var(--ambtext); }
+#dmv .dmnew .dmrowalt { fill: color-mix(in srgb, var(--amb) 10%, var(--ambfill)); }
+#dmv .dmchg .dmbox { stroke: var(--amb); stroke-width: 4px; }
+#dmv .dmlinked .dmbox { stroke: var(--amb); stroke-width: 2.5px; }
+#dmv .dmchg .dmtag, #dmv .dmlinked .dmtag { fill: color-mix(in srgb, var(--amb) 70%, var(--fg)); }
+/* Links. */
+#dmv .dmline { fill: none; stroke: color-mix(in srgb, var(--muted) 85%, var(--bg)); stroke-width: 1.6px; vector-effect: non-scaling-stroke; }
+#dmv .dmex .dmline { stroke: var(--muted); stroke-width: 2px; }
+#dmv .dmei .dmline { stroke-dasharray: 2 5; stroke-linecap: round; }
+#dmv .dmep .dmline { stroke: var(--amb); stroke-width: 3px; }
+#dmv .dmep.dmei .dmline { stroke-dasharray: 3 6; }
+#dmv .dmfoot { fill: none; stroke: inherit; stroke-width: 1.6px; vector-effect: non-scaling-stroke; }
+#dmv .dme .dmfeet { stroke: var(--muted); }
+#dmv .dmep .dmfeet { stroke: var(--amb); }
+#dmv .dmfootc { fill: var(--bg); stroke: inherit; stroke-width: 1.6px; vector-effect: non-scaling-stroke; }
+#dmv .dmelab { font-size: 13px; fill: var(--fg); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+#dmv .dmelab.dmhide:not(.dmon) { display: none; }
+#dmv .dmelab.dmelp { fill: var(--ambtext); stroke: var(--ambfill); }
+/* Semantic zoom: 0 areas, 1 tables, 2 fields. */
+#dmv[data-lv="0"] .dmlabels, #dmv[data-lv="0"] .dmtitles, #dmv[data-lv="0"] .dmedges, #dmv[data-lv="0"] .dmmid, #dmv[data-lv="0"] .dmtname, #dmv[data-lv="0"] .dmtag, #dmv[data-lv="0"] .dmfields, #dmv[data-lv="0"] .dmatitle { display: none; }
+#dmv[data-lv="0"] .dmt:not(.dmnew) .dmbox { fill: color-mix(in srgb, var(--hue) 22%, var(--surface)); }
+#dmv:not([data-lv="0"]) .dmalinks, #dmv:not([data-lv="0"]) .dmover { display: none; }
+#dmv[data-lv="1"] .dmfields, #dmv[data-lv="1"] .dmtname, #dmv[data-lv="1"] .dmtag, #dmv[data-lv="1"] .dmfeet, #dmv[data-lv="1"] .dmelab, #dmv[data-lv="1"] .dmhead { display: none; }
+#dmv[data-lv="2"] .dmmid { display: none; }
+/* A picked table: it and its neighbours stay bright. */
+#dmv.sel .dmt:not(.dmon), #dmv.sel .dme:not(.dmon), #dmv.sel .dmelab:not(.dmon) { opacity: .16; }
+#dmv.sel .dmt.dmon .dmbox { stroke-width: 3px; }
+#dmv.sel .dme.dmon .dmline { stroke-width: 3px; stroke: var(--run); }
+#dmv.sel .dme.dmep.dmon .dmline { stroke: var(--amb); }
+#dmv.sel[data-lv="1"] .dmelab.dmon { display: block; }
+/* Table details: a side panel, a bottom sheet on a phone. */
+#dmv .dmside { box-sizing: border-box; grid-column: 2; grid-row: 4; width: 340px; overflow-y: auto; background: var(--surface); border-left: 1px solid var(--line); padding: 12px 16px 24px; font-size: .85rem; }
+#dmv .dmside[hidden] { display: none; }
+#dmv .dmsidehd { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+#dmv .dmside h3 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+#dmv .dmside h4 { margin: 14px 0 6px; font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+#dmv .dmsidex { font: inherit; font-size: 1.2rem; line-height: 1; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; min-width: 36px; min-height: 36px; cursor: pointer; }
+#dmv .dmsidesub { margin: 4px 0 0; color: var(--muted); }
+#dmv .dmsidef { border-collapse: collapse; width: 100%; }
+#dmv .dmsidef td { padding: 3px 6px 3px 0; vertical-align: top; overflow-wrap: anywhere; }
+#dmv .dmsidef .dmsk { font-weight: 700; font-size: .75rem; width: 3.5em; }
+#dmv .dmsidef .dmsty { color: var(--muted); }
+#dmv .dmsidef .dmscom td { color: var(--muted); font-size: .8rem; padding-bottom: 6px; }
+#dmv .dmsidef .dmsnew td { background: var(--ambrow); color: var(--ambtext); }
+#dmv .dmsidel { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+#dmv .dmsidel button { font: inherit; font-weight: 600; color: var(--run); background: none; border: 0; padding: 4px 0; min-height: 28px; cursor: pointer; text-decoration: underline; overflow-wrap: anywhere; text-align: left; }
+#dmv .dmsidel span { color: var(--muted); }
+#dmv .dmsidel .dmsp { color: var(--fg); }
 .dmopen { white-space: nowrap; }
-@media (max-width: 700px) { #dmv .dmtop { flex-wrap: wrap; } #dmv .dmtools { order: -1; width: 100%; } #dmv .dmgo { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } #dmv .dmgo button { flex: none; white-space: nowrap; }
-  #dmv .dmsub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } #dmv .dmlegend { gap: 4px 12px; } }
+@media (max-width: 700px) {
+  #dmv { grid-template-columns: 1fr; grid-template-rows: auto auto auto 1fr auto; }
+  #dmv .dmtop { flex-wrap: wrap; padding-top: 8px; padding-bottom: 6px; } #dmv .dmtools { order: -1; width: 100%; flex-wrap: wrap; gap: 4px; }
+  #dmv .dmtools button { padding: 0 8px; min-width: 36px; } #dmv .dmfind { flex: 1 1 100%; width: auto; order: 9; min-height: 32px; }
+  #dmv h2 { font-size: 1rem; } #dmv .dmlegend { display: none; }
+  #dmv .dmgo { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } #dmv .dmgo button { flex: none; white-space: nowrap; }
+  #dmv .dmlegend { gap: 4px 12px; } #dmv .dmhint { display: none; }
+  #dmv .dmsub { -webkit-line-clamp: 2; }
+  #dmv .dmside { grid-column: 1; grid-row: 5; width: auto; max-height: 42vh; border-left: 0; border-top: 1px solid var(--line); }
+}
 .wdm { margin-top: 6px; }
 </style>
 
@@ -3279,7 +3361,7 @@ const LIBS = {
   mermaid: "https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"
 };
 const libLoads = {};
-// #1351 mermaid keeps one global config: every render on the board (card diagrams, the data model) runs one at a time.
+// #1351 mermaid keeps one global config: every mermaid render on the board (card diagrams) runs one at a time. The data model (#1375) is our own SVG.
 let mmdChain = Promise.resolve();
 function mmdSerial(job) { const run = mmdChain.then(job, job); mmdChain = run.catch(() => {}); return run; }
 function loadLib(url) {
@@ -3901,8 +3983,8 @@ function repaint() { const shown = render(LAST); if (stampNow && shown >= 0) sta
   });
 }
 
-/* #1351 The data model: one always-visible, zoomable diagram of the live IMP model (board doc datamodel/current),
-   grouped by area, with any card's proposed changes drawn beside it in a clearly marked area. */
+/* #1351 The data model: one always-visible, zoomable diagram of the live IMP model (board doc datamodel/current).
+   #1375 draws it as one linked canvas with semantic zoom, and a card's proposed changes inside it (below). */
 const DM_PATH = "datamodel/current";
 // An erDiagram's text as entities (with attributes) and relationships. Lines it doesn't know are kept aside, never fatal.
 // Table names: a bare word, or a quoted name (its spaces and other characters become _ so mermaid can draw it).
@@ -3955,18 +4037,6 @@ function erParse(text) {
   });
   return { ents, rels, ok: seen, skipped };
 }
-const erQ = s => '"' + String(s).replace(/"/g, "'").slice(0, 120) + '"';
-function erText(list, rels) {
-  const out = ["erDiagram"];
-  list.forEach(e => {
-    if (!e.attrs.length) { out.push("  " + e.name + " {", "  }"); return; }
-    out.push("  " + e.name + " {");
-    e.attrs.forEach(a => out.push("    " + [a.type.replace(/[^\w-]/g, "_"), a.name, a.key, a.comment ? erQ(a.comment) : ""].filter(Boolean).join(" ")));
-    out.push("  }");
-  });
-  rels.forEach(r => out.push("  " + r.a + " " + r.card + " " + r.b + " : " + erQ(r.label || "-")));
-  return out.join("\n");
-}
 // Every erDiagram a card's detail doc carries (Test tab visuals, plan widgets, or a ```mermaid block in any text).
 function cardErDiagrams(f) {
   const found = [], seen = new Set();
@@ -3984,159 +4054,290 @@ function cardErDiagrams(f) {
   walk(f, 0, "");
   return found;
 }
-// The proposal laid against the current model: what is new, what changes, and which existing tables it links to.
-function dmProposal(cur, diagrams) {
-  const P = { ents: new Map(), rels: [] };
-  diagrams.forEach(d => { const p = erParse(d.text); p.ents.forEach((e, n) => { const o = P.ents.get(n); if (!o) P.ents.set(n, { name: n, attrs: e.attrs.slice() }); else e.attrs.forEach(a => { if (!o.attrs.some(b => b.name === a.name)) o.attrs.push(a); }); }); P.rels.push(...p.rels); });
-  const marked = a => /^(NEW|CHANGED)\b/.test(a.comment.trim());
-  const out = { list: [], rels: P.rels, status: new Map(), skipped: diagrams.reduce((n, d) => n + (erParse(d.text).skipped || 0), 0) };
-  P.ents.forEach((e, n) => {
-    const base = cur.ents.get(n);
-    if (!base) { out.status.set(n, "new"); out.list.push({ name: n, attrs: e.attrs.map(a => ({ ...a, comment: marked(a) ? a.comment : "NEW" + (a.comment ? ": " + a.comment : "") })) }); return; }
-    const changed = e.attrs.filter(a => marked(a) || !base.attrs.some(b => b.name === a.name))
-      .map(a => ({ ...a, comment: marked(a) ? a.comment : "NEW" + (a.comment ? ": " + a.comment : "") }));
-    out.status.set(n, changed.length ? "changed" : "linked");
-    out.list.push({ name: n, attrs: changed });
-  });
+/* #1375 One linked data model with semantic zoom: every area on one canvas, every link drawn (across areas too), and a
+   card's proposed tables drawn INSIDE the area they belong to, linked to the live tables they reference.
+   Our own SVG, no library: mermaid draws one diagram per area (islands) and can't open up detail as you zoom. */
+// Table names match loosely: case, spaces, CRM_ / _CRM_HISTORY_ prefixes, plurals, ORGANIZATION/ORGANISATION.
+const dmNorm = n => String(n || "").toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+function dmVariants(n, strip) {
+  const u = dmNorm(n).replace(/ORGANIZATION/g, "ORGANISATION"), out = [u], base = strip ? u.replace(/^(?:CRM_HISTORY_|CRM_)/, "") : u;
+  [u, base].forEach(x => { out.push(x); if (/IES$/.test(x)) out.push(x.slice(0, -3) + "Y"); else if (/[^S]S$/.test(x)) out.push(x.slice(0, -1)); });
+  return [...new Set(out.filter(Boolean))];
+}
+// Field-name stems and words that mean a table without naming it.
+const DM_ALIAS = { CONTACT: ["PERSON"], MEMBER: ["PERSON"], BUYER: ["PERSON"], PEOPLE: ["PERSON"], ATTENDEE: ["PERSON"], DELEGATE: ["PERSON"],
+  EMPLOYER: ["COMPANY"], ORG: ["ORGANISATION"], ORGANISATION: ["ORGANISATION"], RECORD: ["PERSON", "COMPANY"], SITTING: ["EXAM_SITTING"],
+  TERM: ["MEMBERSHIP_TERM"], OWNER_USER: ["USER"], UPLOADER: ["USER"] };
+// A resolver over a set of table names: exact name first, then the loose match, preferring the plain view (PERSON) over its store (CRM_PERSON).
+// strip: a field stem may drop the CRM_ prefix (dealId -> CRM_DEAL); a table's own name may not (CRM_LIST is not LIST).
+function dmResolver(names, strip) {
+  const exact = new Map(), loose = new Map(), list = [...names].sort((a, b) => /^_?CRM_/.test(a) - /^_?CRM_/.test(b) || a.length - b.length);
+  list.forEach(n => exact.set(dmNorm(n), n));
+  list.forEach(n => dmVariants(n, strip).forEach(v => { if (!loose.has(v)) loose.set(v, n); }));
+  const f = x => { const vs = dmVariants(x, strip); for (const v of vs) if (exact.has(v)) return exact.get(v); for (const v of vs) if (loose.has(v)) return loose.get(v); return null; };
+  // The one table whose name ends in _<stem> (batchId -> CRM_RENEWAL_BATCH), for a field marked FK only.
+  const all = new Set(list); f.has = x => all.has(x);
+  f.suffix = x => { const v = "_" + dmNorm(x), hits = list.filter(n => dmNorm(n).endsWith(v)); return hits.length === 1 ? hits[0] : null; };
+  return f;
+}
+// The table(s) a key-shaped field points at: personId, PersonID, person_id, companyIds, listIds, ExamSittingID, billToCompanyId.
+function dmFieldTargets(a, resolve, self) {
+  if (/PK/.test(a.key || "")) return new Map(); // a table's own key points nowhere
+  const nm = String(a.name || ""), m = nm.match(/^(.*?)(?:_?I[Dd]s?|_ids?)$/) || (/^ids?$/i.test(nm) ? [nm, ""] : null), keyish = !!m || /FK/.test(a.key || "");
+  const out = new Map(), store = /^_?CRM_/.test(self || ""), add = (t, why) => {
+    // A CRM_ store points at the store (CRM_EVENT_REGISTRATION.eventId -> CRM_EVENT), when there is one.
+    if (t && store && !/^_?CRM_/.test(t) && resolve.has && resolve.has("CRM_" + t)) t = "CRM_" + t;
+    if (t && t !== self && !out.has(t)) out.set(t, why); };
+  // A note that names a table says where the key points (entryId FK "EXAM_SITTING"), ahead of the name.
+  if (keyish && a.comment) (a.comment.match(/\b[A-Z][A-Z0-9_]{2,}\b/g) || []).forEach(w => { const t = resolve(w); if (t && t !== self && dmNorm(w) === dmNorm(t)) out.set(t, nm); });
+  if (out.size) return out;
+  if (m && m[1]) {
+    const stem = m[1].replace(/([a-z0-9])([A-Z])/g, "$1_$2"), words = dmNorm(stem).split("_");
+    // The longest tail that names a table: billToCompanyId -> COMPANY, ExamSittingID -> EXAM_SITTING, membershipTermId -> MEMBERSHIP_TERM.
+    let found = false;
+    for (let i = 0; i < words.length && !found; i++) {
+      const tail = words.slice(i).join("_"), hit = resolve(tail);
+      if (hit) { add(hit, nm); found = true; }
+      else if (DM_ALIAS[tail]) { DM_ALIAS[tail].forEach(t => add(resolve(t), nm)); found = true; }
+    }
+    if (!found && /FK/.test(a.key || "") && resolve.suffix) add(resolve.suffix(words.join("_")), nm);
+  }
+  // A note that says "record ids": a person or a company.
+  if (keyish && a.comment && !out.size && /\brecords?\b/i.test(a.comment)) DM_ALIAS.RECORD.forEach(t => add(resolve(t), nm + " (record ids)"));
   return out;
 }
-// One erDiagram per area of the current model; a table from another area that a link reaches is drawn as a plain stub.
-function dmPanels(cur, areas) {
-  const placed = new Set(), panels = [];
-  (Array.isArray(areas) ? areas : []).forEach(a => {
-    const names = (Array.isArray(a.entities) ? a.entities : []).filter(n => cur.ents.has(n) && !placed.has(n));
-    if (!names.length) return; names.forEach(n => placed.add(n)); panels.push({ key: String(a.key || a.name), name: String(a.name || a.key || "Area"), names });
-  });
-  const rest = [...cur.ents.keys()].filter(n => !placed.has(n));
-  if (rest.length) panels.push({ key: "other", name: panels.length ? "Other tables" : "All tables", names: rest });
-  return panels.map(p => {
-    const own = new Set(p.names), stubs = new Set();
-    const rels = cur.rels.filter(r => (own.has(r.a) || own.has(r.b)) && (own.has(r.a) || own.has(r.b)));
-    rels.forEach(r => { [r.a, r.b].forEach(n => { if (!own.has(n)) stubs.add(n); }); });
-    const list = [...p.names.map(n => cur.ents.get(n)), ...[...stubs].map(n => ({ name: n, attrs: [] }))];
-    return { ...p, stubs, text: erText(list, rels) };
-  });
-}
-// Renders mermaid text into a cleaned SVG at its natural size, one at a time (mermaid keeps global state).
-function dmRender(text) {
-  return mmdSerial(() => loadLib(LIBS.mermaid).then(async () => {
-    const M = window.mermaid, dark = getComputedStyle(document.documentElement).colorScheme === "dark", id = "dmm" + Math.random().toString(36).slice(2);
-    M.initialize({ startOnLoad: false, securityLevel: "strict", theme: dark ? "dark" : "neutral", htmlLabels: false, flowchart: { htmlLabels: false }, er: { useMaxWidth: false }, fontFamily: "Inter, Segoe UI, sans-serif" });
-    try { const out = await M.render(id, text); return cleanSvg(out.svg); }
-    finally { ["d" + id, id, "i" + id].forEach(k => { const n = document.getElementById(k); if (n && !n.closest("#dmv")) n.remove(); }); }
-  }));
-}
-// Mermaid 10.9 names each table's group "entity-<NAME with only letters and digits>-<uuid>" (older builds "-<n>").
-const dmKey = n => String(n).replace(/[^A-Za-z0-9]/g, "");
-function dmEntityGroups(svg) {
-  const map = new Map();
-  svg.querySelectorAll("g[id]").forEach(g => { const m = g.id.match(/^(?:.*-)?entity-([A-Za-z0-9_-]+?)-(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\d+)$/); if (m && !map.has(dmKey(m[1]))) map.set(dmKey(m[1]), g); });
-  return map;
-}
-function dmTone(svg, names, fill, stroke, opts) {
-  const groups = dmEntityGroups(svg), o = opts || {};
-  names.forEach(n => {
-    const g = groups.get(dmKey(n)); if (!g) return;
-    g.querySelectorAll("rect").forEach(r => {
-      const head = !/attributeBox/.test(r.getAttribute("class") || "");
-      if (fill) r.style.setProperty("fill", head ? fill : (o.rowFill || fill), "important");
-      if (stroke) { r.style.setProperty("stroke", stroke, "important"); r.style.setProperty("stroke-width", head ? (o.width || "2.5px") : "1px", "important"); }
-      if (o.dash) r.style.setProperty("stroke-dasharray", o.dash, "important");
+// The proposal(s) laid into the live model. Each card's diagram: tables new / changed / existing, explicit links and worked-out links.
+function dmMerge(cur, cards) {
+  const live = [...cur.ents.keys()], ents = new Map(), rels = [], seen = new Set();
+  cur.ents.forEach((e, n) => ents.set(n, { name: n, attrs: e.attrs.map(a => ({ ...a })), live: true, cards: [], status: "", newAttrs: new Set() }));
+  const relKey = (a, b) => [a, b].sort().join("\u0001"), base = n => dmNorm(n).replace(/^(?:CRM_HISTORY_|CRM_)/, "");
+  // Already linked to that table, or to its view/store twin (PERSON / CRM_PERSON)?
+  const twinLinked = (x, t) => rels.some(r => (r.a === x && base(r.b) === base(t)) || (r.b === x && base(r.a) === base(t)));
+  cur.rels.forEach(r => { rels.push({ ...r, kind: "live" }); seen.add(relKey(r.a, r.b)); });
+  const resolveLive = dmResolver(live, true), sameLive = dmResolver(live, false);
+  // Live links worked out from key-shaped fields, where the seed draws none.
+  cur.ents.forEach((e, n) => e.attrs.forEach(a => dmFieldTargets(a, resolveLive, n).forEach((why, t) => {
+    if (seen.has(relKey(n, t)) || twinLinked(n, t)) return; seen.add(relKey(n, t)); rels.push({ a: n, b: t, card: "}o--o|", label: why, kind: "inferred" });
+  })));
+  const summary = [];
+  (cards || []).forEach(card => {
+    const P = { ents: new Map(), rels: [] };
+    card.diagrams.forEach(d => { const p = erParse(d.text); p.ents.forEach((e, n) => { const o = P.ents.get(n); if (!o) P.ents.set(n, { name: n, attrs: e.attrs.slice() }); else e.attrs.forEach(a => { if (!o.attrs.some(b => b.name === a.name)) o.attrs.push(a); }); }); P.rels.push(...p.rels); });
+    // A proposal's name for a live table (LISTS, Person, CRM_PERSON) is the live table.
+    const toLive = new Map(); P.ents.forEach((e, n) => { const hit = sameLive(n); toLive.set(n, hit && (dmNorm(hit) === dmNorm(n) || !P.ents.has(hit)) ? hit : null); });
+    const nameOf = n => toLive.get(n) || n, S = { n: card.n, fresh: [], changed: [], linked: new Set(), unlinked: [] };
+    const marked = a => /^(NEW|CHANGED)\b/.test(String(a.comment || "").trim());
+    P.ents.forEach((e, n) => {
+      const nm = nameOf(n);
+      if (!ents.has(nm)) { ents.set(nm, { name: nm, attrs: [], live: false, cards: [], status: "new", newAttrs: new Set() }); }
+      const t = ents.get(nm); if (!t.cards.includes(card.n)) t.cards.push(card.n);
+      e.attrs.forEach(a => {
+        const had = t.attrs.find(b => b.name === a.name);
+        if (!had) { t.attrs.push({ ...a }); if (t.live) t.newAttrs.add(a.name); }
+        else if (marked(a) && t.live) { t.newAttrs.add(a.name); if (a.comment) had.comment = a.comment; }
+      });
+      if (t.live) { if (t.newAttrs.size) { t.status = "changed"; if (!S.changed.includes(nm)) S.changed.push(nm); } else if (!t.status) t.status = "linked"; }
+      else if (!S.fresh.includes(nm)) S.fresh.push(nm);
     });
-    if (o.text) g.querySelectorAll("text").forEach(t => t.style.setProperty("fill", o.text, "important"));
+    const names = new Set([...ents.keys()]), resolveAll = dmResolver(names, true);
+    const link = (a, b, extra) => { if (!a || !b || a === b) return;
+      const same = rels.find(r => r.kind === "live" && (r.a === a && r.b === b || r.a === b && r.b === a)); // the card names a live link: mark it, don't draw it twice
+      if (same) { same.cards = [...new Set([...(same.cards || []), card.n])]; return; }
+      const twin = rels.find(r => r.kind === extra.kind && r.cards && (r.a === a && r.b === b || r.a === b && r.b === a));
+      if (twin) { if (!twin.cards.includes(card.n)) twin.cards.push(card.n); return; }
+      rels.push({ a, b, cards: [card.n], ...extra }); };
+    P.rels.forEach(r => link(nameOf(r.a), nameOf(r.b), { card: r.card, label: r.label, kind: "proposed" }));
+    // Worked-out links for the card's own tables (new ones, and the new fields on changed ones).
+    P.ents.forEach((e, n) => { const nm = nameOf(n), t = ents.get(nm); e.attrs.forEach(a => { if (t.live && !t.newAttrs.has(a.name)) return;
+      dmFieldTargets(a, resolveAll, nm).forEach((why, tgt) => { if (twinLinked(nm, tgt)) return; link(nm, tgt, { card: "}o--o|", label: why, kind: "proposed-inferred" }); }); }); });
+    // What each proposed table reaches in the live model, through any path of the card's own tables.
+    const mine = new Set(P.ents.keys()); mine.forEach(n => mine.add(nameOf(n)));
+    rels.filter(r => r.cards && r.cards.includes(card.n)).forEach(r => { [[r.a, r.b], [r.b, r.a]].forEach(([x, y]) => { if (mine.has(x) && ents.get(y) && ents.get(y).live && !S.changed.includes(y)) S.linked.add(y); }); });
+    S.fresh.forEach(n => { if (!rels.some(r => r.cards && r.cards.includes(card.n) && (r.a === n || r.b === n))) S.unlinked.push(n); });
+    summary.push(S);
   });
+  return { ents, rels, summary };
 }
-// Rows whose comment starts NEW/CHANGED get the proposal's colour (the row rect behind that text).
-function dmToneRows(svg, fill, text) {
-  svg.querySelectorAll("text").forEach(t => {
-    if (!/^(NEW|CHANGED)\b/.test((t.textContent || "").trim())) return;
-    const g = t.parentNode, y = +(t.getAttribute("y") || 0), tf = t.getAttribute("transform") || "";
-    const ty = (tf.match(/translate\([^,]+,\s*([-\d.]+)/) || [])[1]; const yy = ty != null ? +ty : y;
-    [...g.querySelectorAll("rect")].forEach(r => {
-      const ry = +(r.getAttribute("y") || 0), rh = +(r.getAttribute("height") || 0);
-      if (rh && yy >= ry && yy <= ry + rh && /attributeBox/.test(r.getAttribute("class") || "")) { r.style.setProperty("fill", fill, "important"); }
-    });
-    g.querySelectorAll("text").forEach(u => { const uy = +((u.getAttribute("transform") || "").match(/translate\([^,]+,\s*([-\d.]+)/) || [0, u.getAttribute("y") || 0])[1]; if (Math.abs(uy - yy) < 2) u.style.setProperty("fill", text, "important"); });
+// Box sizes: measured once with a canvas, so zooming never moves anything.
+const DM_F = { head: 40, row: 24, pad: 14, name: 17, field: 15 };
+let dmCtx = null;
+const dmW = (t, px, w) => { dmCtx = dmCtx || document.createElement("canvas").getContext("2d"); dmCtx.font = (w || 400) + " " + px + "px Inter, Segoe UI, sans-serif"; return dmCtx.measureText(t).width; };
+const dmAttrLine = a => [a.type, a.name].join(" ");
+const dmTagText = e => e.cards.length ? (e.live ? (e.status === "changed" ? "CHANGED" : "USED") : "NEW") + " · #" + e.cards.join(" #") : "";
+function dmBox(e) {
+  const tag = dmTagText(e), keyW = e.attrs.some(a => a.key) ? 46 : 0, tw = Math.max(dmW(e.name, DM_F.name, 700) + 28 + (tag ? dmW(tag, 12, 700) + 16 : 0), ...e.attrs.map(a => dmW(dmAttrLine(a), DM_F.field) + keyW + 34));
+  return { w: Math.max(230, Math.ceil(tw)), h: DM_F.head + Math.max(1, e.attrs.length) * DM_F.row + 10 };
+}
+// Area colours (amber stays for proposals): a hue per area, mixed into the board's own surfaces.
+const DM_HUES = ["#2767b8", "#6b4fc4", "#0f7f8c", "#1f8a5b", "#b8326a", "#56657a", "#7a5c2e", "#2f7d9e", "#8a3fa0"];
+// The layout: tables in each area on a shelf grid (most-linked first), areas on a grid placed so linked areas sit close.
+function dmLayout(M, areaDefs) {
+  const deg = new Map(); M.rels.forEach(r => [r.a, r.b].forEach(n => deg.set(n, (deg.get(n) || 0) + 1)));
+  const areaOf = new Map(), areas = [];
+  (Array.isArray(areaDefs) ? areaDefs : []).forEach(a => { const names = (Array.isArray(a.entities) ? a.entities : []).filter(n => M.ents.has(n) && M.ents.get(n).live && !areaOf.has(n));
+    if (!names.length) return; const A = { key: String(a.key || a.name), name: String(a.name || a.key || "Area"), names }; areas.push(A); names.forEach(n => areaOf.set(n, A)); });
+  const rest = [...M.ents.values()].filter(e => e.live && !areaOf.has(e.name)).map(e => e.name);
+  if (rest.length) { const A = { key: "other", name: areas.length ? "Other tables" : "All tables", names: rest }; areas.push(A); rest.forEach(n => areaOf.set(n, A)); }
+  // A proposed table goes where most of its links go (explicit links count double); one linked only to other proposed tables follows them.
+  const fresh = [...M.ents.values()].filter(e => !e.live).map(e => e.name);
+  for (let pass = 0; pass < 4; pass++) fresh.forEach(n => {
+    if (areaOf.has(n) && areaOf.get(n).key !== "_unlinked") return;
+    const score = new Map(); let first = null;
+    M.rels.forEach(r => { const o = r.a === n ? r.b : r.b === n ? r.a : null; if (!o || !areaOf.has(o) || areaOf.get(o).key === "_unlinked") return; const A = areaOf.get(o); first = first || A; score.set(A, (score.get(A) || 0) + (/inferred/.test(r.kind) ? 1 : 2)); });
+    if (!score.size) return; let best = first; score.forEach((s, A) => { if (s > score.get(best)) best = A; }); areaOf.set(n, best); best.names.push(n);
   });
+  const lost = fresh.filter(n => !areaOf.has(n));
+  if (lost.length) { const A = { key: "_unlinked", name: "Not linked to the live model", names: lost }; areas.push(A); lost.forEach(n => areaOf.set(n, A)); }
+  // Inside an area: shelves of boxes.
+  const GAP = 70, PADX = 56, HEAD = 110;
+  areas.forEach((A, i) => {
+    A.hue = A.key === "_unlinked" ? "#c23a3a" : DM_HUES[i % DM_HUES.length];
+    const items = A.names.map(n => ({ n, e: M.ents.get(n), b: dmBox(M.ents.get(n)) }));
+    items.sort((x, y) => (x.e.live ? 0 : 1) - (y.e.live ? 0 : 1) || (deg.get(y.n) || 0) - (deg.get(x.n) || 0));
+    const cols = Math.max(1, Math.min(items.length, Math.round(Math.sqrt(items.length * 1.3))));
+    const colW = [], rowH = [];
+    items.forEach((it, j) => { const c = j % cols, r = Math.floor(j / cols); colW[c] = Math.max(colW[c] || 0, it.b.w); rowH[r] = Math.max(rowH[r] || 0, it.b.h); });
+    items.forEach((it, j) => { const c = j % cols, r = Math.floor(j / cols);
+      it.x = PADX + colW.slice(0, c).reduce((s, w) => s + w + GAP, 0); it.y = HEAD + rowH.slice(0, r).reduce((s, h) => s + h + GAP, 0); });
+    A.items = items; A.w = PADX * 2 + colW.reduce((s, w) => s + w, 0) + GAP * (colW.length - 1); A.h = HEAD + rowH.reduce((s, h) => s + h, 0) + GAP * (rowH.length - 1) + PADX;
+    A.main = items.filter(it => it.e.live).slice(0, 3).map(it => it.n);
+    if (A.key === "_unlinked") A.w = Math.max(A.w, Math.ceil(dmW(A.name, 52, 600)) + 120); // room for its title
+  });
+  // Areas on a grid: the most-linked area in the middle, each next one in the free cell nearest the areas it links to.
+  const wgt = new Map(), wk = (a, b) => a.key < b.key ? a.key + "|" + b.key : b.key + "|" + a.key;
+  M.rels.forEach(r => { const A = areaOf.get(r.a), B = areaOf.get(r.b); if (A && B && A !== B) wgt.set(wk(A, B), (wgt.get(wk(A, B)) || 0) + 1); });
+  const W = (A, B) => wgt.get(wk(A, B)) || 0, tot = A => areas.reduce((s, B) => s + W(A, B), 0);
+  const C = Math.max(1, Math.ceil(Math.sqrt(areas.length * 1.6))), R = Math.max(1, Math.ceil(areas.length / C) + (areas.length > 2 ? 1 : 0));
+  const free = []; for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) free.push([c, r]);
+  const order = areas.filter(A => A.key !== "_unlinked").sort((a, b) => tot(b) - tot(a)), placed = [];
+  order.forEach((A, i) => {
+    let best = 0, bs = Infinity;
+    free.forEach(([c, r], j) => { const s = i === 0 ? Math.hypot(c - (C - 1) / 2, r - (R - 1) / 2) : placed.reduce((s2, P) => s2 + (W(A, P) + 0.05) * (Math.abs(P.c - c) + Math.abs(P.r - r)), 0); if (s < bs) { bs = s; best = j; } });
+    [A.c, A.r] = free.splice(best, 1)[0]; placed.push(A);
+  });
+  const un = areas.find(A => A.key === "_unlinked"); if (un) { [un.c, un.r] = free.length ? free[free.length - 1] : [C, 0]; }
+  const used = areas.filter(A => A.c != null), cMin = Math.min(...used.map(A => A.c)), rMin = Math.min(...used.map(A => A.r));
+  used.forEach(A => { A.c -= cMin; A.r -= rMin; });
+  const colW = [], rowH = [], AG = 170;
+  used.forEach(A => { colW[A.c] = Math.max(colW[A.c] || 0, A.w); rowH[A.r] = Math.max(rowH[A.r] || 0, A.h); });
+  for (let c = 0; c < colW.length; c++) colW[c] = colW[c] || 0; for (let r = 0; r < rowH.length; r++) rowH[r] = rowH[r] || 0;
+  used.forEach(A => { A.x = colW.slice(0, A.c).reduce((s, w) => s + w + (w ? AG : 0), 0) + (colW[A.c] - A.w) / 2; A.y = rowH.slice(0, A.r).reduce((s, h) => s + h + (h ? AG : 0), 0) + (rowH[A.r] - A.h) / 2; });
+  const pos = new Map(); areas.forEach(A => A.items.forEach(it => pos.set(it.n, { x: A.x + it.x, y: A.y + it.y, w: it.b.w, h: it.b.h, area: A })));
+  const W2 = Math.max(...areas.map(A => A.x + A.w)), H2 = Math.max(...areas.map(A => A.y + A.h));
+  return { areas, pos, areaOf, W: W2, H: H2, deg, wgt: [...wgt].map(([k, n]) => { const [a, b] = k.split("|"); return { a: areas.find(A => A.key === a), b: areas.find(A => A.key === b), n }; }) };
 }
-function dmSize(svg) {
-  const vb = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
-  const w = vb.length === 4 && vb[2] > 0 ? vb[2] : 600, h = vb.length === 4 && vb[3] > 0 ? vb[3] : 400;
-  svg.setAttribute("width", w); svg.setAttribute("height", h); svg.style.maxWidth = "none"; svg.style.width = w + "px"; svg.style.height = h + "px";
-  return { w, h };
+const SVGNS = "http://www.w3.org/2000/svg";
+const sv = (tag, attrs, text) => { const e = document.createElementNS(SVGNS, tag); if (attrs) Object.keys(attrs).forEach(k => { if (attrs[k] != null) e.setAttribute(k, attrs[k]); }); if (text != null) e.textContent = text; return e; };
+// An edge between two boxes: a curve from the facing sides, and where each end sits (for the crow's feet).
+function dmRoute(p, q) {
+  const pc = [p.x + p.w / 2, p.y + p.h / 2], qc = [q.x + q.w / 2, q.y + q.h / 2], dx = qc[0] - pc[0], dy = qc[1] - pc[1];
+  const gapX = Math.max(q.x - (p.x + p.w), p.x - (q.x + q.w)), gapY = Math.max(q.y - (p.y + p.h), p.y - (q.y + q.h));
+  let a, b, ua, ub;
+  if (gapX >= gapY) { const s = dx >= 0 ? 1 : -1; a = [s > 0 ? p.x + p.w : p.x, Math.min(p.y + p.h - 12, Math.max(p.y + 12, pc[1] + dy * 0.15))]; b = [s > 0 ? q.x : q.x + q.w, Math.min(q.y + q.h - 12, Math.max(q.y + 12, qc[1] - dy * 0.15))]; ua = [s, 0]; ub = [-s, 0]; }
+  else { const s = dy >= 0 ? 1 : -1; a = [Math.min(p.x + p.w - 12, Math.max(p.x + 12, pc[0] + dx * 0.15)), s > 0 ? p.y + p.h : p.y]; b = [Math.min(q.x + q.w - 12, Math.max(q.x + 12, qc[0] - dx * 0.15)), s > 0 ? q.y : q.y + q.h]; ua = [0, s]; ub = [0, -s]; }
+  const L = Math.max(40, Math.min(260, Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.4));
+  const c1 = [a[0] + ua[0] * L, a[1] + ua[1] * L], c2 = [b[0] + ub[0] * L, b[1] + ub[1] * L];
+  const mid = [(a[0] + 3 * c1[0] + 3 * c2[0] + b[0]) / 8, (a[1] + 3 * c1[1] + 3 * c2[1] + b[1]) / 8];
+  const at = t => { const u = 1 - t; return [0, 1].map(i => u * u * u * a[i] + 3 * u * u * t * c1[i] + 3 * u * t * t * c2[i] + t * t * t * b[i]); };
+  return { d: "M" + a.join(",") + "C" + c1.join(",") + " " + c2.join(",") + " " + b.join(","), a, b, ua, ub, mid, at };
 }
-const dmColors = () => {
-  const css = getComputedStyle(document.documentElement), t = n => css.getPropertyValue("--" + n).trim();
-  const dark = css.colorScheme === "dark";
-  // The proposal's amber: a tint behind dark text in light, a deep amber behind light text in dark (both AA).
-  return { dark, newFill: dark ? "#5a3b05" : "#fde7c2", newRow: dark ? "#4a3106" : "#fff3dc", newText: dark ? "#fff4e0" : "#2b1a00",
-    edge: dark ? "#f0b24a" : "#9a5200", stubFill: dark ? "#141a21" : "#f3f5f8", stubText: dark ? "#b5c1cd" : "#44505c", stubLine: dark ? "#6b7a8a" : "#7a8694", fg: t("fg") };
-};
-function fmtWhen(iso) { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString([], { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
+// A crow's foot end: | one, o zero, { many.
+function dmFoot(pt, u, sym) {
+  const n = [-u[1], u[0]], P = (t, s) => (pt[0] + u[0] * t + n[0] * s).toFixed(1) + "," + (pt[1] + u[1] * t + n[1] * s).toFixed(1);
+  let d = "";
+  if (/[{}]/.test(sym)) d += "M" + P(16, 0) + "L" + P(0, -9) + "M" + P(16, 0) + "L" + P(0, 0) + "M" + P(16, 0) + "L" + P(0, 9);
+  if (/\|/.test(sym)) d += "M" + P(/[{}]/.test(sym) ? 22 : 10, -8) + "L" + P(/[{}]/.test(sym) ? 22 : 10, 8);
+  if (/\|\|/.test(sym)) d += "M" + P(16, -8) + "L" + P(16, 8);
+  const g = sv("g"); g.append(sv("path", { d, class: "dmfoot" }));
+  if (/o/.test(sym)) g.append(sv("circle", { cx: pt[0] + u[0] * 30, cy: pt[1] + u[1] * 30, r: 6, class: "dmfootc" }));
+  return g;
+}
 async function dmRead() {
   if (!DB) throw Object.assign(new Error("The board's data can't be reached."), { code: "no-db" });
   const snap = await DB.doc(DM_PATH).get();
   if (!snap || !snap.exists) return null;
   return snap.data() || null;
 }
-// The viewer. card: { n, diagrams } to lay a card's proposal over the model; null for the model alone.
+function fmtWhen(iso) { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString([], { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
+// Cards still in flight whose detail has an erDiagram, for the "Proposals" switch.
+const DM_FLIGHT = ["Planning", "Plan review", "In progress", "Human test", "Ship it"];
+async function dmFlightCards() {
+  const cs = Object.values(BYN || {}).filter(c => c && DM_FLIGHT.includes(c.column)).slice(0, 80), out = [];
+  await Promise.all(cs.map(c => DB.doc("cards/" + c.id + "/detail/full").get().then(s => { const ds = s && s.exists ? cardErDiagrams(s.data() || {}) : []; if (ds.length) out.push({ n: c.n != null ? c.n : c.id, diagrams: ds }); }).catch(() => {})));
+  return out.sort((a, b) => a.n - b.n);
+}
+// The viewer. card: { n, diagrams } to lay one card's proposal into the model; null for the model alone.
 function openDataModel(card) {
   const old = $("dmv"); if (old) old.remove();
   const opener = document.activeElement;
   const z = el("div"); z.id = "dmv"; z.setAttribute("role", "dialog"); z.setAttribute("aria-modal", "true");
   z.setAttribute("aria-label", card ? "Data model with card #" + card.n + "'s proposed changes" : "Data model");
-  const top = el("div", "dmtop"), title = el("div", "dmtitle"), h = el("h2", "", card ? "Data model · proposed by #" + card.n : "Data model"), sub = el("p", "dmsub", "Loading the data model…");
+  const top = el("div", "dmtop"), title = el("div", "dmtitle"), h = el("h2", "", card ? "Data model · card #" + card.n + "'s changes in place" : "Data model"), sub = el("p", "dmsub", "Loading the data model…");
   sub.setAttribute("aria-live", "polite"); title.append(h, sub);
-  const tools = el("div", "dmtools"), mk = (txt, lab, key) => { const b = el("button", "", txt); b.type = "button"; b.setAttribute("aria-label", lab); b.title = lab + (key ? " (" + key + ")" : ""); tools.append(b); return b; };
+  // The line is cut to a few lines: click, tap or Enter opens it whole.
+  const more = el("button", "dmmore", "Show all"); more.type = "button"; more.setAttribute("aria-expanded", "false"); title.append(more);
+  const openSub = () => { const on = sub.classList.toggle("open"); more.setAttribute("aria-expanded", on ? "true" : "false"); more.textContent = on ? "Show less" : "Show all"; };
+  sub.title = "Show the whole line"; sub.addEventListener("click", openSub); more.addEventListener("click", openSub);
+  const tools = el("div", "dmtools"), mk = (txt, lab, key, cls) => { const b = el("button", cls || "", txt); b.type = "button"; b.setAttribute("aria-label", lab); b.title = lab + (key ? " (" + key + ")" : ""); tools.append(b); return b; };
+  const find = el("input", "dmfind"); find.type = "search"; find.placeholder = "Find a table"; find.setAttribute("aria-label", "Find a table"); find.setAttribute("list", "dmnames");
+  const names = el("datalist"); names.id = "dmnames"; tools.append(find, names);
   const outB = mk("−", "Zoom out", "-"), pct = el("span", "dmpct", "100%"), inB = mk("+", "Zoom in", "+");
-  tools.insertBefore(pct, inB); const fitB = mk("Fit", "Fit the whole model", "0"), shut = mk("Close", "Close the data model", "Esc");
+  tools.insertBefore(pct, inB); const fitB = mk("Fit", "Fit the whole model", "0");
+  const propB = card ? null : mk("Proposals", "Show the changes proposed by cards in flight", "", "dmprops"); if (propB) propB.setAttribute("aria-pressed", "false");
+  const shut = mk("Close", "Close the data model", "Esc");
   top.append(title, tools);
   const legend = el("div", "dmlegend"); legend.setAttribute("aria-label", "Key");
   const goto = el("nav", "dmgo"); goto.setAttribute("aria-label", "Go to an area");
-  const stage = el("div", "dmstage"), world = el("div", "dmworld");
-  stage.tabIndex = 0; stage.setAttribute("aria-label", "Diagram. Scroll or pinch to zoom, drag to move, arrow keys to pan.");
-  stage.append(world); z.append(top, legend, goto, stage); document.body.append(z); shut.focus();
-  // Pan and zoom: world is translated then scaled from its top-left corner.
-  const S = { x: 0, y: 0, k: 1 };
-  let fitting = false;
-  const apply = () => { if (!fitting) fitted = false; world.style.transform = "translate(" + S.x + "px," + S.y + "px) scale(" + S.k + ")"; pct.textContent = Math.round(S.k * 100) + "%"; };
-  const zoomAt = (k, px, py) => { k = Math.max(0.05, Math.min(6, k)); S.x = px - (px - S.x) * k / S.k; S.y = py - (py - S.y) * k / S.k; S.k = k; apply(); };
-  const fit = () => {
-    const W = world.scrollWidth, H = world.scrollHeight, sw = stage.clientWidth, sh = stage.clientHeight; if (!W || !H) return;
-    const k = Math.max(0.05, Math.min(1.5, Math.min((sw - 32) / W, (sh - 32) / H))); S.k = k; S.x = (sw - W * k) / 2; S.y = Math.max(16, (sh - H * k) / 2); fitting = true; apply(); fitting = false; fitted = true;
-  };
+  const stage = el("div", "dmstage"), svg = sv("svg", { class: "dmsvgc", role: "img" }), world = sv("g");
+  svg.append(world); stage.tabIndex = 0; stage.setAttribute("aria-label", "Data model diagram. Scroll or pinch to zoom, drag to move, arrow keys to pan. Zoom in to see each table's fields.");
+  const side = el("aside", "dmside"); side.hidden = true; side.setAttribute("aria-label", "Table details");
+  const level = el("div", "dmlevel"); level.setAttribute("aria-hidden", "true");
+  stage.append(svg, level); z.append(top, legend, goto, stage, side); document.body.append(z); shut.focus();
+  // Pan and zoom: the world is translated then scaled; the zoom level picks what is drawn.
+  const S = { x: 0, y: 0, k: 1 }; let L = null, raf = 0, fitted = true, fitting = false, onZoom = () => {};
+  const LV = k => k < 0.24 ? 0 : k < 0.62 ? 1 : 2;
+  const apply = () => { if (!fitting) fitted = false; world.setAttribute("transform", "translate(" + S.x + "," + S.y + ") scale(" + S.k + ")"); pct.textContent = Math.round(S.k * 100) + "%";
+    const lv = LV(S.k); if (z.dataset.lv !== String(lv)) { z.dataset.lv = lv; level.textContent = ["Areas", "Tables", "Fields"][lv]; }
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; onZoom(S.k); }); };
+  const zoomAt = (k, px, py) => { k = Math.max(0.03, Math.min(4, k)); S.x = px - (px - S.x) * k / S.k; S.y = py - (py - S.y) * k / S.k; S.k = k; apply(); };
+  const view = (x, y, w, hgt, max) => { const sw = stage.clientWidth, sh = stage.clientHeight; if (!w || !hgt || !sw) return;
+    const k = Math.max(0.03, Math.min(max || 1.2, Math.min((sw - 40) / w, (sh - 40) / hgt))); S.k = k; S.x = (sw - w * k) / 2 - x * k; S.y = (sh - hgt * k) / 2 - y * k; apply(); };
+  const fit = () => { if (!L) return; fitting = true; view(-40, -40, L.W + 80, L.H + 80, 1); fitting = false; fitted = true; };
   const mid = () => [stage.clientWidth / 2, stage.clientHeight / 2];
-  let fitted = true; const onResize = () => { if (!z.isConnected) { removeEventListener("resize", onResize); return; } if (fitted) fit(); };
+  const onResize = () => { if (!z.isConnected) { removeEventListener("resize", onResize); return; } if (fitted) fit(); };
   addEventListener("resize", onResize);
-  outB.addEventListener("click", () => zoomAt(S.k / 1.25, ...mid())); inB.addEventListener("click", () => zoomAt(S.k * 1.25, ...mid())); fitB.addEventListener("click", fit);
+  outB.addEventListener("click", () => zoomAt(S.k / 1.4, ...mid())); inB.addEventListener("click", () => zoomAt(S.k * 1.4, ...mid())); fitB.addEventListener("click", fit);
   stage.addEventListener("wheel", e => {
     e.preventDefault(); const r = stage.getBoundingClientRect(), d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    if (!e.ctrlKey && Math.abs(e.deltaX) > Math.abs(e.deltaY) && e.deltaMode === 0) { S.x -= e.deltaX; apply(); return; } // trackpad sideways swipe pans
     zoomAt(S.k * Math.exp(-d * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX - r.left, e.clientY - r.top);
   }, { passive: false });
-  const pts = new Map(); let last = null;
+  const pts = new Map(); let last = null, moved = 0;
   const pinch = () => { const [a, b] = [...pts.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
-  stage.addEventListener("pointerdown", e => { if (e.button > 0) return; try { stage.setPointerCapture(e.pointerId); } catch (x) {} pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = pts.size === 2 ? pinch() : { x: e.clientX, y: e.clientY }; stage.classList.add("drag"); });
+  let downT;
+  stage.addEventListener("pointerdown", e => { if (e.button > 0) return; if (!pts.size) { const g = e.target.closest && e.target.closest("[data-t]"); downT = g ? g.getAttribute("data-t") : null; } try { stage.setPointerCapture(e.pointerId); } catch (x) {} pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = pts.size === 2 ? pinch() : { x: e.clientX, y: e.clientY }; if (pts.size === 1) moved = 0; stage.classList.add("drag"); });
   stage.addEventListener("pointermove", e => {
     if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const r = stage.getBoundingClientRect();
-    if (pts.size >= 2) { const p = pinch(); if (last && last.d) { S.x += p.x - last.x; S.y += p.y - last.y; apply(); zoomAt(S.k * p.d / last.d, p.x - r.left, p.y - r.top); } last = p; return; }
-    if (last) { S.x += e.clientX - last.x; S.y += e.clientY - last.y; apply(); } last = { x: e.clientX, y: e.clientY };
+    if (pts.size >= 2) { moved = 99; const p = pinch(); if (last && last.d) { S.x += p.x - last.x; S.y += p.y - last.y; apply(); zoomAt(S.k * p.d / last.d, p.x - r.left, p.y - r.top); } last = p; return; }
+    if (last) { moved += Math.abs(e.clientX - last.x) + Math.abs(e.clientY - last.y); S.x += e.clientX - last.x; S.y += e.clientY - last.y; apply(); } last = { x: e.clientX, y: e.clientY };
   });
-  const up = e => { pts.delete(e.pointerId); last = pts.size === 1 ? { ...[...pts.values()][0] } : null; if (!pts.size) stage.classList.remove("drag"); };
+  const up = e => { const tap = e.type === "pointerup" && pts.size === 1 && moved <= 6; pts.delete(e.pointerId); if (tap) select(downT || null); last = pts.size === 1 ? { ...[...pts.values()][0] } : null; if (!pts.size) stage.classList.remove("drag"); };
   stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
+  let select = () => {};
   const close = () => { z.remove(); removeEventListener("keydown", keys, true); removeEventListener("resize", onResize); holdFocus(() => opener && opener.isConnected ? opener : $("dmbtn")); };
   const keys = e => {
     if (!z.isConnected) { removeEventListener("keydown", keys, true); return; }
-    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); return; }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (z.classList.contains("sel")) { select(null); stage.focus(); } else close(); return; }
     if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || "")) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return; // browser zoom and shortcuts stay the browser's
-    if (e.key === "/") { e.preventDefault(); e.stopPropagation(); return; } // the board's search key would leave the viewer
+    if (e.key === "/") { e.preventDefault(); e.stopPropagation(); find.focus(); return; }
     if (e.key === "+" || e.key === "=") { e.preventDefault(); e.stopPropagation(); inB.click(); }
     else if (e.key === "-" || e.key === "_") { e.preventDefault(); e.stopPropagation(); outB.click(); }
     else if (e.key === "0") { e.preventDefault(); e.stopPropagation(); fit(); }
     else if (/^Arrow(Left|Right|Up|Down)$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); const d = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key]; S.x += d[0]; S.y += d[1]; apply(); }
     else if (e.key === "Tab") {
-      e.stopPropagation(); const f = [...z.querySelectorAll("button, [tabindex='0']")].filter(x => x.getClientRects().length); if (!f.length) return;
+      e.stopPropagation(); const f = [...z.querySelectorAll("button, input, [tabindex='0']")].filter(x => x.getClientRects().length); if (!f.length) return;
       const at = document.activeElement, i = f.indexOf(at);
       if (i < 0) { e.preventDefault(); f[0].focus(); } else if (e.shiftKey && i === 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
     }
@@ -4144,65 +4345,175 @@ function openDataModel(card) {
   addEventListener("keydown", keys, true); shut.addEventListener("click", close);
   const say = (msg, bad) => { sub.textContent = msg; sub.classList.toggle("bad", !!bad); };
   const key = (cls, words) => { const s = el("span", "dmkey"); s.append(el("i", cls), el("span", "", words)); legend.append(s); };
-  dmRead().then(async doc => {
-    if (!z.isConnected) return;
-    const text = doc && typeof doc.mermaid === "string" ? doc.mermaid : "";
-    const cur = erParse(text);
-    if (!doc) say("No data model has been saved yet. The Router seeds it at " + DM_PATH + ".", true);
-    else if (!cur.ok || !cur.ents.size) say("The saved data model has no tables in it (its text doesn't start with erDiagram).", true);
-    else say(cur.ents.size + " tables · updated " + (fmtWhen(doc.updatedAt) || "at an unknown time") + (doc.lastCard ? " · last card #" + doc.lastCard : "") + (doc.note ? ". " + doc.note : ""));
-    const C = dmColors(), prop = card ? dmProposal(cur, card.diagrams) : null;
-    const touched = new Set(); if (prop) prop.status.forEach((s, n) => { if (s !== "new") touched.add(n); });
-    if (prop) { key("knew", "New table (proposed)"); key("kchg", "Field added or changed (proposed)"); key("klink", "Existing table the proposal touches"); }
-    key("kstub", "Table from another area, linked here");
-    const panels = cur.ents.size ? dmPanels(cur, doc && doc.areas) : [];
-    const draw = async (p, cls, label, note, after) => {
-      const box = el("section", "dmpanel " + cls); box.setAttribute("aria-label", label);
-      const hd = el("h3", "", label); box.append(hd); if (note) box.append(el("p", "dmnote", note));
-      const slot = el("div", "dmsvg", "Drawing…"); box.append(slot); world.append(box);
-      try {
-        const svg = await dmRender(p.text); if (!svg) { slot.textContent = "This area could not be shown safely."; return; }
-        dmSize(svg); if (after) after(svg); slot.textContent = ""; const host = el("div"); host.attachShadow({ mode: "closed" }).append(svg); slot.append(host);
-      } catch (e) {
-        slot.textContent = ""; const f = el("div", "mmdfail"); f.append(el("p", "", "This part of the diagram has a mistake in its text, so the text is shown instead.")); f.append(el("pre", "mdcode", p.text)); slot.append(f);
-      }
+  let doc = null, cur = null;
+  const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+  // Draws the whole model (and the given cards' proposals) into the world, then fits.
+  const draw = (cards, focusProp) => {
+    world.textContent = ""; legend.textContent = ""; goto.textContent = ""; names.textContent = ""; select(null);
+    const M = dmMerge(cur, cards), lay = L = dmLayout(M, doc && doc.areas), anyProp = cards && cards.length;
+    key("klive", "Live table"); if (anyProp) { key("knew", "New table (proposed)"); key("kchg", "Live table the proposal changes"); key("kpline", "Proposed link"); }
+    key("kinf", "Link worked out from a field name"); legend.append(el("span", "dmhint", "Zoom in to open each table's fields; click a table to see its links."));
+    // Layers: area tiles, area-to-area links (zoomed out), table links, tables, labels that stay readable when zoomed out.
+    const gA = sv("g", { class: "dmareas" }), gAL = sv("g", { class: "dmalinks" }), gE = sv("g", { class: "dmedges" }), gT = sv("g", { class: "dmtables" }), gO = sv("g", { class: "dmover" });
+    const gTi = sv("g", { class: "dmtitles" }), gL = sv("g", { class: "dmlabels" });
+    world.append(gA, gAL, gE, gL, gT, gTi, gO);
+    const scaled = []; // [element, screen px, kind] re-sized on zoom
+    lay.areas.forEach(A => {
+      const g = sv("g", { class: "dmarea" + (A.key === "_unlinked" ? " dmunl" : ""), "data-area": A.key, style: "--hue:" + A.hue });
+      g.append(sv("rect", { x: A.x, y: A.y, width: A.w, height: A.h, rx: 28, class: "dmarect" }));
+      // The title shrinks to fit a narrow area, and sits above the lines that cross it.
+      gTi.append(sv("text", { x: A.x + 56, y: A.y + 74, class: "dmatitle" + (A.key === "_unlinked" ? " dmunlt" : ""), style: "--hue:" + A.hue + ";font-size:" + Math.min(52, (A.w - 90) / Math.max(4, A.name.length * 0.56)).toFixed(1) + "px" }, A.name));
+      // Zoomed out: the area's name and size on one line in its top band, kept at a readable screen size.
+      const big = sv("text", { x: A.x + 40, y: A.y + 84, class: "dmabig" });
+      const nLive = A.items.filter(it => it.e.live).length, nNew = A.items.length - nLive;
+      A.count = plural(nLive, "table") + (nNew ? ", " + nNew + " proposed" : "");
+      A.label = A.name;
+      gO.append(big); scaled.push([big, 20, "area", A]);
+      gA.append(g);
+    });
+    // Zoomed out: one line per pair of linked areas, with how many links.
+    lay.wgt.forEach(({ a, b, n }) => {
+      if (!a || !b || a.x == null || b.x == null) return; const r = dmRoute(a, b);
+      gAL.append(sv("path", { d: r.d, class: "dmal", style: "stroke-width:" + Math.min(14, 2 + n * 1.5) + "px" }));
+      if (n < 2) return; // one-link lines stay unlabelled, so the counts that matter don't sit on top of each other
+      const t = sv("text", { x: r.mid[0], y: r.mid[1], class: "dmalc", "text-anchor": "middle", "dominant-baseline": "central" }, plural(n, "link")); gAL.append(t); scaled.push([t, 13, "alink"]);
+    });
+    // Tables.
+    const tables = new Map();
+    lay.areas.forEach(A => A.items.forEach(it => {
+      const p = lay.pos.get(it.n), e = it.e, cls = "dmt" + (!e.live ? " dmnew" : e.status === "changed" ? " dmchg" : e.status === "linked" ? " dmlinked" : "");
+      const g = sv("g", { class: cls, "data-t": e.name, tabindex: "-1", style: "--hue:" + A.hue });
+      g.append(sv("rect", { x: p.x, y: p.y, width: p.w, height: p.h, rx: 10, class: "dmbox" }));
+      g.append(sv("path", { d: "M" + p.x + "," + (p.y + DM_F.head) + "V" + (p.y + 10) + "a10,10 0 0 1 10,-10H" + (p.x + p.w - 10) + "a10,10 0 0 1 10,10V" + (p.y + DM_F.head) + "Z", class: "dmhead" }));
+      // Fields (zoomed in).
+      const fg = sv("g", { class: "dmfields" });
+      e.attrs.forEach((a, i) => {
+        const y = p.y + DM_F.head + i * DM_F.row + 4, isNew = e.newAttrs.has(a.name);
+        if (isNew || i % 2) fg.append(sv("rect", { x: p.x + 1.5, y, width: p.w - 3, height: DM_F.row, class: isNew ? "dmrownew" : "dmrowalt" }));
+        const t = sv("text", { x: p.x + 12, y: y + DM_F.row / 2, "dominant-baseline": "central", class: "dmfld" + (isNew ? " dmfnew" : "") });
+        t.append(sv("tspan", { class: "dmtype" }, a.type + " "), sv("tspan", { class: "dmfname" }, a.name));
+        if (a.comment) t.append(sv("title", null, a.name + ": " + a.comment));
+        fg.append(t);
+        if (a.key) fg.append(sv("text", { x: p.x + p.w - 12, y: y + DM_F.row / 2, "dominant-baseline": "central", "text-anchor": "end", class: "dmkeyb" + (/PK/.test(a.key) ? " pk" : "") }, a.key));
+      });
+      if (!e.attrs.length) fg.append(sv("text", { x: p.x + 12, y: p.y + DM_F.head + DM_F.row / 2 + 4, "dominant-baseline": "central", class: "dmfld dmnone" }, e.live ? "no fields listed" : "fields not given"));
+      g.append(fg);
+      g.append(sv("text", { x: p.x + 14, y: p.y + DM_F.head / 2 + 1, "dominant-baseline": "central", class: "dmtname" }, e.name));
+      if (e.cards.length) g.append(sv("text", { x: p.x + p.w - 12, y: p.y + DM_F.head / 2 + 1, "dominant-baseline": "central", "text-anchor": "end", class: "dmtag" }, dmTagText(e)));
+      // Middle zoom: the name large, wrapped at underscores, centred in the box.
+      const words = e.name.split(/(?<=_)/), lines = [];
+      let fs = 30; words.forEach(w => { fs = Math.min(fs, (p.w - 44) / Math.max(1, dmW(w, 30, 700)) * 30); });
+      words.forEach(w => { const l = lines[lines.length - 1]; if (l != null && dmW(l + w, fs, 700) < p.w - 44) lines[lines.length - 1] = l + w; else lines.push(w); });
+      fs = Math.min(fs, (p.h - 20) / (lines.length * 1.2 + (e.attrs.length ? 0.95 : 0)));
+      const mg = sv("text", { x: p.x + p.w / 2, y: p.y + p.h / 2 - (lines.length - 1) * fs * 0.6 - (e.attrs.length ? fs * 0.35 : 0), "text-anchor": "middle", "dominant-baseline": "central", class: "dmmid", style: "font-size:" + fs + "px" });
+      lines.forEach((l, i) => mg.append(sv("tspan", { x: p.x + p.w / 2, dy: i ? "1.2em" : null }, l)));
+      if (e.attrs.length) mg.append(sv("tspan", { x: p.x + p.w / 2, dy: "1.5em", class: "dmmidc" }, plural(e.attrs.length, "field") + (e.newAttrs.size && e.live ? ", " + e.newAttrs.size + " new" : "")));
+      g.append(mg);
+      gT.append(g); tables.set(e.name, g);
+      const opt = el("option"); opt.value = e.name; names.append(opt);
+      // Zoomed out: the main tables of each area, and every proposed one, keep a readable name.
+      if (A.main.includes(e.name) || !e.live) { const t = sv("text", { x: p.x + p.w / 2, y: p.y + p.h / 2, "text-anchor": "middle", "dominant-baseline": "central", class: "dmout" + (e.live ? "" : " dmoutnew") }, (e.live ? "" : "NEW ") + e.name); gO.append(t); scaled.push([t, 12, "tname", { w: p.w, len: t.textContent.length, fresh: !e.live }]); }
+    }));
+    // Link labels (zoomed in): along the line where they cover no table and no other label; with no such spot, shown only when a table is picked.
+    const taken = [...lay.pos.values()].map(p => [p.x - 4, p.y - 4, p.x + p.w + 4, p.y + p.h + 4]);
+    const nBoxes = taken.length, hit = (r, from) => taken.slice(from).some(o => r[0] < o[2] && o[0] < r[2] && r[1] < o[3] && o[1] < r[3]);
+    const dmLabelSpot = (rt, text, must) => { const w = dmW(text, 13) + 10, h = 20, ts = [0.5, 0.38, 0.62, 0.26, 0.74, 0.15, 0.85];
+      const tryAt = (from, offs) => { for (const t of ts) for (const [dx, dy] of offs) { const [x0, y0] = rt.at(t), x = x0 + dx, y = y0 + dy, r = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
+        if (!hit(r, from)) { taken.push(r); return [x, y]; } } return null; };
+      // A card's own link always gets its label: just off the line, then over a table if it must, never on another label.
+      return tryAt(0, [[0, 0]]) || (must ? tryAt(0, [[0, -22], [0, 22], [w / 2 + 8, 0], [-w / 2 - 8, 0]]) || tryAt(nBoxes, [[0, 0], [0, -22], [0, 22]]) || (rt.mid.concat()) : null); };
+    // Links between tables.
+    const edges = [], pend = [];
+    M.rels.forEach(r => {
+      const p = lay.pos.get(r.a), q = lay.pos.get(r.b); if (!p || !q || r.a === r.b) return;
+      const rt = dmRoute(p, q), prop = /proposed/.test(r.kind), inf = /inferred/.test(r.kind), cross = p.area !== q.area;
+      const g = sv("g", { class: "dme" + (prop ? " dmep" : "") + (inf ? " dmei" : "") + (cross ? " dmex" : ""), "data-a": r.a, "data-b": r.b });
+      g.append(sv("path", { d: rt.d, class: "dmline" }));
+      const sym = String(r.card || "").match(/^([|}o]{2})(?:--|\.\.)([|{o]{2})$/) || [null, "", ""];
+      const feet = sv("g", { class: "dmfeet" }); if (sym[1]) { feet.append(dmFoot(rt.a, rt.ua, sym[1]), dmFoot(rt.b, rt.ub, sym[2])); } g.append(feet);
+      if (r.label) pend.push({ g, rt, r, prop });
+      gE.append(g); edges.push(g);
+    });
+    // The card's own links get their labels placed first.
+    pend.sort((x, y) => y.prop - x.prop).forEach(({ g, rt, r, prop }) => { const text = r.label + (r.cards ? " · #" + r.cards.join(" #") : ""), spot = dmLabelSpot(rt, text, prop);
+      const t = sv("text", { x: spot ? spot[0] : rt.mid[0], y: spot ? spot[1] : rt.mid[1], "text-anchor": "middle", "dominant-baseline": "central", "data-a": r.a, "data-b": r.b }, text);
+      t.classList.add("dmelab"); if (!spot) t.classList.add("dmhide"); if (prop) t.classList.add("dmelp"); gL.append(t); g._lab = t; });
+    // Zoom-dependent sizes: zoomed-out labels keep a fixed screen size.
+    onZoom = k => { scaled.forEach(([t, px, kind, A]) => { let s = px / k; if (kind !== "tname") t.style.display = "";
+      if (kind === "area") {
+        // At least 12px on screen; a name too long for its area at that size wraps onto more lines, inside the area.
+        const room = A.w - 80, longest = Math.max(...A.name.split(" ").map(w => dmW(w, 1, 600)));
+        s = Math.max(Math.min(s, 110, room / longest), Math.min(12 / k, room / longest)); // the same size in every area: long names wrap rather than shrink
+        const words = A.name.split(" "), lines = [""];
+        words.forEach(w => { const l = lines[lines.length - 1], c = l ? l + " " + w : w; if (!l || dmW(c, s, 600) <= room) lines[lines.length - 1] = c; else lines.push(w); });
+        const key = lines.join("|") + "@" + s.toFixed(1);
+        if (t._key !== key) { t._key = key; t.textContent = ""; lines.forEach((l, i) => t.append(sv("tspan", { x: A.x + 40, dy: i ? "1.1em" : null, class: "dmabign" }, l)));
+          t.append(sv("tspan", { x: A.x + 40, dy: "1.15em", class: "dmabigc" }, A.count)); }
+        t.setAttribute("y", A.y + 30 + s); }
+      // A table's zoomed-out name fits inside its box, or is left out (never on top of its neighbours).
+      if (kind === "tname") { s = Math.min(s, (A.w + 50) / Math.max(4, A.len * 0.64)); /* may spill into the gap beside its box */ if (A.fresh) s = Math.max(s, 11 / k); t.style.display = s * k < 8 ? "none" : ""; } // a proposed table always keeps its name
+      t.style.fontSize = s.toFixed(1) + "px"; if (kind === "alink") t.style.strokeWidth = (4 / k).toFixed(1) + "px"; });
+      // Zoomed out, proposed names that would sit on top of each other: the first keeps its name, the rest wait for a closer zoom.
+      z.classList.toggle("dmtiny", k < 0.42); // a table's "N fields" line would be under 7px
+      // Zoomed out, labels never sit on each other: area names first, then proposed tables, then the main tables, then link counts.
+      if (LV(k) === 0) { const kept = [], rank = ([, , kind, A]) => kind === "area" ? 0 : kind === "tname" ? (A.fresh ? 1 : 2) : 3;
+        [...scaled].sort((x, y) => rank(x) - rank(y)).forEach(([t, , kind, A]) => { if (t.style.display === "none") return;
+        const bb = t.getBBox(); if (kind !== "area" && kept.some(o => bb.x < o.x + o.width && o.x < bb.x + bb.width && bb.y < o.y + o.height && o.y < bb.y + bb.height)) t.style.display = "none"; else kept.push(bb); }); } };
+    // Pick a table: it and its neighbours stay bright, the side panel lists its fields and links.
+    select = n => {
+      z.querySelectorAll(".dmon").forEach(x => x.classList.remove("dmon")); z.classList.toggle("sel", !!n);
+      if (!n || !tables.has(n)) { side.hidden = true; z.classList.remove("sel"); return; }
+      const e = M.ents.get(n), A = lay.pos.get(n).area; tables.get(n).classList.add("dmon");
+      const links = [];
+      edges.forEach(g => { const a = g.getAttribute("data-a"), b = g.getAttribute("data-b"); if (a !== n && b !== n) return; g.classList.add("dmon"); if (g._lab) g._lab.classList.add("dmon"); const o = a === n ? b : a; tables.get(o) && tables.get(o).classList.add("dmon"); links.push({ o, r: M.rels.find(r => (r.a === a && r.b === b)) || {} }); });
+      side.textContent = "";
+      const hd = el("div", "dmsidehd"), x = el("button", "dmsidex", "×"); x.type = "button"; x.setAttribute("aria-label", "Close the table details"); x.addEventListener("click", () => select(null));
+      hd.append(el("h3", "", n), x); side.append(hd);
+      side.append(el("p", "dmsidesub", A.name + (e.live ? (e.status === "changed" ? " · live, changed by #" + e.cards.join(", #") : " · live") : " · proposed by #" + e.cards.join(", #") + ", not live yet")));
+      const tb = el("table", "dmsidef"); e.attrs.forEach(a => { const tr = el("tr", e.newAttrs.has(a.name) ? "dmsnew" : ""); tr.append(el("td", "dmsk", a.key || ""), el("td", "", a.name), el("td", "dmsty", a.type)); tb.append(tr);
+        if (a.comment) { const tr2 = el("tr", "dmscom" + (e.newAttrs.has(a.name) ? " dmsnew" : "")); const td = el("td", "", a.comment); td.colSpan = 3; tr2.append(td); tb.append(tr2); } });
+      if (e.attrs.length) side.append(el("h4", "", "Fields"), tb);
+      side.append(el("h4", "", links.length ? "Links (" + links.length + ")" : "No links"));
+      const ul = el("ul", "dmsidel");
+      links.sort((p, q) => p.o.localeCompare(q.o)).forEach(({ o, r }) => { const li = el("li"), b = el("button", "", o); b.type = "button"; b.addEventListener("click", () => { goTo(o); }); li.append(b, el("span", /proposed/.test(r.kind) ? "dmsp" : "", " " + (r.label || "") + (/inferred/.test(r.kind) ? " (worked out from this field's name)" : "") + (r.cards ? " · #" + r.cards.join(" #") : ""))); ul.append(li); });
+      side.append(ul); side.hidden = false;
     };
-    if (prop) {
-      const n = prop.list.length, nn = [...prop.status.values()].filter(s => s === "new").length;
-      await draw({ text: erText(prop.list, prop.rels) }, "dmprop", "Proposed changes · card #" + card.n,
-        n ? nn + " new table" + (nn === 1 ? "" : "s") + ", " + [...prop.status.values()].filter(s => s === "changed").length + " changed, " + [...prop.status.values()].filter(s => s === "linked").length + " existing linked. Nothing here is live yet." + (prop.skipped ? " " + prop.skipped + " line" + (prop.skipped === 1 ? "" : "s") + " of the card's diagram couldn't be read and " + (prop.skipped === 1 ? "is" : "are") + " left out." : "")
-          : "The card's diagram has no tables in it.",
-        svg => {
-          dmTone(svg, [...prop.status].filter(([, s]) => s === "new").map(([x]) => x), C.newFill, C.edge, { rowFill: C.newRow, text: C.newText, width: "3px" });
-          dmTone(svg, [...prop.status].filter(([, s]) => s !== "new").map(([x]) => x), C.stubFill, C.stubLine, { text: C.stubText, dash: "5 3" });
-          dmToneRows(svg, C.newFill, C.newText);
-          dmTone(svg, [...prop.status].filter(([, s]) => s === "changed").map(([x]) => x), null, C.edge, { width: "3px", dash: "none" });
-        });
-    }
-    for (const p of panels) {
-      await draw(p, "", p.name, "", svg => {
-        dmTone(svg, [...p.stubs], C.stubFill, C.stubLine, { text: C.stubText, dash: "5 3" });
-        if (touched.size) dmTone(svg, [...touched].filter(x => p.names.includes(x)), null, C.edge, { width: "3.5px" });
-      });
-      if (!z.isConnected) return;
-    }
-    // Lay the panels out in a block shaped like the screen, never narrower than the widest panel.
-    const ps = [...world.children].map(p => ({ w: p.offsetWidth, h: p.offsetHeight })), area = ps.reduce((a, p) => a + (p.w + 28) * (p.h + 28), 0);
-    const aspect = Math.max(0.5, stage.clientWidth / Math.max(1, stage.clientHeight));
-    world.style.width = Math.round(Math.max(Math.max(0, ...ps.map(p => p.w)) + 8, Math.sqrt(area * aspect) * 1.1)) + "px";
-    requestAnimationFrame(fit);
-    // "Go to": zoom to one area.
-    if (world.children.length > 1) {
-      goto.append(el("span", "", "Go to:"));
-      [...world.children].forEach(p => {
-        const b = el("button", p.classList.contains("dmprop") ? "dmgoprop" : "", p.classList.contains("dmprop") ? "Proposed changes" : p.getAttribute("aria-label")); b.type = "button";
-        b.addEventListener("click", () => {
-          const sw = stage.clientWidth, sh = stage.clientHeight, w = p.offsetWidth, h = p.offsetHeight;
-          const k = Math.max(0.05, Math.min(1.5, (sw - 32) / w, (sh - 32) / h)); S.k = k; S.x = (sw - w * k) / 2 - p.offsetLeft * k; S.y = Math.max(16 - p.offsetTop * k, (sh - h * k) / 2 - p.offsetTop * k); apply();
-        });
-        goto.append(b);
-      });
-    }
+    const goTo = n => { const p = lay.pos.get(n); if (!p) return; view(p.x - 120, p.y - 120, p.w + 240, p.h + 240, 1.1); select(n); };
+    find.onchange = find.onkeydown = e => { if (e.type === "keydown" && e.key !== "Enter") return; const v = find.value.trim(); if (!v) return; const hit = [...M.ents.keys()].find(n => n === v.toUpperCase() || n === v) || [...M.ents.keys()].find(n => n.includes(dmNorm(v))); if (hit) { goTo(hit); find.classList.remove("bad"); } else find.classList.add("bad"); };
+    // Go to an area.
+    goto.append(el("span", "", "Go to:"));
+    lay.areas.forEach(A => { const b = el("button", A.key === "_unlinked" ? "dmgounl" : "", A.name); b.type = "button"; b.style.setProperty("--hue", A.hue); b.addEventListener("click", () => view(A.x, A.y, A.w, A.h, 1)); goto.append(b); });
+    // The proposal: one line per card, and a button that zooms to its tables.
+    const lines = [];
+    M.summary.forEach(Sm => {
+      const own = [...Sm.fresh, ...Sm.changed]; // framed on the card's own tables; their lines lead to the live ones
+      const bb = own.map(n => lay.pos.get(n)).filter(Boolean), b = el("button", "dmgoprop", "#" + Sm.n + "'s changes"); b.type = "button";
+      if (bb.length) { const x0 = Math.min(...bb.map(p => p.x)), y0 = Math.min(...bb.map(p => p.y)), x1 = Math.max(...bb.map(p => p.x + p.w)), y1 = Math.max(...bb.map(p => p.y + p.h)); b.addEventListener("click", () => view(x0 - 400, y0 - 400, x1 - x0 + 800, y1 - y0 + 800, 0.9)); goto.insertBefore(b, goto.children[1] || null); Sm.box = [x0, y0, x1, y1]; }
+      lines.push(["#" + Sm.n + ": " + (Sm.fresh.length ? plural(Sm.fresh.length, "new table") + " (" + Sm.fresh.join(", ") + ")" : "no new tables") + (Sm.changed.length ? "; changes live " + Sm.changed.join(", ") : "")
+        + "; linked to " + (Sm.linked.size ? plural(Sm.linked.size, (Sm.changed.length ? "other " : "") + "live table") + ": " + [...Sm.linked].join(", ") : (Sm.changed.length ? "no other live table" : "no live table")) + ".", Sm.unlinked.length ? " Not linked to anything: " + Sm.unlinked.join(", ") + "." : ""]);
+    });
+    const live = [...M.ents.values()].filter(e => e.live).length, nl = M.rels.filter(r => !/proposed/.test(r.kind)).length;
+    const base = plural(live, "live table") + " in " + plural(lay.areas.filter(A => A.key !== "_unlinked").length, "area") + ", " + plural(nl, "link") + " · updated " + (fmtWhen(doc.updatedAt) || "at an unknown time") + (doc.lastCard ? " · last card #" + doc.lastCard : "");
+    if (lines.length) { say(""); const bad = lines.map(l => l[1].trim()).filter(Boolean); if (bad.length) sub.append(el("span", "dmbad", bad.join(" ") + " ")); // the warning first, so a cut line never hides it
+      lines.forEach(([ok], i) => sub.append((i ? " " : "") + ok)); } else say(base);
+    sub.title = base + (doc.note ? ". " + doc.note : "");
+    requestAnimationFrame(() => { more.hidden = !sub.classList.contains("open") && sub.scrollHeight <= sub.clientHeight + 2; });
+    if (cards && !cards.length && propB) say("No card in flight has an erDiagram. " + base);
+    requestAnimationFrame(() => { const one = focusProp && M.summary.find(Sm => Sm.box); if (one) { const [x0, y0, x1, y1] = one.box; view(x0 - 400, y0 - 400, x1 - x0 + 800, y1 - y0 + 800, 0.9); fitted = false; } else fit(); onZoom(S.k); });
+  };
+  dmRead().then(d => {
+    if (!z.isConnected) return; doc = d;
+    const text = doc && typeof doc.mermaid === "string" ? doc.mermaid : "";
+    cur = erParse(text);
+    if (!doc) { say("No data model has been saved yet. The Router seeds it at " + DM_PATH + ".", true); return; }
+    if (!cur.ok || !cur.ents.size) { say("The saved data model has no tables in it (its text doesn't start with erDiagram).", true); return; }
+    draw(card ? [card] : null, !!card);
+    if (propB) propB.addEventListener("click", async () => {
+      const on = propB.getAttribute("aria-pressed") !== "true"; propB.setAttribute("aria-pressed", on ? "true" : "false");
+      if (!on) { draw(null); return; }
+      say("Reading the cards in flight…"); propB.disabled = true;
+      try { const cs = await dmFlightCards(); if (z.isConnected) draw(cs, cs.length === 1); } finally { propB.disabled = false; }
+    });
   }).catch(e => { if (z.isConnected) say("The data model couldn't be read (" + (e && e.code || e && e.message || "error") + "). Close and open it to try again.", true); });
   apply();
 }
