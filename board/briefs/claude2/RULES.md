@@ -37,3 +37,4 @@ Take timestamps from `date -u` only.
 "i dont use motion any more for project management - stop asking me to make tasks there." Never put a Motion task on
 a card as a Final action (including the "Data Validation task in the customer's Motion project"). Keep any
 validation point as a plain note on the card instead.
+- 2026-12-17T11:30:51Z HARD RULE (the owner: "put in a hard rule so that you never do that in the future. These full checks are way too much."): no full-size BigQuery rehearsals or checks by Claude, and never ask the owner to raise a quota for testing. Every BigQuery query a Claude session runs carries --maximum_bytes_billed of at most 50 GiB, enforced by the PreToolUse hook ~/.claude/hooks/bq-scan-cap.js (both accounts). Briefs set a per-client byte budget (tens of GiB). Prove logic in full on one small client; others on partition slices copied with bq cp, compared by row counts + FARM_FINGERPRINT. Full-size checks only as Final actions the owner runs.

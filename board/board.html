@@ -353,7 +353,14 @@ button.agent.golink.warn { background: color-mix(in srgb, var(--test) 9%, transp
 #zoom { position: fixed; inset: 0; z-index: 30; background: #06090d; color: #e6ebf1; display: flex; flex-direction: column;
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
 #zoom .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; }
-#zoom .stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
+#zoom .stage img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; }
+/* #1376 Click the picture to zoom in (actual size, then 2x); the stage scrolls; a click outside it still closes */
+#zoom .stage.zin { overflow: auto; align-items: flex-start; justify-content: flex-start; }
+#zoom .stage.zin img { max-width: none; max-height: none; flex: none; margin: auto; cursor: zoom-out; }
+#zoom .zlvl { font-variant-numeric: tabular-nums; }
+.wimage button.zimg { padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); cursor: zoom-in; display: block; max-width: 100%; }
+.wimage button.zimg img { display: block; max-width: 100%; border-radius: 6px; }
+.wimage button.zimg:focus-visible { outline: 2px solid var(--run); outline-offset: 2px; }
 #zoom .zfoot { flex: none; display: grid; grid-template-columns: 110px minmax(0, 1fr) 110px 110px; grid-template-areas: "prev cap next shut"; gap: 12px; align-items: center; padding: 12px 20px; border-top: 1px solid #2c3743; font-size: .94rem; }
 #zoom .zfoot p { grid-area: cap; margin: 0; text-align: center; overflow-wrap: anywhere; }
 #zoom .zfoot p small { display: block; color: #98a5b3; font-size: .8rem; font-variant-numeric: tabular-nums; }
@@ -2422,6 +2429,21 @@ function zoom(shots, i, own) {
   prev.addEventListener("click", () => { zoom(shots, i - 1, own); const b = $("zoom").querySelector("button:not(:disabled)"); if (b) b.focus(); });
   next.addEventListener("click", () => zoom(shots, i + 1, own));
   shut.addEventListener("click", closeZoom); stage.addEventListener("click", closeZoom);
+  // #1376 Click the picture (or press +/-) to step fit -> actual size -> 2x -> fit; the stage scrolls, centred on the click
+  let lvl = 0; const lvlTxt = el("span", "zlvl", " · Fit (click the picture to zoom)"); cap.lastElementChild.append(lvlTxt);
+  const setLvl = (n, ev) => {
+    lvl = (n + 3) % 3; const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+    const rx = ev && img.getBoundingClientRect ? (ev.clientX - img.getBoundingClientRect().left) / (img.getBoundingClientRect().width || 1) : 0.5;
+    const ry = ev && img.getBoundingClientRect ? (ev.clientY - img.getBoundingClientRect().top) / (img.getBoundingClientRect().height || 1) : 0.5;
+    stage.classList.toggle("zin", lvl > 0);
+    if (lvl) { const k = lvl === 1 ? 1 : 2; img.style.width = W * k + "px"; img.style.height = H * k + "px"; }
+    else { img.style.width = img.style.height = ""; }
+    lvlTxt.textContent = lvl === 0 ? " · Fit (click the picture to zoom)" : lvl === 1 ? " · Actual size (click for 2x)" : " · 2x (click to fit)";
+    if (lvl) { stage.scrollLeft = Math.max(0, rx * img.offsetWidth - stage.clientWidth / 2); stage.scrollTop = Math.max(0, ry * img.offsetHeight - stage.clientHeight / 2); }
+  };
+  img.addEventListener("click", e => { e.stopPropagation(); setLvl(lvl + 1, e); });
+  // +/- are handled by the document keydown handler (focus can stay behind the overlay), through z._setLvl
+  z._setLvl = d => setLvl(Math.max(0, Math.min(2, lvl + d)));
   foot.append(prev, cap, next, shut); z.append(stage, foot);
   z.dataset.i = i; z._shots = shots; z._own = !!own; z._from = own ? (old && old._from) || opener : null; document.body.append(z); (next.disabled ? shut : next).focus();
 }
@@ -3229,9 +3251,13 @@ const WIDGETS = {
   },
   image(p, w) {
     const src = safeUrl(w.url); if (!src) return;
-    const fig = el("figure", "wimage"), img = el("img");
+    const fig = el("figure", "wimage"), img = el("img"), b = el("button", "zimg");
+    const label = String(w.caption || w.alt || w.title || "Picture");
     img.src = src; img.alt = String(w.alt || w.caption || ""); img.loading = "lazy"; img.referrerPolicy = "no-referrer";
-    fig.append(img); if (w.caption) fig.append(marked(el("figcaption"), w.caption));
+    // #1376 A plan picture opens full screen, where a click zooms in to actual size and 2x
+    b.type = "button"; b.setAttribute("aria-label", "Open full screen: " + label); b.title = "Open full screen";
+    b.addEventListener("click", () => zoom([{ url: src, label }], 0, true));
+    b.append(img); fig.append(b); if (w.caption) fig.append(marked(el("figcaption"), w.caption));
     sec(p, w.title || "").append(fig); tidyHead(p);
   },
   embed(p, w) {
@@ -3600,6 +3626,7 @@ function openCard(c, wantTab, wantGroup) {
 }
 document.addEventListener("keydown", e => {
   const z = $("zoom");
+  if (z && z._setLvl && (e.key === "+" || e.key === "=" || e.key === "-") && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); z._setLvl(e.key === "-" ? -1 : 1); return; }
   if (z && z._shots && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { e.preventDefault(); const s = z._shots, i = +z.dataset.i, j = Math.max(0, Math.min(s.length - 1, i + (e.key === "ArrowRight" ? 1 : -1))); if (j !== i) zoom(s, j, z._own); return; }
   if (!z && $("veil") && (e.key === "ArrowRight" || e.key === "ArrowLeft") && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
     const t = e.target || {}; if (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || "") || t.isContentEditable || (t.closest && t.closest('[role="tablist"]'))) return;
