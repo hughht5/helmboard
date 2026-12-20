@@ -1179,6 +1179,8 @@ pre.raw { white-space: pre-wrap; word-break: break-word; font: 12px/1.5 ui-monos
 #dmv .kchg { background: var(--surface); border: 3px solid var(--amb); }
 #dmv .kpline { height: 0 !important; border-top: 3px solid var(--amb); border-radius: 0 !important; }
 #dmv .kinf { height: 0 !important; border-top: 2px dotted var(--muted); border-radius: 0 !important; }
+#dmv .kdash { height: 0 !important; border-top: 2px dashed var(--muted); border-radius: 0 !important; }
+#dmv .kview { height: 0 !important; border-top: 3px dashed var(--mail); border-radius: 0 !important; }
 #dmv .dmgo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--surface); font-size: .8rem; }
 #dmv .dmgo:empty { display: none; }
 #dmv .dmgo span { color: var(--muted); }
@@ -1235,6 +1237,12 @@ pre.raw { white-space: pre-wrap; word-break: break-word; font: 12px/1.5 ui-monos
 #dmv .dmei .dmline { stroke-dasharray: 2 5; stroke-linecap: round; }
 #dmv .dmep .dmline { stroke: var(--amb); stroke-width: 3px; }
 #dmv .dmep.dmei .dmline { stroke-dasharray: 3 6; }
+/* #1399 ".." links dashed (long dashes, unlike the dotted worked-out ones); "view over" dashed in the view colour, picked or not. */
+#dmv .dmed .dmline { stroke-dasharray: 9 6; stroke-linecap: butt; }
+#dmv .dmev .dmline, #dmv .dmhiedges .dmev .dmline { stroke: var(--mail); stroke-dasharray: 12 5; }
+#dmv .dme.dmev .dmfeet, #dmv .dmhiedges .dmev .dmfeet { stroke: var(--mail); }
+#dmv .dme.dmep.dmev .dmline, #dmv .dmhiedges .dme.dmep.dmev .dmline { stroke: var(--amb); } /* a proposal stays amber, picked or not */
+#dmv .dme.dmep.dmev .dmfeet, #dmv .dmhiedges .dme.dmep.dmev .dmfeet { stroke: var(--amb); }
 #dmv .dmfoot { fill: none; stroke: inherit; stroke-width: 1.6px; vector-effect: non-scaling-stroke; }
 #dmv .dme .dmfeet { stroke: var(--muted); }
 #dmv .dmep .dmfeet { stroke: var(--amb); }
@@ -1248,12 +1256,34 @@ pre.raw { white-space: pre-wrap; word-break: break-word; font: 12px/1.5 ui-monos
 #dmv:not([data-lv="0"]) .dmalinks, #dmv:not([data-lv="0"]) .dmover { display: none; }
 #dmv[data-lv="1"] .dmfields, #dmv[data-lv="1"] .dmtname, #dmv[data-lv="1"] .dmtag, #dmv[data-lv="1"] .dmfeet, #dmv[data-lv="1"] .dmelab, #dmv[data-lv="1"] .dmhead { display: none; }
 #dmv[data-lv="2"] .dmmid { display: none; }
-/* A picked table: it and its neighbours stay bright. */
-#dmv.sel .dmt:not(.dmon), #dmv.sel .dme:not(.dmon), #dmv.sel .dmelab:not(.dmon) { opacity: .16; }
-#dmv.sel .dmt.dmon .dmbox { stroke-width: 3px; }
-#dmv.sel .dme.dmon .dmline { stroke-width: 3px; stroke: var(--run); }
-#dmv.sel .dme.dmep.dmon .dmline { stroke: var(--amb); }
-#dmv.sel[data-lv="1"] .dmelab.dmon { display: block; }
+/* #1399 A picked table: it, its links and the tables at their other ends stand out in the accent; everything else fades right back.
+   A card's proposed tables and links keep their amber, drawn thicker. */
+#dmv .dmt:focus { outline: none; }
+#dmv .dmt:focus-visible .dmbox { stroke: var(--run); stroke-width: 4px; }
+@media (hover: hover) { #dmv:not(.sel) .dmt:hover .dmbox { stroke: var(--run); } }
+#dmv.sel .dmt:not(.dmon) { opacity: .15; }
+#dmv.sel .dmt:not(.dmon):hover { opacity: .45; }
+#dmv.sel .dmedges { opacity: .08; }
+#dmv.sel .dmlabels { display: none; }
+#dmv.sel .dmtitles, #dmv.sel .dmalinks, #dmv.sel .dmover .dmout, #dmv.sel .dmover .dmabig { opacity: .22; }
+#dmv.sel .dmt.dmon .dmbox { stroke: var(--run); stroke-width: 3px; }
+#dmv.sel .dmt.dmon.dmnew .dmbox, #dmv.sel .dmt.dmon.dmchg .dmbox, #dmv.sel .dmt.dmon.dmlinked .dmbox { stroke: var(--amb); stroke-width: 4px; }
+#dmv.sel .dmt.dmon.dmsel .dmbox { stroke: var(--run); stroke-width: 5px; fill: color-mix(in srgb, var(--run) 10%, var(--surface)); } /* beats the amber ring of a proposed neighbour */
+#dmv.sel .dmt.dmsel.dmnew .dmbox { fill: var(--ambfill); }
+#dmv.sel .dmt.dmsel .dmhead { fill: color-mix(in srgb, var(--run) 28%, var(--surface)); }
+#dmv .dmhiedges .dmline { stroke: var(--run); stroke-width: 3.5px; }
+#dmv .dmhiedges .dmep .dmline { stroke: var(--amb); stroke-width: 4px; }
+#dmv .dmhiedges .dmfeet { stroke: var(--run); }
+#dmv .dmhiedges .dmep .dmfeet { stroke: var(--amb); }
+#dmv .dmhiedges .dmfoot, #dmv .dmhiedges .dmfootc { stroke-width: 2.5px; }
+#dmv[data-lv="0"] .dmhiedges .dmfeet { display: none; }
+#dmv .dmhilabels, #dmv .dmlabtop, #dmv .dmabig, #dmv .dmalc, #dmv .dmatitle { pointer-events: none; } /* zoomed out, an area's name sat over its tables and swallowed the click */
+#dmv .dmhilab { font-weight: 600; fill: var(--fg); paint-order: stroke; stroke: var(--bg); stroke-linejoin: round; }
+#dmv .dmhilab.dmelp { fill: var(--ambtext); stroke: var(--ambfill); }
+#dmv .dmhiname { font-weight: 700; fill: var(--fg); paint-order: stroke; stroke: var(--bg); stroke-linejoin: round; }
+#dmv .dmhiname.dmhisel { fill: var(--run); }
+#dmv .dmtip { position: absolute; left: 12px; top: 10px; max-width: calc(100% - 24px); box-sizing: border-box; font-size: .8rem; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+#dmv.sel .dmtip { border: 2px solid var(--run); font-weight: 600; }
 /* Table details: a side panel, a bottom sheet on a phone. */
 #dmv .dmside { box-sizing: border-box; grid-column: 2; grid-row: 4; width: 340px; overflow-y: auto; background: var(--surface); border-left: 1px solid var(--line); padding: 12px 16px 24px; font-size: .85rem; }
 #dmv .dmside[hidden] { display: none; }
@@ -4229,12 +4259,15 @@ function dmLayout(M, areaDefs) {
 const SVGNS = "http://www.w3.org/2000/svg";
 const sv = (tag, attrs, text) => { const e = document.createElementNS(SVGNS, tag); if (attrs) Object.keys(attrs).forEach(k => { if (attrs[k] != null) e.setAttribute(k, attrs[k]); }); if (text != null) e.textContent = text; return e; };
 // An edge between two boxes: a curve from the facing sides, and where each end sits (for the crow's feet).
-function dmRoute(p, q) {
+// off: a second (third…) link between the same two tables runs beside the first, moved this far along the sides it leaves from (#1399).
+function dmRoute(p, q, off) {
   const pc = [p.x + p.w / 2, p.y + p.h / 2], qc = [q.x + q.w / 2, q.y + q.h / 2], dx = qc[0] - pc[0], dy = qc[1] - pc[1];
   const gapX = Math.max(q.x - (p.x + p.w), p.x - (q.x + q.w)), gapY = Math.max(q.y - (p.y + p.h), p.y - (q.y + q.h));
   let a, b, ua, ub;
   if (gapX >= gapY) { const s = dx >= 0 ? 1 : -1; a = [s > 0 ? p.x + p.w : p.x, Math.min(p.y + p.h - 12, Math.max(p.y + 12, pc[1] + dy * 0.15))]; b = [s > 0 ? q.x : q.x + q.w, Math.min(q.y + q.h - 12, Math.max(q.y + 12, qc[1] - dy * 0.15))]; ua = [s, 0]; ub = [-s, 0]; }
   else { const s = dy >= 0 ? 1 : -1; a = [Math.min(p.x + p.w - 12, Math.max(p.x + 12, pc[0] + dx * 0.15)), s > 0 ? p.y + p.h : p.y]; b = [Math.min(q.x + q.w - 12, Math.max(q.x + 12, qc[0] - dx * 0.15)), s > 0 ? q.y : q.y + q.h]; ua = [0, s]; ub = [0, -s]; }
+  if (off) { const cl = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), i = ua[0] ? 1 : 0, lo = i ? "y" : "x", sz = i ? "h" : "w";
+    a[i] = cl(a[i] + off, p[lo] + 12, p[lo] + p[sz] - 12); b[i] = cl(b[i] + off, q[lo] + 12, q[lo] + q[sz] - 12); }
   const L = Math.max(40, Math.min(260, Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.4));
   const c1 = [a[0] + ua[0] * L, a[1] + ua[1] * L], c2 = [b[0] + ub[0] * L, b[1] + ub[1] * L];
   const mid = [(a[0] + 3 * c1[0] + 3 * c2[0] + b[0]) / 8, (a[1] + 3 * c1[1] + 3 * c2[1] + b[1]) / 8];
@@ -4288,11 +4321,13 @@ function openDataModel(card) {
   top.append(title, tools);
   const legend = el("div", "dmlegend"); legend.setAttribute("aria-label", "Key");
   const goto = el("nav", "dmgo"); goto.setAttribute("aria-label", "Go to an area");
-  const stage = el("div", "dmstage"), svg = sv("svg", { class: "dmsvgc", role: "img" }), world = sv("g");
+  const stage = el("div", "dmstage"), svg = sv("svg", { class: "dmsvgc", role: "group", "aria-label": "Tables" }), world = sv("g"); // group, not img: its tables are buttons
   svg.append(world); stage.tabIndex = 0; stage.setAttribute("aria-label", "Data model diagram. Scroll or pinch to zoom, drag to move, arrow keys to pan. Zoom in to see each table's fields.");
   const side = el("aside", "dmside"); side.hidden = true; side.setAttribute("aria-label", "Table details");
   const level = el("div", "dmlevel"); level.setAttribute("aria-hidden", "true");
-  stage.append(svg, level); z.append(top, legend, goto, stage, side); document.body.append(z); shut.focus();
+  // #1399 A short line on the diagram: how to see a table's links, then how to clear them.
+  const tipEl = el("div", "dmtip"); tipEl.hidden = true; tipEl.setAttribute("aria-hidden", "true"); // a picked table says so itself (aria-pressed, the side panel)
+  stage.append(svg, level, tipEl); z.append(top, legend, goto, stage, side); document.body.append(z); shut.focus();
   // Pan and zoom: the world is translated then scaled; the zoom level picks what is drawn.
   const S = { x: 0, y: 0, k: 1 }; let L = null, raf = 0, fitted = true, fitting = false, onZoom = () => {};
   const LV = k => k < 0.24 ? 0 : k < 0.62 ? 1 : 2;
@@ -4315,20 +4350,28 @@ function openDataModel(card) {
   const pts = new Map(); let last = null, moved = 0;
   const pinch = () => { const [a, b] = [...pts.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
   let downT;
-  stage.addEventListener("pointerdown", e => { if (e.button > 0) return; if (!pts.size) { const g = e.target.closest && e.target.closest("[data-t]"); downT = g ? g.getAttribute("data-t") : null; } try { stage.setPointerCapture(e.pointerId); } catch (x) {} pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = pts.size === 2 ? pinch() : { x: e.clientX, y: e.clientY }; if (pts.size === 1) moved = 0; stage.classList.add("drag"); });
+  stage.addEventListener("pointerdown", e => { if (e.button > 0) return; if (!pts.size) { const g = e.target.closest && e.target.closest("[data-t]"); downT = g ? g.getAttribute("data-t") : null; } try { stage.setPointerCapture(e.pointerId); } catch (x) {} pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = pts.size === 2 ? pinch() : { x: e.clientX, y: e.clientY }; moved = pts.size === 1 ? 0 : 99; stage.classList.add("drag"); }); // a second finger: never a tap
   stage.addEventListener("pointermove", e => {
     if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const r = stage.getBoundingClientRect();
     if (pts.size >= 2) { moved = 99; const p = pinch(); if (last && last.d) { S.x += p.x - last.x; S.y += p.y - last.y; apply(); zoomAt(S.k * p.d / last.d, p.x - r.left, p.y - r.top); } last = p; return; }
     if (last) { moved += Math.abs(e.clientX - last.x) + Math.abs(e.clientY - last.y); S.x += e.clientX - last.x; S.y += e.clientY - last.y; apply(); } last = { x: e.clientX, y: e.clientY };
   });
-  const up = e => { const tap = e.type === "pointerup" && pts.size === 1 && moved <= 6; pts.delete(e.pointerId); if (tap) select(downT || null); last = pts.size === 1 ? { ...[...pts.values()][0] } : null; if (!pts.size) stage.classList.remove("drag"); };
+  // A tap (moved 6px or less, one finger) picks a table; the same table again, or empty canvas, clears. A drag or pinch never picks.
+  const up = e => { const tap = e.type === "pointerup" && pts.size === 1 && moved <= 6; pts.delete(e.pointerId); if (tap) select(downT && downT !== curSel ? downT : null); last = pts.size === 1 ? { ...[...pts.values()][0] } : null; if (!pts.size) stage.classList.remove("drag"); };
   stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
-  let select = () => {};
+  let select = () => {}, curSel = null;
+  // Keyboard: Tab reaches each table, Enter or Space picks it (again clears); a table tabbed to off screen is brought into view.
+  stage.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const g = e.target.closest && e.target.closest("[data-t]"); if (!g) return;
+    e.preventDefault(); const n = g.getAttribute("data-t"); select(n === curSel ? null : n); });
+  stage.addEventListener("focusin", e => { const g = e.target.closest && e.target.closest("[data-t]"), p = g && L && L.pos.get(g.getAttribute("data-t")); if (!p || pts.size || !g.matches(":focus-visible")) return; // keyboard focus only: a tap focuses after pointerup
+    const sw = stage.clientWidth, sh = stage.clientHeight, x = S.x + p.x * S.k, y = S.y + p.y * S.k;
+    if (x >= 0 && y >= 0 && x + p.w * S.k <= sw && y + p.h * S.k <= sh) return;
+    S.x = sw / 2 - (p.x + p.w / 2) * S.k; S.y = sh / 2 - (p.y + p.h / 2) * S.k; apply(); });
   const close = () => { z.remove(); removeEventListener("keydown", keys, true); removeEventListener("resize", onResize); holdFocus(() => opener && opener.isConnected ? opener : $("dmbtn")); };
   const keys = e => {
     if (!z.isConnected) { removeEventListener("keydown", keys, true); return; }
-    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (z.classList.contains("sel")) { select(null); stage.focus(); } else close(); return; }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (z.classList.contains("sel")) { const a = document.activeElement; select(null); if (!(a && a.closest && a.closest("#dmv [data-t]"))) stage.focus(); } else close(); return; }
     if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || "")) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return; // browser zoom and shortcuts stay the browser's
     if (e.key === "/") { e.preventDefault(); e.stopPropagation(); find.focus(); return; }
@@ -4347,16 +4390,27 @@ function openDataModel(card) {
   const key = (cls, words) => { const s = el("span", "dmkey"); s.append(el("i", cls), el("span", "", words)); legend.append(s); };
   let doc = null, cur = null;
   const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+  const coarse = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  const tip = (n, c) => { tipEl.textContent = n ? n + ": " + plural(c, "link") + " highlighted. " + (coarse ? "Tap it again to clear." : "Click it again, click empty space or press Esc to clear.")
+    : (coarse ? "Tap a table to see its links" : "Click a table to see its links"); };
   // Draws the whole model (and the given cards' proposals) into the world, then fits.
   const draw = (cards, focusProp) => {
     world.textContent = ""; legend.textContent = ""; goto.textContent = ""; names.textContent = ""; select(null);
     const M = dmMerge(cur, cards), lay = L = dmLayout(M, doc && doc.areas), anyProp = cards && cards.length;
     key("klive", "Live table"); if (anyProp) { key("knew", "New table (proposed)"); key("kchg", "Live table the proposal changes"); key("kpline", "Proposed link"); }
+    if (M.rels.some(r => /\.\./.test(String(r.card || "")) && !/^view over\b/i.test(String(r.label || "")))) key("kdash", "Loose link (dashed: either side can exist alone)");
+    if (M.rels.some(r => /^view over\b/i.test(String(r.label || "")))) key("kview", "View over a store");
     key("kinf", "Link worked out from a field name"); legend.append(el("span", "dmhint", "Zoom in to open each table's fields; click a table to see its links."));
+    tipEl.hidden = false; tip(null);
     // Layers: area tiles, area-to-area links (zoomed out), table links, tables, labels that stay readable when zoomed out.
     const gA = sv("g", { class: "dmareas" }), gAL = sv("g", { class: "dmalinks" }), gE = sv("g", { class: "dmedges" }), gT = sv("g", { class: "dmtables" }), gO = sv("g", { class: "dmover" });
     const gTi = sv("g", { class: "dmtitles" }), gL = sv("g", { class: "dmlabels" });
-    world.append(gA, gAL, gE, gL, gT, gTi, gO);
+    // #1399 A picked table's links are lifted above the other links but stay under the tables (gHE), so they show through the faded tables
+    // and never cross the bright ones' fields; their labels, and zoomed right out the tables' names, sit on top of everything (gHL).
+    const gHE = sv("g", { class: "dmhiedges" }), gHL = sv("g", { class: "dmhilabels" });
+    // Labels that must show (a card's own links, and each of two links between the same tables) may have to sit on a table: drawn above the tables.
+    const gLT = sv("g", { class: "dmlabels dmlabtop" });
+    world.append(gA, gAL, gE, gL, gHE, gT, gLT, gTi, gO, gHL);
     const scaled = []; // [element, screen px, kind] re-sized on zoom
     lay.areas.forEach(A => {
       const g = sv("g", { class: "dmarea" + (A.key === "_unlinked" ? " dmunl" : ""), "data-area": A.key, style: "--hue:" + A.hue });
@@ -4382,7 +4436,7 @@ function openDataModel(card) {
     const tables = new Map();
     lay.areas.forEach(A => A.items.forEach(it => {
       const p = lay.pos.get(it.n), e = it.e, cls = "dmt" + (!e.live ? " dmnew" : e.status === "changed" ? " dmchg" : e.status === "linked" ? " dmlinked" : "");
-      const g = sv("g", { class: cls, "data-t": e.name, tabindex: "-1", style: "--hue:" + A.hue });
+      const g = sv("g", { class: cls, "data-t": e.name, tabindex: "0", role: "button", "aria-pressed": "false", "aria-label": e.name + (e.live ? "" : " (proposed)") + ": show its links", style: "--hue:" + A.hue });
       g.append(sv("rect", { x: p.x, y: p.y, width: p.w, height: p.h, rx: 10, class: "dmbox" }));
       g.append(sv("path", { d: "M" + p.x + "," + (p.y + DM_F.head) + "V" + (p.y + 10) + "a10,10 0 0 1 10,-10H" + (p.x + p.w - 10) + "a10,10 0 0 1 10,10V" + (p.y + DM_F.head) + "Z", class: "dmhead" }));
       // Fields (zoomed in).
@@ -4424,20 +4478,27 @@ function openDataModel(card) {
       return tryAt(0, [[0, 0]]) || (must ? tryAt(0, [[0, -22], [0, 22], [w / 2 + 8, 0], [-w / 2 - 8, 0]]) || tryAt(nBoxes, [[0, 0], [0, -22], [0, 22]]) || (rt.mid.concat()) : null); };
     // Links between tables.
     const edges = [], pend = [];
+    // Two or more links between the same tables: each its own route, side by side, so each keeps its own readable label.
+    const pairN = new Map(), pairI = new Map(), pk = r => [r.a, r.b].sort().join("\u0001");
+    M.rels.forEach(r => pairN.set(pk(r), (pairN.get(pk(r)) || 0) + 1));
     M.rels.forEach(r => {
       const p = lay.pos.get(r.a), q = lay.pos.get(r.b); if (!p || !q || r.a === r.b) return;
-      const rt = dmRoute(p, q), prop = /proposed/.test(r.kind), inf = /inferred/.test(r.kind), cross = p.area !== q.area;
-      const g = sv("g", { class: "dme" + (prop ? " dmep" : "") + (inf ? " dmei" : "") + (cross ? " dmex" : ""), "data-a": r.a, "data-b": r.b });
+      const n2 = pairN.get(pk(r)), i2 = pairI.get(pk(r)) || 0; pairI.set(pk(r), i2 + 1);
+      const rt = dmRoute(p, q, n2 > 1 ? (i2 - (n2 - 1) / 2) * 36 : 0), prop = /proposed/.test(r.kind), inf = /inferred/.test(r.kind), cross = p.area !== q.area;
+      // mermaid's ".." (non-identifying) is dashed; "view over" (an analytics view reading a store) is dashed in its own colour.
+      const dash = /\.\./.test(String(r.card || "")), viewOf = /^view over\b/i.test(String(r.label || ""));
+      const g = sv("g", { class: "dme" + (prop ? " dmep" : "") + (inf ? " dmei" : "") + (cross ? " dmex" : "") + (dash ? " dmed" : "") + (viewOf ? " dmev" : ""), "data-a": r.a, "data-b": r.b }); g._r = r; g._rt = rt;
       g.append(sv("path", { d: rt.d, class: "dmline" }));
       const sym = String(r.card || "").match(/^([|}o]{2})(?:--|\.\.)([|{o]{2})$/) || [null, "", ""];
       const feet = sv("g", { class: "dmfeet" }); if (sym[1]) { feet.append(dmFoot(rt.a, rt.ua, sym[1]), dmFoot(rt.b, rt.ub, sym[2])); } g.append(feet);
-      if (r.label) pend.push({ g, rt, r, prop });
+      if (r.label) pend.push({ g, rt, r, prop, dup: n2 > 1 });
       gE.append(g); edges.push(g);
     });
     // The card's own links get their labels placed first.
-    pend.sort((x, y) => y.prop - x.prop).forEach(({ g, rt, r, prop }) => { const text = r.label + (r.cards ? " · #" + r.cards.join(" #") : ""), spot = dmLabelSpot(rt, text, prop);
+    // ...then each of two links between the same tables (#1399), which would otherwise leave the reader guessing which is which.
+    pend.sort((x, y) => y.prop - x.prop || y.dup - x.dup).forEach(({ g, rt, r, prop, dup }) => { const text = r.label + (r.cards ? " · #" + r.cards.join(" #") : ""), spot = dmLabelSpot(rt, text, prop || dup);
       const t = sv("text", { x: spot ? spot[0] : rt.mid[0], y: spot ? spot[1] : rt.mid[1], "text-anchor": "middle", "dominant-baseline": "central", "data-a": r.a, "data-b": r.b }, text);
-      t.classList.add("dmelab"); if (!spot) t.classList.add("dmhide"); if (prop) t.classList.add("dmelp"); gL.append(t); g._lab = t; });
+      t.classList.add("dmelab"); if (!spot) t.classList.add("dmhide"); if (prop) t.classList.add("dmelp"); (prop || dup ? gLT : gL).append(t); g._lab = t; g._text = text; });
     // Zoom-dependent sizes: zoomed-out labels keep a fixed screen size.
     onZoom = k => { scaled.forEach(([t, px, kind, A]) => { let s = px / k; if (kind !== "tname") t.style.display = "";
       if (kind === "area") {
@@ -4458,14 +4519,50 @@ function openDataModel(card) {
       // Zoomed out, labels never sit on each other: area names first, then proposed tables, then the main tables, then link counts.
       if (LV(k) === 0) { const kept = [], rank = ([, , kind, A]) => kind === "area" ? 0 : kind === "tname" ? (A.fresh ? 1 : 2) : 3;
         [...scaled].sort((x, y) => rank(x) - rank(y)).forEach(([t, , kind, A]) => { if (t.style.display === "none") return;
-        const bb = t.getBBox(); if (kind !== "area" && kept.some(o => bb.x < o.x + o.width && o.x < bb.x + bb.width && bb.y < o.y + o.height && o.y < bb.y + bb.height)) t.style.display = "none"; else kept.push(bb); }); } };
-    // Pick a table: it and its neighbours stay bright, the side panel lists its fields and links.
+        const bb = t.getBBox(); if (kind !== "area" && kept.some(o => bb.x < o.x + o.width && o.x < bb.x + bb.width && bb.y < o.y + o.height && o.y < bb.y + bb.height)) t.style.display = "none"; else kept.push(bb); }); }
+      if (curSel && k !== placedK) placeSel(); };
+    // #1399 A picked table's link labels, laid out again for this pick at a readable screen size, clear of the bright tables and of each other.
+    const hiLabs = [];
+    let placedK = 0; // the zoom the labels were laid out for: a plain pan keeps them
+    const placeSel = () => {
+      gHL.textContent = ""; placedK = S.k; if (!curSel) return;
+      const k = S.k, fs = 13 / k, halo = (4 / k).toFixed(2) + "px", pad = 4 / k, taken = [], on = [...z.querySelectorAll(".dmt.dmon")].map(g => g.getAttribute("data-t"));
+      on.forEach(n => { const p = lay.pos.get(n); if (p) taken.push([p.x - pad, p.y - pad, p.x + p.w + pad, p.y + p.h + pad]); });
+      const clash = r => taken.some(o => r[0] < o[2] && o[0] < r[2] && r[1] < o[3] && o[1] < r[3]);
+      // Zoomed right out (areas), the picked table and the tables it links to keep a readable name.
+      // There the link labels would only pile up on each other: they wait for a closer zoom (the side panel lists them), and a name that
+      // would sit on another one is left out (the picked table's first).
+      if (LV(k) === 0) { const names = [];
+        [curSel, ...on.filter(n => n !== curSel)].forEach(n => { const p = lay.pos.get(n); if (!p) return; const s = 12 / k, w = dmW(n, s, 700) + 6 / k, x = p.x + p.w / 2, y = p.y + p.h / 2, r = [x - w / 2, y - s * 0.75, x + w / 2, y + s * 0.75];
+          if (names.some(o => r[0] < o[2] && o[0] < r[2] && r[1] < o[3] && o[1] < r[3])) return; names.push(r);
+          gHL.append(sv("text", { x, y, "text-anchor": "middle", "dominant-baseline": "central", class: "dmhiname" + (n === curSel ? " dmhisel" : ""), style: "font-size:" + s.toFixed(2) + "px;stroke-width:" + halo }, n)); });
+        return; }
+      const labs = [], over = (r, o) => Math.max(0, Math.min(r[2], o[2]) - Math.max(r[0], o[0])) * Math.max(0, Math.min(r[3], o[3]) - Math.max(r[1], o[1]));
+      hiLabs.forEach(({ rt, text, prop }) => {
+        const w = dmW(text, fs, 600) + 8 / k, h = fs * 1.45, cands = [];
+        for (const t of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]) for (const dy of [0, -h, h, -2 * h, 2 * h]) { const [x, y0] = rt.at(t), y = y0 + dy; cands.push([x, y, [x - w / 2, y - h / 2, x + w / 2, y + h / 2]]); }
+        // Clear of the bright tables and the other labels; if a short link has no such spot, the one covering least of a table, never on another label.
+        let best = cands.find(c => !clash(c[2]) && !labs.some(o => over(c[2], o))), cost = Infinity;
+        if (!best) cands.forEach(c => { if (labs.some(o => over(c[2], o))) return; const s = taken.reduce((a, o) => a + over(c[2], o), 0); if (s < cost) { cost = s; best = c; } });
+        best = best || cands[0]; labs.push(best[2]); const spot = best;
+        gHL.append(sv("text", { x: spot[0], y: spot[1], "text-anchor": "middle", "dominant-baseline": "central", class: "dmhilab" + (prop ? " dmelp" : ""), style: "font-size:" + fs.toFixed(2) + "px;stroke-width:" + halo }, text));
+      });
+    };
+    // Pick a table (#1399): it, every link touching it and the tables at their other ends stay bright, the rest fades right back;
+    // the side panel lists its fields and links. select(null) clears.
     select = n => {
-      z.querySelectorAll(".dmon").forEach(x => x.classList.remove("dmon")); z.classList.toggle("sel", !!n);
-      if (!n || !tables.has(n)) { side.hidden = true; z.classList.remove("sel"); return; }
-      const e = M.ents.get(n), A = lay.pos.get(n).area; tables.get(n).classList.add("dmon");
+      if (n && !tables.has(n)) n = null;
+      z.querySelectorAll(".dmon, .dmsel").forEach(x => x.classList.remove("dmon", "dmsel"));
+      tables.forEach(g => g.setAttribute("aria-pressed", "false"));
+      if (gHE.firstChild) edges.forEach(g => gE.append(g)); // back in their first order, so a pick never reshuffles which link sits on which
+      curSel = n; hiLabs.length = 0; z.classList.toggle("sel", !!n);
+      if (!n) { side.hidden = true; gHL.textContent = ""; tip(null); return; }
+      const e = M.ents.get(n), A = lay.pos.get(n).area, me = tables.get(n); me.classList.add("dmon", "dmsel"); me.setAttribute("aria-pressed", "true");
       const links = [];
-      edges.forEach(g => { const a = g.getAttribute("data-a"), b = g.getAttribute("data-b"); if (a !== n && b !== n) return; g.classList.add("dmon"); if (g._lab) g._lab.classList.add("dmon"); const o = a === n ? b : a; tables.get(o) && tables.get(o).classList.add("dmon"); links.push({ o, r: M.rels.find(r => (r.a === a && r.b === b)) || {} }); });
+      edges.forEach(g => { const a = g.getAttribute("data-a"), b = g.getAttribute("data-b"); if (a !== n && b !== n) return; g.classList.add("dmon"); gHE.append(g);
+        const o = a === n ? b : a; tables.get(o) && tables.get(o).classList.add("dmon"); links.push({ o, r: g._r || {} });
+        if (g._text) hiLabs.push({ rt: g._rt, text: g._text, prop: /proposed/.test((g._r || {}).kind) }); });
+      placeSel(); tip(n, links.length);
       side.textContent = "";
       const hd = el("div", "dmsidehd"), x = el("button", "dmsidex", "×"); x.type = "button"; x.setAttribute("aria-label", "Close the table details"); x.addEventListener("click", () => select(null));
       hd.append(el("h3", "", n), x); side.append(hd);
@@ -4477,6 +4574,10 @@ function openDataModel(card) {
       const ul = el("ul", "dmsidel");
       links.sort((p, q) => p.o.localeCompare(q.o)).forEach(({ o, r }) => { const li = el("li"), b = el("button", "", o); b.type = "button"; b.addEventListener("click", () => { goTo(o); }); li.append(b, el("span", /proposed/.test(r.kind) ? "dmsp" : "", " " + (r.label || "") + (/inferred/.test(r.kind) ? " (worked out from this field's name)" : "") + (r.cards ? " · #" + r.cards.join(" #") : ""))); ul.append(li); });
       side.append(ul); side.hidden = false;
+      // The panel (a bottom sheet on a phone) shrinks the diagram: a picked table that ends up out of sight is brought back to the middle.
+      requestAnimationFrame(() => { if (curSel !== n || !z.isConnected) return; const p = lay.pos.get(n), sw = stage.clientWidth, sh = stage.clientHeight, cx = S.x + (p.x + p.w / 2) * S.k, cy = S.y + (p.y + p.h / 2) * S.k;
+        const m = Math.min(60, sw / 5, sh / 5); if (cx >= m && cx <= sw - m && cy >= m && cy <= sh - m) return; S.x = sw / 2 - (p.x + p.w / 2) * S.k;
+        S.y = p.h * S.k > sh - 24 ? 12 - p.y * S.k : sh / 2 - (p.y + p.h / 2) * S.k; apply(); }); // a table taller than the room keeps its name at the top
     };
     const goTo = n => { const p = lay.pos.get(n); if (!p) return; view(p.x - 120, p.y - 120, p.w + 240, p.h + 240, 1.1); select(n); };
     find.onchange = find.onkeydown = e => { if (e.type === "keydown" && e.key !== "Enter") return; const v = find.value.trim(); if (!v) return; const hit = [...M.ents.keys()].find(n => n === v.toUpperCase() || n === v) || [...M.ents.keys()].find(n => n.includes(dmNorm(v))); if (hit) { goTo(hit); find.classList.remove("bad"); } else find.classList.add("bad"); };
