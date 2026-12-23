@@ -61,6 +61,18 @@ the Router then sets `done: true` on that action. When every action is done the 
 view says the card can be archived. The per-card Archive button stays on the tile and in the full view and sends
 `Card #<n>: archive.`
 
+Back-compat (card #1428): a card with no `actions` but a `finalActions` list (older rows) shows that list as its steps, read
+into the same shape: `owner` is who does it, `status: "done"` is `done: true` (`"later"` shows "Later"), `what` and
+`markdown` are the text, `command` is one command, plain strings are titles. **On such a card "action k" counts
+`finalActions`**: the Router sets `done: true` (or `status: "done"`) on `finalActions[k-1]`, never adds an `actions` list.
+When a card has both, `actions` are the steps and `finalActions` show below them, read only (tell the Router in chat).
+
+Steps view and Final tab (card #1428): a **Steps view** button at the top of Final action needed opens every card in that
+column side by side, each card's steps as a metro line (status, kind, who, detail, why, commands with Copy, expect, undo).
+Every card with steps also has a **Final** tab in its full view, drawn by the same code, and opening first in Final action
+needed (its old steps block above the tabs is then left out, so each step has one Done). A stop's tick sends the same
+`Card #<n>: action <k> done.` An action may carry `who` (else `owner`, else "The owner"), `why`, `undo` and `pr`.
+
 Back-compat: a card with no `actions` but an `email` `{ to, subject, body }` (card #1030) shows as one email action.
 With neither, the block says "Steps coming from the Router". There is no send or run button: The owner does each step
 himself, or tells the Router in chat that it may.

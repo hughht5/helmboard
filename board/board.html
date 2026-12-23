@@ -1,4 +1,5 @@
 <title>Helmboard</title>
+<meta name="claude:search" content="A kanban board of work cards moving through columns from backlog to done. Each card opens to a plan, tests and decisions; a steps view lays out every final action as a metro line, one column per card.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
 <style>
@@ -121,6 +122,58 @@ section.you { background: color-mix(in srgb, var(--c) 16%, transparent); }
 .cardarch .archq { font-size: .74rem; }
 .cardarch button:focus-visible { outline: 2px solid var(--run); outline-offset: 1px; }
 .colact { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+/* #1428 Steps view: one column per Final action card, its steps as a metro line. Full screen, scrolls sideways.
+   .finalline is one card's line, shared by the Steps view (#fav) and a card's Final tab (.intab). */
+html.favon { overflow: hidden; } html.favon #hubnav { display: none !important; }
+#fav { position: fixed; inset: 0; z-index: 1001; background: var(--bg); color: var(--fg); display: flex; flex-direction: column; box-sizing: border-box;
+  padding: max(14px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+#fav .favtop { display: flex; align-items: center; gap: 12px; flex: none; }
+#fav h2 { font-family: var(--display); font-size: 1.35rem; font-weight: 600; margin: 0; flex: 1; min-width: 0; }
+#fav .favclose { font-size: .9rem; padding: 8px 14px; min-height: 40px; }
+#fav .favsub { color: var(--muted); font-size: .88rem; margin: 6px 0 12px; flex: none; }
+#fav .favgrid { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min(88vw, 360px), 1fr); gap: 16px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; padding-bottom: 6px; }
+#fav .favcol { overflow-y: auto; min-height: 0; scroll-snap-align: start; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--ship); border-radius: 10px; padding: 14px 14px 18px; }
+.finalline.intab { max-width: 760px; flex: none; display: flex; flex-direction: column; } /* in the pane's flex column: its full height, never squeezed to the pane's */
+:root[data-style="wildstyle"] #fav h2 { background: none; color: var(--fg); -webkit-text-stroke: 0; filter: none; transform: none; }
+/* graffiti and wildstyle keep a light --surface under a light --fg; a column reads dark on it, as their #sheet does */
+:root[data-style="graffiti"] #fav .favcol, :root[data-style="wildstyle"] #fav .favcol { --fg: #17151b; --muted: #4f4a57; --line: #b9b2a5; --run: #0b5cad; --test: #8a5200; --ship: #157046; --stuck: #b1123a; --plan: #6b2fb3; --mail: #0a6b72; --done: #5c5f66; color: var(--fg); }
+.finalline .favcolh { margin: 0; font-size: 1.05rem; font-family: var(--display); font-weight: 600; display: flex; gap: 8px; align-items: baseline; }
+.finalline .favnum { color: color-mix(in srgb, var(--ship) 75%, var(--fg)); flex: none; } /* AA on white and on dark */
+.finalline .favtitle { overflow-wrap: anywhere; }
+.finalline .favcount { font-size: .82rem; color: var(--muted); margin: 4px 0 10px; }
+.finalline .favolder { font-size: .82rem; color: var(--muted); margin: 14px 0 4px; font-style: italic; }
+.finalline ol.favline { list-style: none; margin: 0; padding: 0; position: relative; }
+.finalline ol.favline::before { content: ""; position: absolute; left: 17px; top: 20px; bottom: 20px; width: 6px; border-radius: 3px; background: var(--ship); }
+.finalline ol.favline.old::before { background: var(--done); }
+.finalline ol.favline > li { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 8px 0; }
+.finalline .favstop { width: 40px; height: 40px; border-radius: 50%; border: 5px solid var(--ship); background: var(--surface); color: var(--surface); display: grid; place-items: center; padding: 0; cursor: pointer; z-index: 1; }
+.finalline ol.old .favstop { border-color: var(--done); cursor: default; }
+.finalline .favstop svg { width: 18px; height: 18px; opacity: 0; }
+.finalline .favstop:not(:disabled):hover svg { opacity: .35; color: var(--ship); }
+.finalline .favstop:focus-visible { outline: 3px solid var(--run); outline-offset: 2px; }
+.finalline li.done .favstop { background: var(--ship); border-color: var(--ship); cursor: default; }
+.finalline li.done .favstop svg { opacity: 1; color: var(--surface); }
+.finalline .favbody { border-bottom: 1px solid var(--line); padding-bottom: 12px; display: grid; gap: 6px; min-width: 0; }
+.finalline li:last-child .favbody { border-bottom: 0; }
+.finalline h4 { margin: 8px 0 0; font-size: .98rem; font-weight: 600; overflow-wrap: anywhere; }
+.finalline li.done h4 { color: var(--muted); text-decoration: line-through; }
+.finalline .favtags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.finalline .favtag { font-size: .72rem; font-weight: 600; border-radius: 999px; padding: 1px 8px; border: 1px solid var(--line); white-space: nowrap; }
+.finalline .favtag.todo { color: var(--stuck); border-color: color-mix(in srgb, var(--stuck) 60%, var(--line)); }
+.finalline .favtag.isdone { color: color-mix(in srgb, var(--ship) 75%, var(--fg)); border-color: color-mix(in srgb, var(--ship) 60%, var(--line)); }
+.finalline .favtag.who { color: var(--fg); }
+.finalline .favtext { font-size: .88rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.finalline .favkv { font-size: .85rem; display: flex; gap: 8px; flex-wrap: wrap; }
+.finalline .favkv > span:last-child { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+.finalline .favcode { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.finalline .favcodeh { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 8px; background: color-mix(in srgb, var(--ship) 8%, var(--surface)); }
+.finalline .favcode pre { margin: 0; padding: 8px 10px; overflow: auto; max-height: 320px; background: color-mix(in srgb, var(--fg) 5%, var(--surface)); }
+.finalline .favcode code, #sheet .finalline .favcode code { font-family: ui-monospace, Consolas, monospace; font-size: .8rem; white-space: pre-wrap; overflow-wrap: anywhere; background: none; padding: 0; border: 0; border-radius: 0; color: inherit; }
+.finalline .favexpect { display: grid; gap: 2px; }
+.finalline .favsaid:empty { display: none; }
+.finalline .favtext.muted { color: var(--muted); font-size: .8rem; }
+.finalline .favsaid { font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; }
+@media (max-width: 700px) { #fav .favgrid { grid-auto-columns: 88vw; } #fav h2 { font-size: 1.1rem; } }
 .more.danger { color: var(--stuck); border-color: var(--stuck); font-weight: 600; }
 .colmsg.ok { color: var(--muted); }
 .colmsg.wait { color: var(--fg); } /* #1332: a move sent through the inboxes only; --muted is under 4.5:1 on a tinted column */
@@ -2000,8 +2053,21 @@ function emailBlock(c) {
 const ACT_KINDS = { email: ["Email", "mail"], prod: ["Run in production", "stuck"], switch: ["Flip a setting", "test"], other: ["Other step", "done"] };
 const DONE_SENT = {};
 const sstr = v => Array.isArray(v) ? v.map(String).join(", ") : v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v);
+// #1428: older rows hold their steps in `finalActions` (objects, or plain strings); used when `actions` is empty.
+// Their fields differ from `actions`: `owner` (who), `status` ("todo" / "done" / "later"), `what` and `markdown` (the text),
+// `command` (one string). actList reads both shapes into the `actions` one, so every view shows them the same way.
+const actNorm = a => {
+  const o = { ...a };
+  if (!o.detail && (o.what || o.markdown)) o.detail = [o.what, o.markdown].map(sstr).filter(x => x.trim()).join("\n\n");
+  if (o.commands == null && o.command) o.commands = Array.isArray(o.command) ? o.command : [o.command];
+  if (!o.done && String(o.status || "").trim().toLowerCase() === "done") o.done = true;
+  if (!o.kind) o.kind = o.email ? "email" : o.commands ? "prod" : "other";
+  return o;
+};
+const actList = v => (Array.isArray(v) ? v : []).map(a => typeof a === "string" ? (a.trim() ? { kind: "other", title: a } : null) : a).filter(a => a && typeof a === "object").map(actNorm);
 function actionsOf(c) {
-  let list = Array.isArray(c.actions) ? c.actions.filter(a => a && typeof a === "object") : [];
+  let list = actList(c.actions);
+  if (!list.length) list = actList(c.finalActions);
   if (!list.length && c.email && typeof c.email === "object") list = [{ kind: "email", title: "Email the customer", email: c.email, legacy: true }];
   return list.map(a => ({ ...a, kind: ACT_KINDS[a.kind] ? a.kind : "other" }));
 }
@@ -2060,6 +2126,147 @@ function actionsBlock(c) {
   });
   wrap.append(all); return wrap;
 }
+// #1428 Steps view: every card in Final action needed side by side, one column per card, its steps drawn as a
+// metro line (a stop per step, ticked when done). Opened from the button at the top of the column; closes on its
+// Close button, a click on the backdrop, or Esc. Ticking a stop sends "Card #<n>: action <k> done." through ask(),
+// exactly as the full view's Done button does, so the Router stays the one writer. Every field is text, never HTML.
+// The same renderer, finalLine(), draws a card's "Final" tab in its full view (any card with steps).
+let FAV = null; const FAV_SAID = {}, FAV_BUSY = new Set();
+const favWho = a => sstr(a.who || a.by || a.owner) || "The owner";
+const favCmds = a => (Array.isArray(a.commands) ? a.commands : a.commands ? [a.commands] : []).map(sstr).filter(x => x.trim());
+const favKv = (box, label, v) => { if (!sstr(v).trim()) return; const r = el("div", "favkv"); r.append(el("span", "ek", label), el("span", "", sstr(v))); box.append(r); };
+function favCards() {
+  return (LAST || []).filter(c => (PENDING[c.id] ? PENDING[c.id].to : colOf(c)) === FINAL)
+    .sort((a, b) => (Number(a.n) || 0) - (Number(b.n) || 0) || String(a.id).localeCompare(String(b.id)));
+}
+function favCode(box, label, text) {
+  const wrap = el("div", "favcode"), top = el("div", "favcodeh"), pre = el("pre"), code = el("code", "", text);
+  pre.tabIndex = 0; pre.setAttribute("aria-label", label); // a long command scrolls: reachable by keyboard in every browser
+  const b = el("button", "linkbtn", "Copy"); b.type = "button"; b.setAttribute("aria-label", "Copy " + label.toLowerCase());
+  b.addEventListener("click", () => copyText(text, code, b));
+  top.append(el("span", "ek", label), b); pre.append(code); wrap.append(top, pre); box.append(wrap);
+}
+// inTab: drawn in the card's Final tab (stop ids differ from the Steps view's, so each view puts focus back on its own).
+function favStep(c, a, k, total, extra, inTab) {
+  const num = "#" + (c.n ?? c.id), done = extra ? !!a.done : isDone(c, a, k), [word, tone] = ACT_KINDS[a.kind];
+  const li = el("li", done ? "done" : ""); li.dataset.k = (extra ? "f" : "") + k;
+  const stop = el("button", "favstop"); stop.type = "button"; stop.id = (inTab ? "ft-" : "fv-") + c.id + "-" + (extra ? "f" : "") + k;
+  stop.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+  const key = c.id + "/" + (extra ? "f" : "") + k, said = el("div", "hint favsaid", FAV_SAID[key] || ""); said.setAttribute("role", "status");
+  const label = "step " + (k + 1) + " of " + total + " on " + num;
+  if (extra) { stop.disabled = true; stop.setAttribute("aria-label", (done ? "Done: " : "To do: ") + label + " (older list: tell the Router in chat)"); }
+  else {
+    stop.setAttribute("aria-label", done ? "Done: " + label : "Mark " + label + " done");
+    stop.setAttribute("aria-pressed", String(done)); stop.disabled = done || FAV_BUSY.has(key);
+    stop.addEventListener("click", async () => {
+      if (FAV_BUSY.has(key) || isDone(c, a, k)) return; FAV_BUSY.add(key); stop.disabled = true; FAV_SAID[key] = "Sending…";
+      try { await ask(c, "action " + (k + 1) + " done.", said, null, "action"); } finally { FAV_BUSY.delete(key); }
+      // `said` may be detached by a redraw while ask() waited: its text is still the result, and the redraw below draws fresh nodes.
+      if (said.textContent.startsWith("Sent")) { DONE_SENT[c.id + "/" + k] = 1; said.textContent = "Sent to the Router: “Card " + num + ": action " + (k + 1) + " done.”" + via(said); }
+      FAV_SAID[key] = said.textContent;
+      const wasHere = document.activeElement === stop || document.activeElement === document.body;
+      finalsRedraw(true);
+      if (wasHere) {
+        const root = inTab ? $("sheet") : FAV, me = root && document.getElementById(stop.id);
+        const next = root && ((me && !me.disabled && me) || [...root.querySelectorAll('.favcol[data-id="' + CSS.escape(String(c.id)) + '"] .favstop')].find(b => !b.disabled));
+        const fall = inTab ? $("tab-final") : FAV && FAV.querySelector(".favclose");
+        (next || fall || { focus() {} }).focus({ preventScroll: true });
+      }
+    });
+  }
+  const t = sstr(a.title).trim(), numbered = /^([0-9]+|[A-Za-z])[.)][ ]/.test(t); // "1. Forward…" / "A. Branch…" keep their own label
+  const body = el("div", "favbody"), h = el("h4", "", numbered ? t : (k + 1) + ". " + (t || word));
+  const tags = el("div", "favtags"), kt = el("span", "achip", word); kt.style.setProperty("--k", "var(--" + tone + ")");
+  const later = !done && String(a.status || "").trim().toLowerCase() === "later";
+  tags.append(el("span", "favtag " + (done ? "isdone" : "todo"), done ? "Done" : later ? "Later" : "To do"), kt, el("span", "favtag who", "Who: " + favWho(a)), el("span", "favtag", num));
+  body.append(h, tags);
+  if (a.detail) body.append(el("div", "favtext", sstr(a.detail)));
+  favKv(body, "Why", a.why);
+  if (a.explain) explainBlock(body, a.explain);
+  if (a.kind === "email" && a.email && typeof a.email === "object") {
+    [["To", a.email.to], ["Subject", a.email.subject], ["Body", a.email.body]].forEach(([k2, v]) => { const t = sstr(v); if (t) favCode(body, k2, t); });
+  }
+  if (a.kind === "email" && a.email && (sstr(a.email.to) || sstr(a.email.subject) || sstr(a.email.body))) body.append(el("div", "favtext muted", "The owner sends this himself. To have the Router send it, tell the Router in chat."));
+  if (a.kind === "switch") { favKv(body, "Setting", a.setting); favKv(body, "Where", a.where); favKv(body, "Undo", a.undo); }
+  const cmds = favCmds(a); cmds.forEach((cmd, i) => favCode(body, cmds.length > 1 ? "Run " + (i + 1) : "Run", cmd));
+  if (a.expect || a.see) { const x = el("div", "favexpect"); x.append(el("span", "ek", "What you should see"), el("div", "favtext", sstr(a.expect || a.see))); body.append(x); }
+  if (a.kind !== "switch") favKv(body, "Undo", a.undo);
+  favKv(body, "PR", a.pr);
+  favKv(body, "Note", a.doneNote);
+  body.append(said); li.append(stop, body); return li;
+}
+// One card's steps as a metro line. head: show the card's number and title above it (the Steps view's columns).
+function finalLine(c, head) {
+  const acts = actionsOf(c), num = "#" + (c.n ?? c.id), sec = el("div", "favcol finalline" + (head ? "" : " intab"));
+  sec.dataset.id = c.id;
+  const older = actList(c.actions).length ? actList(c.finalActions).map(a => ({ ...a, kind: ACT_KINDS[a.kind] ? a.kind : "other" })) : [];
+  if (head) { const h = el("h3", "favcolh"); h.append(el("span", "favnum", num), el("span", "favtitle", sstr(c.title) || "Untitled")); sec.append(h); }
+  const left = acts.filter((a, k) => !isDone(c, a, k)).length;
+  sec.append(el("div", "favcount", acts.length ? (left ? left + " of " + acts.length + " to do" : "All " + acts.length + " done. Archive the card when you're ready.") : "Steps coming from the Router"));
+  // "Why run this": the card's own `why`, as the full view's Final action block showed it.
+  { const w = c.why, text = Array.isArray(w) ? w.map(x => "- " + sstr(x).replace(/^\s*[-*•]\s+/, "")).join("\n") : sstr(w);
+    if (text.trim()) { const x = el("div", "qexplain whyrun"); x.append(el("div", "xh", "Why run this"), bulleted("nt", text)); sec.append(x); } }
+  if (acts.length) { const ol = el("ol", "favline"); acts.forEach((a, k) => ol.append(favStep(c, a, k, acts.length, false, !head))); sec.append(ol); }
+  if (older.length) {
+    sec.append(el("div", "favolder", "Older list (finalActions): tell the Router in chat when one is done."));
+    const ol = el("ol", "favline old"); older.forEach((a, k) => ol.append(favStep(c, a, k, older.length, true, !head))); sec.append(ol);
+  }
+  return sec;
+}
+// Redraws the Steps view. Unforced (a snapshot), it skips when no Final card changed, so a selection or a focused
+// Copy button survives unrelated updates. Focus goes back to the same card's same stop, found by id, never by position.
+function favDraw(force) {
+  if (!FAV) return;
+  const grid = FAV.querySelector(".favgrid"), cards = favCards(), sig = JSON.stringify(cards);
+  if (!force && sig === FAV._sig) return; FAV._sig = sig;
+  const a = document.activeElement, keepId = a && FAV.contains(a) && a.id ? a.id : "";
+  const sx = grid.scrollLeft, sy = {}; [...grid.children].forEach(x => { if (x.dataset.id) sy[x.dataset.id] = x.scrollTop; });
+  grid.replaceChildren(...(cards.length ? cards.map(c => finalLine(c, true)) : [el("p", "empty", "No cards in Final action needed.")]));
+  FAV.querySelector(".favsub").textContent = cards.length + (cards.length === 1 ? " card" : " cards") + " in Final action needed. Tick a stop when you've done that step: it tells the Router, which records it.";
+  grid.scrollLeft = sx; [...grid.children].forEach(x => { if (sy[x.dataset.id]) x.scrollTop = sy[x.dataset.id]; });
+  if (keepId) { const b = document.getElementById(keepId); (b && FAV.contains(b) && !b.disabled ? b : FAV.querySelector(".favclose")).focus({ preventScroll: true }); }
+}
+// After a tick: redraw the Steps view and, if it is open on the Final tab, the card's full view (keeping scroll and focus).
+function finalsRedraw(force) { favDraw(force); if (V && V.tab === "final" && $("sheet")) keepState(V, drawPane); }
+const hasFinals = c => actionsOf(c).length > 0 || actList(c.finalActions).length > 0;
+function favOpen(from) {
+  if (FAV) return;
+  const v = el("div"); v.id = "fav"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-labelledby", "favh");
+  const top = el("div", "favtop"), h = el("h2", "", "Final actions: every step"); h.id = "favh";
+  const x = el("button", "more favclose", "Close"); x.type = "button"; x.setAttribute("aria-label", "Close the steps view");
+  top.append(h, x); v.append(top, el("p", "favsub"), el("div", "favgrid"));
+  x.addEventListener("click", favClose);
+  v.addEventListener("click", e => { if (e.target === v) favClose(); });
+  // #1139: fetch the card's anchor as soon as its column is pointed at or focused, so a tick's sendToClaude is not late.
+  ["pointerover", "focusin"].forEach(t => v.addEventListener(t, e => {
+    const col = e.target && e.target.closest && e.target.closest(".favcol[data-id]"); if (!col) return;
+    const c = (LAST || []).find(x => x.id === col.dataset.id); if (c) preAnchor(askAt(c));
+  }));
+  v._from = from || null; FAV = v; document.body.append(v); document.documentElement.classList.add("favon");
+  favDraw(true); x.focus();
+}
+function favClose() {
+  if (!FAV) return; const from = FAV._from; FAV.remove(); FAV = null; document.documentElement.classList.remove("favon");
+  if (from && from.isConnected) from.focus();
+}
+// Esc and Tab while the view is open; runs before the board's own keys (search "/", arrows), which must not fire under it.
+window.addEventListener("keydown", e => {
+  if (!FAV) return;
+  if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); favClose(); return; }
+  if (e.key === "Tab") {
+    const f = [...FAV.querySelectorAll("button:not(:disabled), a[href], pre")].filter(x => x.getClientRects().length);
+    if (f.length) { const at = document.activeElement, first = f[0], last = f[f.length - 1];
+      if (!FAV.contains(at)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && at === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); } }
+    e.stopImmediatePropagation(); return;
+  }
+  if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+    const g = FAV.querySelector(".favgrid"), col = g.firstElementChild;
+    if (col && !(e.target && e.target.closest && e.target.closest("pre"))) { e.preventDefault(); g.scrollBy({ left: (e.key === "ArrowRight" ? 1 : -1) * (col.offsetWidth + 16), behavior: "smooth" }); }
+  }
+  e.stopImmediatePropagation();
+}, true);
 let CM = null;
 // #1139: claude.ai only accepts sendToClaude from the viewer's own recent click. The old ask() awaited
 // canSendToClaude() and anchorFor() first, two round trips to the host, so the send left the click late
@@ -2769,7 +2976,7 @@ function drawHistory(p) {
   }
   if (!p.children.length) prose(p, V.loaded ? "No history yet." : "Loading…");
 }
-const PANES = { test: drawTest, needs: drawNeeds, plan: drawPlan, history: drawHistory, details: p => factsBlock(p, V.c, V.f) };
+const PANES = { test: drawTest, needs: drawNeeds, plan: drawPlan, history: drawHistory, details: p => factsBlock(p, V.c, V.f), final: p => p.append(finalLine(V.c, false)) };
 // Draw part of the open card; if it throws, say so in the pane rather than leave it half drawn (card #1108).
 function safeDraw(v, fn) {
   try { fn(); } catch (e) {
@@ -2827,7 +3034,7 @@ function drawFacts() {
     idle(); links.append(wrap);
   }
   if (links.children.length) box.append(links);
-  if (c.column === FINAL) box.append(actionsBlock(c));
+  if (c.column === FINAL && !hasFinals(c)) box.append(actionsBlock(c)); // #1428 a card with steps shows them in its Final tab (one Done per step)
 }
 // ---- Plan tab (the picture-first layout) and the pieces it shares ----
 const arr = v => Array.isArray(v) ? v : [];
@@ -3682,7 +3889,8 @@ function openCard(c, wantTab, wantGroup) {
   tabs.setAttribute("role", "tablist"); pane.setAttribute("role", "tabpanel");
   const names = [["test", "Test"], ["plan", "Plan"], ["history", "History"], ["details", "Details"]];
   if (c.column === "Blocked") names.unshift(["needs", "What it needs"]);
-  let first = ["Human test", "Deploy complete"].includes(c.column) ? "test" : c.column === "Blocked" ? "needs" : "plan";
+  if (hasFinals(c)) names.push(["final", "Final"]); // #1428 the card's final steps as a metro line
+  let first = ["Human test", "Deploy complete"].includes(c.column) ? "test" : c.column === "Blocked" ? "needs" : c.column === FINAL && hasFinals(c) ? "final" : "plan";
   if (wantTab && names.some(x => x[0] === wantTab)) first = wantTab;
   const wantG = first === "test" ? wantGroup || null : null;
   const v = V = { c, f: {}, loaded: !DB, rev: {}, cur: null, shot: 0, tab: first, facts, tabs, pane, qbox: el("div", "qbox"), agentsEl: el("div", "agents"), qSent: {}, qOpen: {}, touched: 0, saveMsg: "", wantGroup: wantG };
@@ -3853,6 +4061,12 @@ for (const name in boxes) {
   });
 }
 
+// #1428: "Steps view" at the top of Final action needed opens every card's steps side by side (favOpen).
+{
+  const b0 = boxes[FINAL], act = el("div", "colact favact"), b = el("button", "more", "Steps view");
+  b.type = "button"; b.id = "steps-view"; b.title = "Every card's final steps, one column each"; b.setAttribute("aria-haspopup", "dialog");
+  b.addEventListener("click", () => favOpen(b)); act.append(b); b0.msg.before(act);
+}
 // Archive all, on the Deploy complete column: asks first, then sends the Router one message naming the cards shown.
 const SHOWN = {};
 {
@@ -3997,6 +4211,7 @@ function render(cards) {
     boxes[name].box.replaceChildren(...(by[name].length ? list() : [el("p", "empty", total[name] ? "No matches." : EMPTY[name] || "Empty.")]));
   }
   drawChips(cards); navCounts(cards);
+  if (FAV) favDraw(); // #1428 the steps view follows the live rows
   return shown;
 }
 let stampNow = null;
