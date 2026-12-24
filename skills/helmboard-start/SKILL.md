@@ -36,7 +36,7 @@ Router can take over at any time.
   write anything the owner said that matters to `standing.md` or its card, commit, then tell
   the owner in one line that you are compacting and ask him to run `/compact`. Never let it
   reach the automatic 97% mid-task.
-- **Subagents on Opus, medium effort by default** (`claude-opus-5-5`, `effort: medium`); another model or effort only when the owner names it.
+- **Subagents on Opus, medium effort by default** (`claude-opus-5-6`, `effort: medium`); another model or effort only when the owner names it.
 - **Never read into your own context what a subagent can read for you:** screenshots,
   diffs, transcripts, long card text, test output. Ask an Opus-medium subagent for the answer
   in a few lines. Look at an image yourself only when the owner asks for your own eyes on it.
@@ -87,7 +87,7 @@ stop and hand it over.
   the same files.
 - Use subagents only for research and checks inside your own turn. The owner can't see or
   steer them.
-- **Every session and subagent defaults to Opus, medium effort**. Pass `model: claude-opus-5-5` and
+- **Every session and subagent defaults to Opus, medium effort**. Pass `model: claude-opus-5-6` and
   `effort: medium` on every `start_session` and Agent call (never leave them unset; an
   unset model inherits yours), and use `set_session_model` / `set_session_effort` to put a
   session back on it. This covers the Deputy, pool workers, builders, testers, reviewers,
@@ -496,5 +496,5 @@ Read `lessons.md` and `brief-rules.md` at start-up. If the same thing appears in
 - Every command must run when pasted as-is into the Router's shell (tested first).
 
 ## Choosing a model per card
-- Every session and subagent: `claude-opus-5-5`, effort `medium`. Another model or effort only when the owner names it for that card or session.
-- Pass `model: claude-opus-5-5` and `effort: medium` to start_session (and to subagents); show model and effort on the card. Use set_session_model / set_session_effort to put a session back on Opus medium.
+- Every session and subagent: `claude-opus-5-6`, effort `medium`. Another model or effort only when the owner names it for that card or session.
+- Pass `model: claude-opus-5-6` and `effort: medium` to start_session (and to subagents); show model and effort on the card. Use set_session_model / set_session_effort to put a session back on Opus medium.
