@@ -34,11 +34,11 @@ Two modes:
 ## (b) Read its tests and CI
 
 - **`board/lane/README.md`, step 4 ("Wait for the PR's checks").**
-  - Today: the lane waits for the PR's CI checks. A red check that is the card's own means `held`.
+  - Today: the lane waits for the PR's CI checks. A red check that is the card's own means `sent back`.
   - GitLab: `glab ci status` (add `--live` to wait) or `glab mr view <n>`.
-  - Local-only: run the card's tests and the full test list yourself, and record the exit code. Red means `held`.
+  - Local-only: run the card's tests and the full test list yourself, and record the exit code. Red means `sent back`.
 - **Same file, step 5, and the sections "Merge the next card once production is live" and "Prepare the next card during the deploy".**
-  - Today: watch the Deploy workflow to the end, and its "Deploy to Cloud Run" step. Cancel a queued run with `gh run cancel`. The `deploy-main` concurrency group is a GitHub Actions setting.
+  - Today: watch the Deploy workflow to the end, and its production deploy step. Cancel a queued run with `gh run cancel`. If your deploys queue one at a time, that is a GitHub Actions concurrency setting.
   - GitLab: watch the pipeline (`glab ci status`, `glab ci view`). Cancel with `glab ci cancel`. Use `resource_group` in `.gitlab-ci.yml` for the one-at-a-time rule.
   - Local-only: there is no deploy run. Skip these sections, or replace "deploy" with the user's own local deploy script, if any. What the user wants here is unclear: ask.
 - **`SKILL.md`: the "All the way" bullet, and "A session's report is not proof. Check the diff, PR and CI yourself".**
@@ -66,7 +66,7 @@ Two modes:
   - Local-only: the `git push` rules no longer matter. The risk is now a local merge, so consider rules for `git merge` while on `main`, and `git branch -f main`. The hook matches text only (the file says so), so test any rule. This is my suggestion, not something the hook does today.
   - Reword the deny message ("merge a pull request or push to main") to match.
 - **`SKILL.md`, "Shipping" ("The block", and the "Work reaches `main`" bullet) and `board/lane/board-queue.md`** (the board-page lane: "rebases onto the latest `main` ... merges its branch into `main`"). Same swaps. `board-queue.md` mentions no remote or PR; whether the board folder's own repo pushes anywhere is unclear: check its remote.
-- **Deploy.** "Deploy by the repo's own script or CI job" (`SKILL.md`), and the Cloud Run, `runTests.ts`, vault index and changelog lines in `lane/README.md` step 2, are examples from one repo. They are not GitHub-specific. Keep or remove to suit the user's repo.
+- **Deploy.** "Deploy by the repo's own script or CI job" (`SKILL.md`), and the version, shared list and changelog lines in `lane/README.md` step 2, are examples from one repo. They are not GitHub-specific. Keep or remove to suit the user's repo.
 - **Queue line format** (`lane/README.md`: `- [state] #<card> | PR <n> | branch <name> | ...`). GitLab: `MR <n>`. Local-only: drop it. `hooks/router-cards-check.js` appears to read only the state and card number, not the PR. Re-check after editing.
 
 ## (d) Link issues
@@ -84,7 +84,7 @@ Two modes:
   - GitLab: install `glab` (check the winget id) and ask the user to run `glab auth login` themselves.
   - Local-only: skip the CLI. Helmboard itself still comes from GitHub: use the zip.
   - Never enter a token or sign in for the user.
-- **`README.md`, Requirements** ("GitHub's `gh` signed in"). Change to match.
+- **`README.md`, "What you need"** ("GitHub's `gh` signed in") and `TUTORIAL.md`, steps 1, 2 and 6 (`gh auth login`, `gh repo create`, `git pull`). Change to match.
 - **Branch name.** Several places say `main`. If the user's default branch differs, change the lane, the hook and the prompts. (The hook already also blocks `master` pushes.)
 - **Other prompts** (`lessons.md`, `standing.md`, `handover.md`): I found no `gh`, GitHub or PR text there. Search again after editing.
 - **Search to finish:** `grep -rniE 'gh |github|pull|\bPR\b|origin|CI\b|push|issue|Closes' ~/.claude/skills ~/.claude/hooks ~/helmboard`.

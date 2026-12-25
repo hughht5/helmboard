@@ -12,6 +12,8 @@
 
 <p align="center">
   <a href="#install">Install</a> ·
+  <a href="TUTORIAL.md">Tutorial</a> ·
+  <a href="MY-SETUP.md">My setup</a> ·
   <a href="#features">Features</a> ·
   <a href="#see-it-in-the-app">Screenshots</a> ·
   <a href="#faq">FAQ</a>
@@ -136,6 +138,8 @@ Missing something? Ask Claude: "Check I have everything Helmboard needs and fix 
 
 Handy phrases: "what's next?", "ship it", "take it all the way".
 
+**New here?** The [tutorial](TUTORIAL.md) takes you from nothing to your first shipped card. [My setup](MY-SETUP.md) shows how a board that's used all day is set up.
+
 ## How it works
 
 ```mermaid
@@ -156,11 +160,11 @@ flowchart LR
 
 ### A Deputy on a second account
 
-If your Router's account is running low on usage, run `/helmboard-deputy` in a session on a second Claude account on the same machine. You then talk to the Deputy day to day: it plans, writes briefs, builds and tests, using the second account's usage. The Router stays in charge: it still writes every card, runs the merge lanes and ships.
+To split the work across two accounts, run `/helmboard-deputy` in a session on a second Claude account on the same machine. You then talk to the Deputy day to day: it plans, writes briefs, builds and tests on the second account. The Router stays in charge: it still writes every card, runs the merge lanes and ships.
 
-- **Ten pool workers.** The app only lets a session start other sessions on your own turn, not on a turn another session's message started. So the Deputy starts ten idle worker sessions while you're talking to it, and later hands each card to a free worker by message.
+- **A pool of workers.** The Deputy starts a set of worker sessions ahead of time, and hands each card to a free one by message.
 - **A clean worker per card.** Before each new card, the Deputy saves the worker's history to `~/helmboard/transcripts/` (`board/tools/deputy-archive.mjs`, kept out of git), clears it and renames it after the card.
-- **Short messages to the Router.** The Deputy sends it fixed-shape lines (`NEW CARD`, `UPDATE`, `NOTE`), so the Router's account spends little. Shipping and standing rules still need your own words to the Router.
+- **Short messages to the Router.** The Deputy sends it fixed-shape lines (`NEW CARD`, `UPDATE`, `NOTE`), so they stay short and clear. Shipping and standing rules still need your own words to the Router.
 
 ## Make it yours
 
@@ -191,9 +195,9 @@ Everything is changed by asking. Tell the Router what you want and it edits the 
 
 **Something looks stuck or wrong.** Ask: "Router, what's stuck and why?" or "The board looks out of date, fix it."
 
-**Can I run more than one Router, or keep projects apart?** Yes. Ask: "Set up a separate Router for my side project."
+**Can I run more than one Router, or keep projects apart?** One Router runs at a time. It keeps projects apart on one board: each repo has its own cards, filter and merge lane.
 
-**What does it cost?** Each card is its own session. The Router uses cheap models for routine work and your own model for code and plans. Ask: "What have my cards cost so far?"
+**What does it cost?** Each card is its own session. Every session uses Opus at medium effort unless you name another model. Ask: "What have my cards cost so far?"
 
 **How do I update or remove it?** Ask: "Update Helmboard to the latest version" or "Remove Helmboard cleanly."
 
@@ -202,11 +206,11 @@ Everything is changed by asking. Tell the Router what you want and it edits the 
 <details>
 <summary>How it works under the hood</summary>
 
-- Skills: `helmboard-start` (the Router) and `tell-helmboard` (hand-off from other sessions), in `skills/`. The plugin manifest is in `.claude-plugin/`.
+- Skills: `helmboard-start` (the Router), `tell-helmboard` (hand-off from other sessions) and `helmboard-deputy` (a second account), in `skills/`. The plugin manifest is in `.claude-plugin/`.
 - Board: `board/board.html`, published as a private artifact. Cards are kept in your board folder (`~/helmboard`), which is a git repo.
 - Rules: `board/brief-rules.md` goes into every session the Router starts.
 - Merge lanes: one session per repo ships approved cards one at a time.
-- Hooks (`hooks/`, registered by `hooks/hooks.json`): stop non-lane sessions merging to `main`, keep cards and lane queues consistent, restore the Router's context after a compaction, and refuse launching a browser from the shell. They only act in the Router's own session.
+- Hooks (`hooks/`, registered by `hooks/hooks.json`): stop non-lane sessions merging to `main`, keep cards and lane queues consistent, restore the Router's context after a compaction, and refuse launching a browser from the shell. The merge guard covers the Router and the sessions it starts, the browser block covers every Claude Code session on your computer, and the other two act only in the Router's session.
 
 </details>
 

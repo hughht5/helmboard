@@ -1,3 +1,15 @@
 .dbread/
 lab/
 *.lock
+# Private or temporary: never committed, even to a private repo
+transcripts/
+inbox/
+busy-sessions.json
+timers/*.alive
+.env*
+*.token
+*token*.json
+*token*.txt
+*cookies*.json
+*.pem
+node_modules/
