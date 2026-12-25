@@ -12,7 +12,7 @@ process.stdin.on("data", d => (raw += d));
 process.stdin.on("end", () => {
   let cmd = "", guard;
   try { cmd = String((JSON.parse(raw).tool_input || {}).command || ""); } catch (e) { process.exit(0); }
-  try { guard = JSON.parse(fs.readFileSync("~/helmboard/lane/guard.json", "utf8")); } catch (e) { process.exit(0); }
+  try { guard = JSON.parse(fs.readFileSync(require("./config").file("lane/guard.json"), "utf8")); } catch (e) { process.exit(0); }
   const me = process.env.CLAUDE_CODE_HOST_SESSION_ID || "";
   const family = new Set([guard.router, ...(guard.family || [])].filter(Boolean));
   const lanes = new Set(guard.lanes || []);

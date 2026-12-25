@@ -23,19 +23,19 @@ adds `re-queued after send-back` in the note. The old line's state becomes `was 
 1. Mark it `shipping`. `git fetch origin`. In the lane's own worktree, check out the card's
    branch and rebase it onto `origin/main`. Keep main's lines; re-apply the card's.
 2. Settle the shared things, which only the lane touches: the release version (the next
-   one after main's), the changelog's top entry, the vault index line, the deploy test
-   list and `runTests.ts` entries. Wire any new `test:*` script the way main's guard wants.
+   one after main's), the changelog's top entry and any
+   list that every card adds to (an index, a list of tests).
 3. `git range-diff` old against new: the card's own product changes must be unchanged. If a
    conflict needs a judgement about behaviour, mark the card `sent back: <why>`, tell the
    Router, and go on to the next card. Never guess.
-4. Build and typecheck in WSL (your-app: commit and test in WSL, never Windows; never --no-verify).
+4. Build and typecheck the way the repo says (never --no-verify).
    Do NOT rerun the full unit list locally: the card's session ran it and
    GitHub runs it on the PR, in parallel. Push the branch (`--force-with-lease`).
    Wait for the PR's checks; they are the test gate. A failed test or a red check that is the card's own: `sent back:
    <test or check, run link>`, then the next card. A known red that the Router has listed at
    the top of the queue file is not a reason to send back.
-   Before merging: if the card touches `server/`, `souls/`, `packages/shared-types/` or `frontends/`, confirm
-   `server/package.json` carries a version above main's. Without it `check-version` fails the Deploy red (#1076).
+   Before merging: if the repo keeps a release version and the card touches its code, confirm
+   the branch carries a version above main's.
 5. Merge the PR (a merge commit, as the repo does). Mark it `merged <sha>`. Watch the
    Deploy workflow on that commit to the end. Green: mark it `live` and tell the Router.
    Red: follow "When a deploy or smoke test fails" below.
@@ -60,7 +60,7 @@ adds it again at the bottom of the queue. The lane never waits for it: it takes 
 2. Revert the broken card's merge on main with a revert commit through a PR, so main matches
    what is live. Never force-push main. Revert only that card: a next card already merged stays,
    and its cancelled deploy runs again after the revert. If the deploy failed before the
-   "Deploy to Cloud Run" step, nothing reached production, but still revert so main matches live.
+   "Deploy" step, nothing reached production, but still revert so main matches live.
 3. Wait until the revert's deploy is live (or main is green again, when nothing was deployed).
 4. Say which kind of failure it is, with evidence. Run the smoke test (or the failed step) again
    on main without the card. You may rerun a flaky smoke test once before this.
@@ -89,9 +89,9 @@ combined run fails, the lane drops the card that caused it, marks it `sent back:
 
 ## Merge the next card once production is live
 
-Don't wait for the post-deploy smoke test. When the Deploy run's "Deploy to Cloud Run" step has
+Don't wait for the post-deploy smoke test. When the Deploy run's "Deploy" step has
 succeeded, start the next card: rebase, tests, merge. Its deploy then waits in line behind the
-running one (concurrency group deploy-main).
+running one.
 
 Guard: watch the running smoke test until it ends. If it fails, follow "When a deploy or smoke
 test fails" above: the queue stops only for a shared fault.
@@ -101,5 +101,5 @@ Only one card may be merged-but-not-deployed at a time.
 
 While a deploy runs, take the next card in the queue: rebase it onto the merged main, push the
 branch, and let its PR checks run. Do not merge it. Merge it the moment the running deploy's
-"Deploy to Cloud Run" step succeeds and its checks are green. If main moves again before then
+"Deploy" step succeeds and its checks are green. If main moves again before then
 (a revert by the smoke guard), rebase again first.

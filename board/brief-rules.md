@@ -23,9 +23,9 @@ is here because something went wrong once. Add a line the same day a new thing g
   stack, follow `locks/README.md` in the `helmboard` folder: take the lock, put the
   state back, release it. List your stack's ports in `locks/ports.md`.
 - Never pick a release version number yourself. Version numbers, the changelog's top
-  entry and the vault index are settled at merge time by whichever card merges next.
+  entry and any shared index are settled at merge time by whichever card merges next.
   Exception (Router, 2 Dec 2026): if the pre-commit hook refuses a commit until the version
-  is bumped, run the repo's own bump (package-bump, patch) as a placeholder and say so in
+  is bumped, run the repo's own bump as a placeholder and say so in
   your report. That is not picking the release number: the merge lane replaces it at merge.
 - Prove a change by running it, not by reading the diff. A test that didn't run is a fail.
 - Don't weaken, skip or delete a test to get green.
@@ -69,7 +69,7 @@ Ask the Router, never the owner. The Router answers for him within his standing 
    - **[verified]** with the proof (command + output, test run, CI/deploy run link, screenshot path);
    - **[tester]** when it rests on the independent tester's report;
    - **[guess]** when you haven't checked it. A guess is never written as fact.
-   Example of what this prevents: "customers can find them in search" (#191) was a guess stated as fact.
+   Example of what this prevents: "the list saves on every phone", written before anybody had tried a phone.
 2. **"How I know" line.** Every report that moves a card (to Human test, Ship it, Done) ends with one line: what was actually run, where (stack/port, dataset, CI or deploy run id) and when. The Router copies it to the card's status.
 - A session once trimmed test output to the last lines and missed a failure. Always record exit codes, never judge a test run from trimmed output.
 - UI changes: grep the e2e specs for any that touch the UI you change, and update and run them before the PR.
@@ -79,13 +79,12 @@ Ask the Router, never the owner. The Router answers for him within his standing 
 - Every Final action carries an `explain` field: 'what this code does' bullets (reads/writes what, where, what it touches, safe to re-run?).
 - Every card question carries an `explain` field: 'what this is about' in plain bullets (what the card is, what's settled, what the choice really is, my pick).
 - Every Final action card carries a card-level `why` field: why the owner should run it, what happens if he doesn't.
-- Model per card: Opus for planning, complex or risky builds (security, forecasts, cross-cutting UI) and critics; Sonnet for clear contained builds; testers and critics always Opus or above; Haiku for read-only checks, status lookups and log reading. Fable only when the owner names it. Set it at start_session (`model`) and show it on the card.
-- Human test hand-over: The board Test tab reads card `logins`, `stack`, `pr` and detail/full `steps` [{text, pass}] and `proof`. Fill those, not just `next` (19 Nov: #80/#180/#182 showed empty).
-- Plan review: The board Plan tab shows card `status` (as 'The card's own words') and `next`, not detail/full. Put the plan itself in `status` (20 Nov: #1070 plan was invisible).
+- Human test hand-over: The board Test tab reads card `logins`, `stack`, `pr` and detail/full `steps` [{text, pass}] and `proof`. Fill those, not just `next`.
+- Plan review: The board Plan tab shows card `status` (as 'The card's own words') and `next`, not detail/full. Put the plan itself in `status`.
 - **Plans are visual**. Every plan goes in `cards/<n>/detail/full` as `plan.widgets` (plan-fields.md): 4-8 widgets picked by card kind. Lead with a goal line and any decision; then at least one picture, i.e. a Today/After `picture`, a `diagram` (mermaid flow), `metrics` tiles, a `table` or a `chart`, or before/after `image` assets for UI. Then ships/risks/doneWhen. Long text goes only in `folds`. Keep `status` to 3-5 short bullets. Every planning brief says this.
   **Plan format:** `plan` is always an object, never a markdown string. Use `{"widgets":[{"type":"goal","text":"..."},{"type":"diagram","mermaid":"flowchart LR; A-->B"},{"type":"folds","folds":[{"title":"Detail","markdown":"..."}]}]}` (or the older `{"goal":"...","folds":[{"title":"...","markdown":"..."}]}`). Before writing any detail row, save it to a file and run `node tools/check-detail.mjs <file>`; write only on `ok`. The board falls back to showing raw text for a bad shape, but that is a safety net, not a format.
-  **Questions are buttons, never text:** every question for the owner goes on the card row as `question`: `[{"kind":"caps","text":"Cap how many rows one run may write?","options":[{"key":"none","label":"No cap"},{"key":"cap","label":"Cap at 500","detail":"bigger runs abort"}],"askedAt":"2026-11-26T00:00:00Z"}]`, which the Plan tab shows as the decisions widget with answer buttons. No "Questions" fold or numbered questions in the plan. Run `node tools/check-detail.mjs <detail.json> --card <card.json>`: it fails a Plan review card whose plan asks questions in text with no `question` list, and the board shows a red "Questions not set as buttons" warning. Reference shape: #1117 after the Router's fix (26 Nov).
-  The owner, same day: "Plan should have screenshots, flows, diagrams, whatever's needed to explain it easily. and succinctly." UI plans carry a screenshot of today's screen (uploaded asset) and, where useful, a mock of the after.
+  **Questions are buttons, never text:** every question for the owner goes on the card row as `question`: `[{"kind":"Where","text":"Keep the list in this browser?","options":[{"key":"yes","label":"Yes"},{"key":"no","label":"No","detail":"needs a sign-in"}],"askedAt":"2030-01-15T10:00:00Z"}]`, which the Plan tab shows as the decisions widget with answer buttons. No "Questions" fold or numbered questions in the plan. Run `node tools/check-detail.mjs <detail.json> --card <card.json>`: it fails a Plan review card whose plan asks questions in text with no `question` list, and the board shows a red "Questions not set as buttons" warning.
+  UI plans carry a screenshot of today's screen (uploaded asset) and, where useful, a mock of the after.
 - Tester and critic reports end with a scenario list, one line each: who, scenario, result (pass/fail/fixed/unclear/skipped), note, evidence path, and for findings what was fixed; plus what was not covered. Only checks of the built work (tester, code critic, reviewer, CI), not the plan critique. The Router copies it into the card's detail/full `tests` and `notCovered` at every hand-over, replacing that who's earlier rows with the latest report (card #1062; see plan-fields.md). The owner, 20 Nov 2026: 'passed' alone showed nothing about what was tested.
 
 ## Test tab is never empty
@@ -98,13 +97,21 @@ Before a card goes to Human test, its session writes detail/full `steps` [{text}
 
 - Helmboard is the only board: every session reads and writes its card on Helmboard (the board at <BOARD_URL>, router.json `boardUrl`; ArtifactData: cards/<n>, cards/<n>/detail/full). Say so in every brief.
 
-- Human test stacks use --human-test: `dev-stack.sh up <branch> --human-test` builds once and runs the built server and a vite preview, with no `tsc -w`, nodemon or HMR (a fraction of the memory of a watch stack). Use it for every stack kept up for Human test; builders and testers keep the default watch mode. After a code change use `restart <branch> --human-test`.
+- Human test stacks are built, not watched: build once and serve the built app, with no file watchers (a fraction of the memory). Use it for every stack kept up for Human test; builders and testers keep the default watch mode. After a code change, build again.
 
 - Test every new screen in BOTH light and dark themes, and check text contrast (WCAG AA 4.5:1) with a computed check, not by eye. Use the app's theme tokens, never hard-coded colours. Screenshots go in proof for both themes.
 
-- Run the server tests exactly as CI does: the list grepped from platform-build-deploy.yml with CI's env vars (see server-unit-tests.yml), including the testScriptsWired guard. Every new test script must be added to that list.
+- Run the server tests exactly as CI does: the same list, with CI's environment variables. If the repo lists its tests, add every new one.
 
 - Proof and beforeAfter images must be uploaded image files (png/jpg) at /_blob/ URLs. Never point an image at a .md or text file; it renders as a broken image. Read the card back and open each image URL before reporting.
 
-- Any card that changes the data model (new or changed tables, columns, views, Firestore collections or fields) adds an ER diagram of exactly those changes to its Test tab: a `testVisuals` entry `{type:"diagram", title:"Data model changes", mermaid:"erDiagram ..."}`. New entities and fields are marked (e.g. `NEW`/`CHANGED` in the attribute comment), and the relationships to existing entities are shown.
-- 2026-12-17T11:30:51Z HARD RULE (the owner: "put in a hard rule so that you never do that in the future. These full checks are way too much."): no full-size BigQuery rehearsals or checks by Claude, and never ask the owner to raise a quota for testing. Every BigQuery query a Claude session runs carries --maximum_bytes_billed of at most 50 GiB, enforced by the PreToolUse hook ~/.claude/hooks/bq-scan-cap.js (both accounts). Briefs set a per-client byte budget (tens of GiB). Prove logic in full on one small client; others on partition slices copied with bq cp, compared by row counts + FARM_FINGERPRINT. Full-size checks only as Final actions the owner runs.
+- Any card that changes the data model (new or changed tables, columns, views, collections or fields) adds an ER diagram of exactly those changes to its Test tab: a `testVisuals` entry `{type:"diagram", title:"Data model changes", mermaid:"erDiagram ..."}`. New entities and fields are marked (e.g. `NEW`/`CHANGED` in the attribute comment), and the relationships to existing entities are shown.
+
+## Annotated test screenshots
+Every test screenshot shows what changed, what to look out for on that page, and why.
+- Every picture in `proof` and every `after` in `beforeAfter` is annotated on the image itself: a numbered ring or box on each spot that changed (3 at most), and a strip added below or beside the page with, for each number, **Changed**, **Look for** and **Why**, in plain words, about 12 words each.
+- Never cover the thing being shown, or its neighbours: extend the canvas for the strip, and keep the markers thin. Readable at the size the board shows it and on a phone: text about 30 px on a 1440-wide picture, and crop off any empty panel the step does not use. One marker colour that shows in light and dark.
+- A `before` picture gets one marker on the fault, with what was wrong.
+- A step where nothing visible changed says so in its strip ("Nothing changed here: check it still ...").
+- Draw them with a script from the plain screenshot, after the final run, so they can be made again. Keep the plain picture as `<name>.plain.png` in the proof folder; upload only the annotated one.
+- The critic reads the notes against the code: a note that claims something the page doesn't do is a fail.

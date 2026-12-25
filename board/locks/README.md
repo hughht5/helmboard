@@ -3,10 +3,8 @@
 Sessions share one test database, the same test logins and one Chrome. Before you change
 any of these, take its lock; release it the moment you are done.
 
-- `persona-<email>.lock`: changing a test person's role, permissions, limits or membership
-  (for example making test-user@example.com a Viewer, or draft-only). Reading as them needs no lock.
-- `org-<name>.lock`: changing an organisation's settings (for example Demo Org's email
-  sending mode).
+- `persona-<email>.lock`: changing a test person's role, permissions, limits or membership. Reading as them needs no lock.
+- `org-<name>.lock`: changing an organisation's settings.
 - `ports.md`: not a lock, a list. Add a line with your card and the ports your dev stack
   uses before you start it; pick ports nobody has listed; remove the line when you stop it.
 

@@ -184,14 +184,14 @@ Two safety nets: if the card has a question and the list has no `decisions` widg
 | `folds` | `folds?` | Same as `plan.folds`; a fold may also carry `markdown`. The card's summary is always the last fold. |
 
 ```json
-{ "type": "goal", "text": "Production {refuses to start} unless tenant identity is enforced." }
+{ "type": "goal", "text": "To-dos {stay on the page} after it is closed." }
 { "type": "next" }
-{ "type": "picture", "title": "Where the filter SQL comes from", "lanes": [ { "when": "Today", "tone": "bad", "steps": [ { "who": "Browser", "title": "Sends SQL" } ], "arrows": [] } ] }
+{ "type": "picture", "title": "Where a to-do is kept", "lanes": [ { "when": "Today", "tone": "bad", "steps": [ { "who": "Page", "title": "Holds the list until it closes" } ], "arrows": [] } ] }
 { "type": "decisions" }
-{ "type": "ships", "parts": [ { "n": 1, "title": "Boot guard", "size": "S", "stage": "Plan" } ], "ships": [ { "title": "Boot guard, alone", "parts": [1] } ] }
-{ "type": "risks", "risks": [ { "risk": "The guard stops production", "cover": "One override, no deploy" } ], "undo": [ { "parts": [1], "text": "Set the override." } ] }
+{ "type": "ships", "parts": [ { "n": 1, "title": "Save the list", "size": "S", "stage": "Plan" } ], "ships": [ { "title": "Saving, alone", "parts": [1] } ] }
+{ "type": "risks", "risks": [ { "risk": "The browser is out of space", "cover": "Say so, and keep the list on screen" } ], "undo": [ { "parts": [1], "text": "Revert the one PR." } ] }
 { "type": "doneWhen" }
-{ "type": "outOfScope", "items": [ "Sending any email", { "name": "BUG-15", "note": "its own card" } ] }
+{ "type": "outOfScope", "items": [ "Sharing a list", { "name": "Printing", "note": "its own card" } ] }
 { "type": "folds", "folds": [ { "title": "Critic's notes", "items": [ "..." ] } ] }
 ```
 
@@ -209,15 +209,15 @@ Two safety nets: if the card has a question and the list has no `decisions` widg
 | `embed` | `url`, `height?`, `caption?` | An HTML asset in an iframe with `sandbox="allow-scripts"`, labelled with the host it comes from (no same-origin: it cannot reach the board, its data or its sign-in). Height fixed, 120–900, default 360. Same url rule as `image`. |
 
 ```json
-{ "type": "markdown", "title": "Why", "text": "a teammate asked on **17 Nov**.\n\n- 260 joiners\n- 332 win-back" }
-{ "type": "callout", "tone": "decision", "title": "In Human test: PR 1957", "text": "**Your call:** review, then say ship." }
-{ "type": "metrics", "title": "Today's counts", "items": [ { "value": 260, "label": "new joiners" }, { "value": 333, "label": "a teammate's figure", "tone": "warn" } ] }
-{ "type": "table", "width": "half", "columns": [ { "key": "d", "label": "Definition" }, { "key": "n", "label": "People", "align": "right" } ], "rows": [ { "d": "Lapsed alone", "n": 247 } ] }
-{ "type": "chart", "width": "half", "kind": "bar", "x": "year", "stacked": true, "series": [ { "key": "lapsed", "label": "Lapsed" } ], "rows": [ { "year": "2025", "lapsed": 65 } ] }
-{ "type": "diagram", "title": "Boot check", "mermaid": "flowchart TD\n  A[Boot] --> B{Enforced?}\n  B -- no --> X[Exit 1]" }
+{ "type": "markdown", "title": "Why", "text": "People lose their list when they **close the page**.\n\n- 40 notes about it (example)\n- 25 asked for saving (example)" }
+{ "type": "callout", "tone": "decision", "title": "In Human test: PR 12", "text": "**Your call:** try it, then say ship." }
+{ "type": "metrics", "title": "Example counts", "items": [ { "value": 40, "label": "notes" }, { "value": 25, "label": "asked for saving", "tone": "warn" } ] }
+{ "type": "table", "width": "half", "columns": [ { "key": "d", "label": "Where it is kept" }, { "key": "n", "label": "Votes", "align": "right" } ], "rows": [ { "d": "In the browser", "n": 25 } ] }
+{ "type": "chart", "width": "half", "kind": "bar", "x": "month", "stacked": true, "series": [ { "key": "notes", "label": "Notes" } ], "rows": [ { "month": "January", "notes": 40 } ] }
+{ "type": "diagram", "title": "Opening the page", "mermaid": "flowchart TD\n  A[Open the page] --> B{Saved list?}\n  B -- no --> X[Empty list]" }
 { "type": "diagram", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20'><rect width='40' height='20' fill='currentColor'/></svg>" }
 { "type": "image", "url": "https://...asset url...", "caption": "The dashboard today" }
-{ "type": "embed", "url": "mini/forecast.html", "height": 320, "caption": "Try the forecast" }
+{ "type": "embed", "url": "mini/list.html", "height": 320, "caption": "Try the list" }
 ```
 
 ### Which widgets suit which card
@@ -233,7 +233,7 @@ Keep it short: four to eight widgets. Put what the owner must act on (decisions,
 
 ## A complete example
 
-SEC-12, as drawn in `mockups/plan-tab-v2.html`. The same content is in `mockups/plan-fields-example.json`. `card` holds the card-row fields and `detail` the detail-row fields.
+An invented card, for a small to-do list app. `card` holds the card-row fields and `detail` the detail-row fields.
 
 ```json
 {
@@ -245,18 +245,14 @@ SEC-12, as drawn in `mockups/plan-tab-v2.html`. The same content is in `mockups/
     },
     "question": [
       {
-        "kind": "Scope",
-        "text": "Filter SQL only, in these three parts?",
+        "kind": "Where",
+        "text": "Keep the list in this browser?",
         "points": [
           {
-            "text": "Every dashboard filter, sent or saved"
+            "text": "Nothing to sign in to"
           },
           {
-            "text": "No parameter binding, no new wire shape, no migration",
-            "no": true
-          },
-          {
-            "text": "Typed SQL stays out (SEC-09)",
+            "text": "It won't follow you to another computer",
             "no": true
           }
         ],
@@ -271,48 +267,17 @@ SEC-12, as drawn in `mockups/plan-tab-v2.html`. The same content is in `mockups/
           }
         ],
         "recommended": "yes",
-        "askedAt": "2026-11-12T10:00:00Z"
-      },
-      {
-        "kind": "The rule",
-        "text": "The server's definition always wins?",
-        "points": [
-          {
-            "text": "Matches a definition → the definition's SQL"
-          },
-          {
-            "text": "A real column, no definition → plain `column = value`"
-          },
-          {
-            "text": "Anything else → refused",
-            "no": true
-          }
-        ],
-        "options": [
-          {
-            "key": "yes",
-            "label": "Yes"
-          },
-          {
-            "key": "no",
-            "label": "No"
-          }
-        ],
-        "recommended": "yes",
-        "askedAt": "2026-11-12T10:00:00Z"
+        "askedAt": "2030-01-15T10:00:00Z"
       },
       {
         "kind": "Ship order",
-        "text": "Ship the boot guard first, on its own?",
+        "text": "Ship saving first, on its own?",
         "points": [
           {
-            "text": "#206 leaves the stack and ships in about a day"
+            "text": "#1 is small and useful by itself"
           },
           {
-            "text": "#207 and #208 follow, together"
-          },
-          {
-            "text": "Its undo is one named override, no deploy"
+            "text": "#2 follows when it is ready"
           }
         ],
         "options": [
@@ -324,237 +289,186 @@ SEC-12, as drawn in `mockups/plan-tab-v2.html`. The same content is in `mockups/
           {
             "key": "no",
             "label": "No",
-            "detail": "One ship, all three parts"
+            "detail": "One ship, both parts"
           }
         ],
         "recommended": "yes",
-        "askedAt": "2026-11-12T10:00:00Z"
+        "askedAt": "2030-01-15T10:00:00Z"
       }
     ]
   },
   "detail": {
     "agentNotes": {
-      "router": "Split into 3 parts",
-      "planner": "Plan written, 12 Nov",
-      "critic": "Passed, 8 notes",
+      "router": "Split into 2 parts",
+      "planner": "Plan written",
+      "critic": "Passed, 2 notes",
       "tester": "After the build",
       "reviewer": "After the build"
     },
     "plan": {
-      "goal": "The server {writes every filter's SQL itself}. SQL ~from the browser~ or ~from a saved filter~ is never run.",
+      "goal": "The to-do list {is still there tomorrow}. It ~disappears when the page closes~.",
       "picture": {
-        "title": "Where the filter SQL comes from",
+        "title": "Where a to-do is kept",
         "lanes": [
           {
             "when": "Today",
-            "note": "can be forged",
+            "note": "easily lost",
             "tone": "bad",
             "steps": [
               {
-                "who": "Browser",
-                "title": "Sends values and SQL",
-                "text": "A member can put anything in `filter.sql`",
-                "hot": true
+                "who": "You",
+                "title": "Add a to-do"
               },
               {
-                "who": "Server",
-                "title": "Pastes that SQL into the query",
-                "text": "Safe only while one setting is on. In code it defaults to off.",
+                "who": "Page",
+                "title": "Holds it in memory",
+                "text": "Closing the page loses it",
                 "hot": true
-              },
-              {
-                "who": "BigQuery",
-                "title": "Runs it",
-                "text": "Inside the member's own organisation's data"
               }
             ],
             "arrows": [
-              "values + SQL",
-              "forged SQL goes through"
+              "one to-do"
             ]
           },
           {
             "when": "After",
-            "note": "server-built",
+            "note": "kept",
             "tone": "good",
             "steps": [
               {
-                "who": "Browser",
-                "part": 208,
-                "title": "Sends values only",
-                "text": "Never receives or sends SQL. Old tabs keep working."
+                "who": "You",
+                "title": "Add a to-do"
               },
               {
-                "who": "Server",
-                "part": 207,
-                "title": "Builds the SQL from its own filter definitions",
+                "who": "Page",
+                "part": 1,
+                "title": "Saves it as you type",
                 "hot": true,
                 "gates": [
                   {
-                    "text": "Forged or unknown filter: refused",
+                    "text": "Empty to-do: refused",
                     "tone": "no"
                   },
                   {
-                    "text": "Production won't boot with the setting off",
+                    "text": "Never overwrites a list it can't read",
                     "tone": "lock",
-                    "part": 206
+                    "part": 1
                   }
                 ]
               },
               {
-                "who": "BigQuery",
-                "title": "Runs it",
-                "text": "Honest filters give the same numbers"
+                "who": "Browser",
+                "part": 2,
+                "title": "Gives it back",
+                "text": "The same list, in the same order"
               }
             ],
             "arrows": [
-              "values only",
-              "server-built SQL only"
+              "one to-do",
+              "the whole list"
             ]
           }
         ]
       },
       "parts": [
         {
-          "n": 206,
-          "title": "Boot guard",
+          "n": 1,
+          "title": "Save the list",
           "size": "S",
-          "text": "Production refuses to start unless the tenant reader is enforced.",
-          "waits": "Waits on nothing · issue #1909",
+          "text": "Every change is saved in the browser.",
+          "waits": "Waits on nothing",
           "stage": "Plan"
         },
         {
-          "n": 207,
-          "title": "Server builds the SQL",
-          "size": "M",
-          "text": "Every filter is rebuilt from the server's definitions, on every route. Saves strip SQL.",
-          "waits": "Waits on nothing · issue #826",
-          "stage": "Plan"
-        },
-        {
-          "n": 208,
-          "title": "No SQL in the browser",
-          "size": "M",
-          "text": "The browser gets and sends values only. One strict request shape.",
-          "waits": "Waits on #207 · issue #826",
+          "n": 2,
+          "title": "Bring it back",
+          "size": "S",
+          "text": "The page opens with the saved list.",
+          "waits": "Waits on #1",
           "stage": "Plan"
         }
       ],
       "start": {
         "label": "Now",
-        "title": "Your 3 answers",
-        "text": "Then you move it to In progress"
+        "title": "Your 2 answers",
+        "text": "Then you approve the plan"
       },
       "ships": [
         {
-          "label": "Ship 1 · about a day",
-          "title": "Boot guard, alone",
+          "label": "Ship 1",
+          "title": "Saving, alone",
           "parts": [
-            206
+            1
           ]
         },
         {
-          "label": "Ship 2 · together",
-          "title": "One PR, one Human test, one ship",
+          "label": "Ship 2",
+          "title": "Bringing it back",
           "parts": [
-            207,
-            208
+            2
           ]
         }
       ],
       "end": {
         "label": "Done",
-        "title": "7 checks pass",
-        "text": "Closes #826, #1909, #1163"
+        "title": "3 checks pass",
+        "text": "Closes #3"
       },
       "risks": [
         {
-          "risk": "An honest filter is refused",
-          "cover": "Parity proof on test must show zero differences"
+          "risk": "The browser is out of space",
+          "cover": "Say so, and keep the list on screen"
         },
         {
-          "risk": "A renamed option is refused",
-          "cover": "Clear the filter caches and run the refresh job after deploy"
-        },
-        {
-          "risk": "Two options share a name",
-          "cover": "New test: names are unique per table, column and join"
-        },
-        {
-          "risk": "Old tabs still send SQL",
-          "cover": "Old keys are stripped, not refused"
-        },
-        {
-          "risk": "The guard stops production booting",
-          "cover": "One override, no deploy (see undo)"
+          "risk": "An older page can't read the list",
+          "cover": "Start empty, and keep the old copy"
         }
       ],
       "undo": [
         {
           "parts": [
-            206
+            1,
+            2
           ],
-          "text": "Set `ALLOW_TENANT_IDENTITY_NOT_ENFORCED=\"<reason>\"` in one gcloud command. No deploy."
-        },
-        {
-          "parts": [
-            207,
-            208
-          ],
-          "text": "Revert the one PR. Nothing to migrate back."
+          "text": "Revert the PR. Nothing to move back."
         }
       ],
-      "undoNote": "No saved filter holds SQL (census, 10 Nov), so no data changes.",
+      "undoNote": "No list leaves the browser, so nothing else changes.",
       "outOfScope": [
         {
-          "name": "Typed SQL",
-          "note": "SEC-09"
+          "name": "Sharing a list"
         },
         {
-          "name": "Parameter binding"
-        },
-        {
-          "name": "A new wire shape"
-        },
-        {
-          "name": "Any migration"
-        },
-        {
-          "name": "BUG-15",
+          "name": "Printing",
           "note": "its own card"
-        },
-        {
-          "name": "Filter permissions",
-          "note": "stay display-only"
         }
       ],
       "folds": [
         {
           "title": "Critic's notes",
-          "note": "8, all for the build",
+          "note": "2, both for the build",
           "items": [
-            "#207's own summary still gives the old rule. Update it to the definition rule before it builds.",
-            "`valueOk` refuses values with a backslash (`filterTrust.ts:39`). Watch for it in the parity proof."
+            "Say what happens in a private window.",
+            "Test `loadList` with a damaged list."
           ]
         },
         {
           "title": "Code references",
-          "note": "checked on main 9315990d9, 12 Nov",
+          "note": "example",
           "pairs": [
             [
-              "Where SQL is pasted",
-              "`filterSql.ts:565-570`, `:608-611` (`rawPredicate`)"
+              "Where a to-do is added",
+              "`index.html:40`"
             ],
             [
               "Branch",
-              "`card-194-sec12-server-built-filters`"
+              "`c1-save-the-list`"
             ]
           ]
         },
         {
-          "title": "What's already closed",
-          "note": "before this card",
-          "text": "Production runs every chart and export query as the organisation's own read-only reader.\nThe statement must be one SELECT."
+          "title": "What's already there",
+          "text": "Adding and ticking off to-dos.\nNothing is saved yet."
         }
       ]
     }

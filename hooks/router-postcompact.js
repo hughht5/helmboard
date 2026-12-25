@@ -1,8 +1,8 @@
-// PostCompact hook: after this Router session compacts, feed back its durable state.
+// SessionStart hook (after a compaction, or on resume): after this Router session compacts, feed back its durable state.
 // Only acts in the Router session named in helmboard/router.json. Added 18 Nov 2026.
-// Undo: remove this file's entry from PostCompact in ~/.claude/settings.json.
+// Undo: remove this file's entry from SessionStart in ~/.claude/settings.json.
 const fs = require("fs");
-const B = "~/helmboard/";
+const B = require("./config").dir.replace(/\\/g, "/") + "/";
 let raw = ""; process.stdin.on("data", d => (raw += d)); process.stdin.on("end", () => {
   let router = "";
   try { router = JSON.parse(fs.readFileSync(B + "router.json", "utf8")).session; } catch (e) { process.exit(0); }

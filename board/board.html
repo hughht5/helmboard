@@ -124,7 +124,7 @@ section.you { background: color-mix(in srgb, var(--c) 16%, transparent); }
 .colact { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 /* #1428 Steps view: one column per Final action card, its steps as a metro line. Full screen, scrolls sideways.
    .finalline is one card's line, shared by the Steps view (#fav) and a card's Final tab (.intab). */
-html.favon { overflow: hidden; } html.favon #hubnav { display: none !important; }
+html.favon { overflow: hidden; }
 #fav { position: fixed; inset: 0; z-index: 1001; background: var(--bg); color: var(--fg); display: flex; flex-direction: column; box-sizing: border-box;
   padding: max(14px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 #fav .favtop { display: flex; align-items: center; gap: 12px; flex: none; }
@@ -452,7 +452,7 @@ button.agent.golink.warn { background: color-mix(in srgb, var(--test) 9%, transp
 .fkind { flex: none; font-size: .7rem; font-weight: 600; letter-spacing: .06em; color: var(--muted); }
 #clear { flex: none; white-space: nowrap; }
 @media (max-width: 700px) { #q { flex: 1 1 90px; min-width: 0; } .fchips { order: 3; flex-basis: 100%; } }
-/* Phone (#1220, the owner 4 Dec 2026): the filters (and the Style picker) fold behind one "Filters (n on)" button, the header packs into a line or two,
+/* Phone: the filters (and the Style picker) fold behind one "Filters (n on)" button, the header packs into a line or two,
    and the page scrolls normally down to the cards (only the column switcher stays pinned). Desktop unchanged. */
 #ftoggle { display: none; }
 @media (max-width: 700px) {
@@ -1371,29 +1371,8 @@ pre.raw { white-space: pre-wrap; word-break: break-word; font: 12px/1.5 ui-monos
 
 <div class="wrap">
   <header>
-    <!--hubnav--><style id="hubnav-css">
-#hubnav{position:fixed;top:10px;left:10px;z-index:1000;font:14px/1.35 Inter,system-ui,sans-serif}
-#hubnav>button{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 12px;border-radius:20px;border:1px solid light-dark(#d9e1e5,#2a3a43);background:light-dark(#ffffffee,#10191eee);color:light-dark(#121212,#e8eef1);font:600 14px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px #0002}
-#hubnav>button svg{width:18px;height:18px}
-#hubnav>button:focus-visible{outline:2px solid #2e6f8e;outline-offset:2px}
-#hubnav .p{position:absolute;top:44px;left:0;width:270px;max-height:calc(100vh - 70px);overflow-y:auto;padding:8px 0;border-radius:12px;border:1px solid light-dark(#d9e1e5,#2a3a43);background:light-dark(#fff,#10191e);box-shadow:0 12px 32px #0003;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .15s,transform .15s,visibility .15s}
-#hubnav::after{content:"";position:absolute;left:0;top:40px;width:270px;height:8px}
-#hubnav:hover .p,#hubnav:focus-within .p{opacity:1;visibility:visible;transform:none}
-#hubnav .g{font-size:13px;font-weight:700;color:light-dark(#121212,#e8eef1);padding:14px 16px 2px;border-top:1px solid light-dark(#e6ecef,#1f2e36);margin-top:6px}
-#hubnav .g:first-of-type{border-top:0;margin-top:0}
-#hubnav .d{font-size:12px;color:light-dark(#5a6670,#9fb0ba);padding:6px 16px 2px 16px}
-#hubnav .d+a,#hubnav .d+span.x{}
-#hubnav a,#hubnav span.x{display:block;padding:10px 16px;color:light-dark(#1f2d35,#d5e0e6);text-decoration:none;border-left:3px solid transparent}
-#hubnav a:hover,#hubnav a:focus-visible{background:light-dark(#e3ecf0,#17262e);outline:none}
-#hubnav .on{border-left-color:#e3120b;font-weight:600}
-#hubnav span.x{color:light-dark(#8a959c,#6d7d86)}
-@media(prefers-reduced-motion:reduce){#hubnav .p{transition:none}}
-@media print{#hubnav{display:none}}
-#hubnav{position:relative;top:auto;left:auto;align-self:center;z-index:40}
-#hubnav .p{top:46px}
-</style><nav id="hubnav" aria-label="All pages"><button type="button" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Pages</button><div class="p"><a href="<BOARD_URL>" target="_top">Home: all pages</a><a class="on" aria-current="page" href="<BOARD_URL>">Helmboard</a><a href="<BOARD_URL>" target="_top">Print library</a></div></nav><!--/hubnav-->
     <h1>Helm<span>board</span></h1>
-    <button id="dmbtn" type="button" title="Open the data model (the live IMP tables)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/><rect x="14" y="3" width="7" height="6" rx="1"/><path d="M10 6h4M17.5 9v6"/></svg>Data model</button>
+    <button id="dmbtn" type="button" title="Open the data model"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/><rect x="14" y="3" width="7" height="6" rx="1"/><path d="M10 6h4M17.5 9v6"/></svg>Data model</button>
     <span id="stamp">Loading cards…</span>
     <span id="note" hidden></span>
     <label id="stylebox" for="style">Style
@@ -1661,7 +1640,7 @@ function chips(c) {
   labels(meta, c);
   if (c.repo) meta.append(el("span", "chip", String(c.repo).split("/").pop()));
   if (c.goTo === "all the way") meta.append(el("span", "chip", "all the way"));
-  if (c.source === "dsh") meta.append(el("span", "chip", "old board"));
+  if (c.source === "imported") meta.append(el("span", "chip", "old board"));
   if (c.updatedAt) meta.append(el("span", "", "updated " + String(c.updatedAt).slice(0, 10)));
   return meta;
 }
@@ -1711,7 +1690,7 @@ function labels(meta, c) {
 }
 // #1105 Human test stacks. stackUp: true = a live stack (link in c.stack). stackWanted: ISO time the owner asked for one.
 // noStack: true (or a board / router repo) = nothing to bring up, so no divider logic and no button.
-const NO_STACK_REPOS = ["owner/helmboard", "owner/helmboard"];
+const NO_STACK_REPOS = ["<you>/helmboard-board"];
 const stackLink = c => typeof c.stack === "string" && /^https?:\/\//.test(c.stack) ? c.stack : "";
 const needsStack = c => !(c.noStack === true || NO_STACK_REPOS.includes(c.repo)) || c.stackUp === true;
 const STACK_ASK = {}; // card id -> time this page asked (so the button flips at once, before the write echoes back)
@@ -1824,7 +1803,7 @@ function shipList(all, shown) {
    only a link: no state lookup and no network call. */
 const DEP_LIVE = ["Deploy complete", FINAL, "Done"];
 let BYN = {}; // card number -> card, rebuilt from every render's cards
-const DEP_REPOS = { "your-app": "your-org/your-app", "helmboard": "owner/helmboard-private", "helmboard-private": "owner/helmboard-private" };
+const DEP_REPOS = { "your-app": "your-org/your-app", "helmboard": "<you>/helmboard-board", "helmboard-board": "<you>/helmboard-board" };
 const depsOf = c => (Array.isArray(c.dependsOn) ? c.dependsOn : c.dependsOn && typeof c.dependsOn === "object" ? [c.dependsOn] : [])
   .filter(d => d && typeof d === "object" && ((d.card != null && String(d.card).replace(/^#/, "").trim() !== "") || (typeof d.pr === "string" && d.pr.trim())));
 function depPr(v) {
@@ -1853,7 +1832,7 @@ function depPrLink(i, cls) {
   a.addEventListener("dragstart", e => { e.preventDefault(); e.stopPropagation(); });
   return a;
 }
-// The chip on the card face: "Waits on ○ #1157 Planning, ✓ #1242". Wraps on narrow cards.
+// The chip on the card face: "Waits on ○ #1001 Planning, ✓ #1002". Wraps on narrow cards.
 function depChip(c) {
   const list = depsOf(c).map(depInfo); if (!list.length) return null;
   const cards = list.filter(i => i.kind === "card"), met = cards.filter(i => i.state === "met").length, all = cards.length && met === cards.length && cards.length === list.length;
@@ -2305,8 +2284,7 @@ const DESK_READY = window.claude.use("desktop").then(async d => {
   INSTALLED = true;
   try { if ((await d.os.platform()) === "win32") DESK = d; } catch (e) {}
 }, () => {});
-// "full-access" is refused without an Allow on a board someone outside the organisation has written in, and asks again
-// after each republish. Check first: write only when granted or not yet asked, else say it isn't allowed and skip.
+// "full-access" can be refused, and asks again after each republish. Check first: write only when granted or not yet asked, else say it isn't allowed and skip.
 async function appendInbox(line) {
   let st = "prompt"; try { st = await DESK.permissions.state("full-access"); } catch (e) {}
   if (st === "denied" || st === "unavailable") throw Object.assign(new Error("not allowed"), { code: "not allowed here" });
@@ -2318,10 +2296,8 @@ const errCode = e => e && e.code ? String(e.code) : String((e && e.message) || e
 // Started a microtask late, so with a fetched anchor sendToClaude is still the first call the click makes (with no anchor
 // yet, anchorFor goes first and the send follows its answer, as before). A throw becomes a rejection.
 const tryPath = fn => Promise.resolve().then(fn);
-// #1334: the live board can't have "full-access" (outside guests), so the inbox file is written by a small local MCP server on
-// the owner's PC, tools/helmboard-inbox (host:helmboard-inbox, tool append_click), reached through the mcp capability. It runs only
-// inside the Claude app and only for the board's owner: anywhere else the call answers server_not_connected and the path is left
-// out silently, as it is when use("mcp") is null. The db doc stays the backup.
+// Where the page can't write files itself, an optional local helper can do it, reached through the mcp capability. Without one
+// this path is left out silently. The db doc stays the backup.
 const HELPER = "host:helmboard-inbox";
 let MCP = null;
 const MCP_READY = window.claude.use("mcp").then(m => { MCP = m || null; }, () => {});
@@ -2460,29 +2436,19 @@ function parseHow(text) {
 const isHow = t => /^\s*HOW TO TEST/i.test(t || "");
 const lines = v => Array.isArray(v) ? v.join("\n") : String(v || "");
 /* logins:start */
-// Dev sign-in buttons from the card's `logins`: [{label, persona, url}]. The owner allowed this one kind of sign-in link
-//: http on 127.0.0.1 or localhost, path exactly /dev-signin.html, query keys `as`, `next` and `ct` only.
-// `ct` is only the packed form "as-<admin|user>.<base64url of a same-site path>", never a token.
-// Anything else (another host or path, a user or password, a #fragment, any other key or ct value) drops the link.
+// Dev sign-in buttons from the card's `logins`: [{label, persona, url}]. The owner allowed this one kind of sign-in link:
+// http on 127.0.0.1 or localhost, path exactly /test-login, query keys `as` and `next` only.
+// Anything else (another host or path, a user or password, a #fragment, any other key) drops the link.
 const samePath = p => typeof p === "string" && p.length <= 300 && p.startsWith("/") && !p.startsWith("//") && !p.includes("\\") && !/[\u0000-\u001f\u007f]/.test(p);
-function packedPath(b64) {
-  if (!/^[A-Za-z0-9_-]{1,400}$/.test(b64)) return null;
-  try { const s = atob(b64.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((b64.length + 3) % 4)); return samePath(s) ? s : null; } catch (e) { return null; }
-}
 function safeLogin(raw) {
   let u; try { u = new URL(String(raw || "")); } catch (e) { return null; }
   if (u.protocol !== "http:" || !["127.0.0.1", "localhost"].includes(u.hostname)) return null;
-  if (u.username || u.password || u.hash || u.pathname !== "/dev-signin.html") return null;
+  if (u.username || u.password || u.hash || u.pathname !== "/test-login") return null;
   const keys = [...u.searchParams.keys()];
-  if (keys.some(k => !["as", "next", "ct"].includes(k)) || new Set(keys).size !== keys.length) return null;
-  let as = u.searchParams.get("as"); const next = u.searchParams.get("next"), ct = u.searchParams.get("ct");
+  if (keys.some(k => !["as", "next"].includes(k)) || new Set(keys).size !== keys.length) return null;
+  const as = u.searchParams.get("as"); const next = u.searchParams.get("next");
   if (as != null && !/^[\w.@+-]{1,80}$/.test(as)) return null;
   if (next != null && !samePath(next)) return null;
-  if (ct != null) {
-    const m = ct.match(/^as-(admin|user)(?:\.([A-Za-z0-9_-]+))?$/);
-    if (!m || (m[2] && !packedPath(m[2]))) return null;
-    as = as || m[1];
-  }
   return { url: u.href, host: u.host, as };
 }
 function loginLinks(c) {
@@ -2493,7 +2459,7 @@ function loginLinks(c) {
 }
 /* logins:end */
 // #1081 Links on a card: links: [{label, url}]. Only localhost and 127.0.0.1 are this PC's test stack;
-// any other host (platform.Acme.ai and the like) is a live site and gets a LIVE badge.
+// any other host (app.example.com and the like) is a live site and gets a LIVE badge.
 // A link carrying a user name, password or token is not shown: no sign-in links or tokens on the board.
 const LOCAL_HOSTS = ["localhost", "127.0.0.1"];
 const TOKENISH = /[?&#](access_token|id_token|token|code|key|secret|password|passwd|sig|signature|auth)=/i;
@@ -4109,7 +4075,7 @@ const openQs = c => qList(c).filter((q, i) => !answerFor(c, q, i));
 const hasQuestion = c => openQs(c).length > 0;
 const repoOf = c => c.repo ? String(c.repo).split("/").pop() : "";
 const testerOf = c => (c.agents && c.agents.tester) || "not run";
-const sourceOf = c => c.source === "dsh" ? "Old board" : "Router";
+const sourceOf = c => c.source === "imported" ? "Old board" : "Router";
 const waitDays = (c, now) => NEEDS_ME.includes(c.column) && c.since ? Math.floor((now - Date.parse(c.since)) / 864e5) : -1;
 // #1185 Run by (Master / Deputy) comes first and always shows both chips; the other kinds show only when they have 2+ values.
 const KINDS = [["runby", "Run by", runByOf], ["repo", "Repo", repoOf], ["label", "Label", c => c.labels || []], ["tester", "Tester", testerOf], ["source", "From", sourceOf]];
@@ -4228,7 +4194,7 @@ function repaint() { const shown = render(LAST); if (stampNow && shown >= 0) sta
   });
 }
 
-/* #1351 The data model: one always-visible, zoomable diagram of the live IMP model (board doc datamodel/current).
+/* #1351 The data model: one always-visible, zoomable diagram of your live model (board doc datamodel/current).
    #1375 draws it as one linked canvas with semantic zoom, and a card's proposed changes inside it (below). */
 const DM_PATH = "datamodel/current";
 // An erDiagram's text as entities (with attributes) and relationships. Lines it doesn't know are kept aside, never fatal.
@@ -4302,43 +4268,43 @@ function cardErDiagrams(f) {
 /* #1375 One linked data model with semantic zoom: every area on one canvas, every link drawn (across areas too), and a
    card's proposed tables drawn INSIDE the area they belong to, linked to the live tables they reference.
    Our own SVG, no library: mermaid draws one diagram per area (islands) and can't open up detail as you zoom. */
-// Table names match loosely: case, spaces, CRM_ / _CRM_HISTORY_ prefixes, plurals, ORGANIZATION/ORGANISATION.
+// Table names match loosely: case, spaces, STORE_ / _STORE_HISTORY_ prefixes, plurals, ORGANIZATION/ORGANISATION.
 const dmNorm = n => String(n || "").toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
 function dmVariants(n, strip) {
-  const u = dmNorm(n).replace(/ORGANIZATION/g, "ORGANISATION"), out = [u], base = strip ? u.replace(/^(?:CRM_HISTORY_|CRM_)/, "") : u;
+  const u = dmNorm(n).replace(/ORGANIZATION/g, "ORGANISATION"), out = [u], base = strip ? u.replace(/^(?:STORE_HISTORY_|STORE_)/, "") : u;
   [u, base].forEach(x => { out.push(x); if (/IES$/.test(x)) out.push(x.slice(0, -3) + "Y"); else if (/[^S]S$/.test(x)) out.push(x.slice(0, -1)); });
   return [...new Set(out.filter(Boolean))];
 }
 // Field-name stems and words that mean a table without naming it.
 const DM_ALIAS = { CONTACT: ["PERSON"], MEMBER: ["PERSON"], BUYER: ["PERSON"], PEOPLE: ["PERSON"], ATTENDEE: ["PERSON"], DELEGATE: ["PERSON"],
-  EMPLOYER: ["COMPANY"], ORG: ["ORGANISATION"], ORGANISATION: ["ORGANISATION"], RECORD: ["PERSON", "COMPANY"], SITTING: ["EXAM_SITTING"],
-  TERM: ["MEMBERSHIP_TERM"], OWNER_USER: ["USER"], UPLOADER: ["USER"] };
-// A resolver over a set of table names: exact name first, then the loose match, preferring the plain view (PERSON) over its store (CRM_PERSON).
-// strip: a field stem may drop the CRM_ prefix (dealId -> CRM_DEAL); a table's own name may not (CRM_LIST is not LIST).
+  EMPLOYER: ["COMPANY"], ORG: ["ORGANISATION"], ORGANISATION: ["ORGANISATION"], RECORD: ["PERSON", "COMPANY"], BOOKING: ["LESSON_BOOKING"],
+  PERIOD: ["PLAN_PERIOD"], OWNER_USER: ["USER"], UPLOADER: ["USER"] };
+// A resolver over a set of table names: exact name first, then the loose match, preferring the plain view (PERSON) over its store (STORE_PERSON).
+// strip: a field stem may drop the STORE_ prefix (dealId -> STORE_DEAL); a table's own name may not (STORE_LIST is not LIST).
 function dmResolver(names, strip) {
-  const exact = new Map(), loose = new Map(), list = [...names].sort((a, b) => /^_?CRM_/.test(a) - /^_?CRM_/.test(b) || a.length - b.length);
+  const exact = new Map(), loose = new Map(), list = [...names].sort((a, b) => /^_?STORE_/.test(a) - /^_?STORE_/.test(b) || a.length - b.length);
   list.forEach(n => exact.set(dmNorm(n), n));
   list.forEach(n => dmVariants(n, strip).forEach(v => { if (!loose.has(v)) loose.set(v, n); }));
   const f = x => { const vs = dmVariants(x, strip); for (const v of vs) if (exact.has(v)) return exact.get(v); for (const v of vs) if (loose.has(v)) return loose.get(v); return null; };
-  // The one table whose name ends in _<stem> (batchId -> CRM_RENEWAL_BATCH), for a field marked FK only.
+  // The one table whose name ends in _<stem> (batchId -> STORE_ORDER_BATCH), for a field marked FK only.
   const all = new Set(list); f.has = x => all.has(x);
   f.suffix = x => { const v = "_" + dmNorm(x), hits = list.filter(n => dmNorm(n).endsWith(v)); return hits.length === 1 ? hits[0] : null; };
   return f;
 }
-// The table(s) a key-shaped field points at: personId, PersonID, person_id, companyIds, listIds, ExamSittingID, billToCompanyId.
+// The table(s) a key-shaped field points at: personId, PersonID, person_id, companyIds, listIds, LessonBookingID, soldToCompanyId.
 function dmFieldTargets(a, resolve, self) {
   if (/PK/.test(a.key || "")) return new Map(); // a table's own key points nowhere
   const nm = String(a.name || ""), m = nm.match(/^(.*?)(?:_?I[Dd]s?|_ids?)$/) || (/^ids?$/i.test(nm) ? [nm, ""] : null), keyish = !!m || /FK/.test(a.key || "");
-  const out = new Map(), store = /^_?CRM_/.test(self || ""), add = (t, why) => {
-    // A CRM_ store points at the store (CRM_EVENT_REGISTRATION.eventId -> CRM_EVENT), when there is one.
-    if (t && store && !/^_?CRM_/.test(t) && resolve.has && resolve.has("CRM_" + t)) t = "CRM_" + t;
+  const out = new Map(), store = /^_?STORE_/.test(self || ""), add = (t, why) => {
+    // A STORE_ store points at the store (STORE_ORDER_LINE.eventId -> STORE_EVENT), when there is one.
+    if (t && store && !/^_?STORE_/.test(t) && resolve.has && resolve.has("STORE_" + t)) t = "STORE_" + t;
     if (t && t !== self && !out.has(t)) out.set(t, why); };
-  // A note that names a table says where the key points (entryId FK "EXAM_SITTING"), ahead of the name.
+  // A note that names a table says where the key points (entryId FK "LESSON_BOOKING"), ahead of the name.
   if (keyish && a.comment) (a.comment.match(/\b[A-Z][A-Z0-9_]{2,}\b/g) || []).forEach(w => { const t = resolve(w); if (t && t !== self && dmNorm(w) === dmNorm(t)) out.set(t, nm); });
   if (out.size) return out;
   if (m && m[1]) {
     const stem = m[1].replace(/([a-z0-9])([A-Z])/g, "$1_$2"), words = dmNorm(stem).split("_");
-    // The longest tail that names a table: billToCompanyId -> COMPANY, ExamSittingID -> EXAM_SITTING, membershipTermId -> MEMBERSHIP_TERM.
+    // The longest tail that names a table: soldToCompanyId -> COMPANY, LessonBookingID -> LESSON_BOOKING, planPeriodId -> PLAN_PERIOD.
     let found = false;
     for (let i = 0; i < words.length && !found; i++) {
       const tail = words.slice(i).join("_"), hit = resolve(tail);
@@ -4355,8 +4321,8 @@ function dmFieldTargets(a, resolve, self) {
 function dmMerge(cur, cards) {
   const live = [...cur.ents.keys()], ents = new Map(), rels = [], seen = new Set();
   cur.ents.forEach((e, n) => ents.set(n, { name: n, attrs: e.attrs.map(a => ({ ...a })), live: true, cards: [], status: "", newAttrs: new Set() }));
-  const relKey = (a, b) => [a, b].sort().join("\u0001"), base = n => dmNorm(n).replace(/^(?:CRM_HISTORY_|CRM_)/, "");
-  // Already linked to that table, or to its view/store twin (PERSON / CRM_PERSON)?
+  const relKey = (a, b) => [a, b].sort().join("\u0001"), base = n => dmNorm(n).replace(/^(?:STORE_HISTORY_|STORE_)/, "");
+  // Already linked to that table, or to its view/store twin (PERSON / STORE_PERSON)?
   const twinLinked = (x, t) => rels.some(r => (r.a === x && base(r.b) === base(t)) || (r.b === x && base(r.a) === base(t)));
   cur.rels.forEach(r => { rels.push({ ...r, kind: "live" }); seen.add(relKey(r.a, r.b)); });
   const resolveLive = dmResolver(live, true), sameLive = dmResolver(live, false);
@@ -4368,7 +4334,7 @@ function dmMerge(cur, cards) {
   (cards || []).forEach(card => {
     const P = { ents: new Map(), rels: [] };
     card.diagrams.forEach(d => { const p = erParse(d.text); p.ents.forEach((e, n) => { const o = P.ents.get(n); if (!o) P.ents.set(n, { name: n, attrs: e.attrs.slice() }); else e.attrs.forEach(a => { if (!o.attrs.some(b => b.name === a.name)) o.attrs.push(a); }); }); P.rels.push(...p.rels); });
-    // A proposal's name for a live table (LISTS, Person, CRM_PERSON) is the live table.
+    // A proposal's name for a live table (LISTS, Person, STORE_PERSON) is the live table.
     const toLive = new Map(); P.ents.forEach((e, n) => { const hit = sameLive(n); toLive.set(n, hit && (dmNorm(hit) === dmNorm(n) || !P.ents.has(hit)) ? hit : null); });
     const nameOf = n => toLive.get(n) || n, S = { n: card.n, fresh: [], changed: [], linked: new Set(), unlinked: [] };
     const marked = a => /^(NEW|CHANGED)\b/.test(String(a.comment || "").trim());
